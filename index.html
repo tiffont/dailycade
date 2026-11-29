@@ -116,7 +116,7 @@ html[data-theme="dark"] .ntag{background:rgba(255,255,255,.08)}html[data-theme="
 .ncard.lead .nart img{left:50%;bottom:auto;top:50%;height:250px;transform:translate(-50%,-50%) rotate(-6deg)}
 .ncard.lead .btn{align-self:flex-start;margin-top:28px}
 /* cards open their post */
-.ncard{cursor:pointer}
+.ncard{cursor:pointer}.ncard.nolink{cursor:default}
 .ncard h3 a{color:inherit;text-decoration:none}
 .ncard .btn.nmore{align-self:flex-start;font-size:15px;font-weight:700}
 .ncard .nmorew{margin-top:auto;padding-top:18px}
@@ -897,16 +897,23 @@ let panels=allPanels.slice(),dots=allDots.slice();
   const sideTags=(p,r,click)=>{const x=extraTags(p);x.filter(isCatT).forEach(t=>r.append(catPill(t,click)));x.filter(t=>!isCatT(t)).forEach(t=>r.append(el('span','ntag',tagName(t))))};
   const tagRow=(p,pill)=>{const r=el('div','nhrow');r.append(pill);sideTags(p,r,true);return r};
   // dropdown row: opens the post
-  const item=(p,i)=>{const g=gameOf(p,i),a=el('a','nitem');a.href=postUrl(p);paint(a,g);
+  // a post has more to read only when its full post says more than its summary; otherwise its card is the whole story
+  const hasMore=p=>{const c=(p.content||'').trim();return !!c&&c!==(p.body||'').trim()};
+  const outUrl=p=>p.link_url&&safeUrl(p.link_url);
+  const item=(p,i)=>{const g=gameOf(p,i),more=hasMore(p),u=more?postUrl(p):outUrl(p),a=el(u?'a':'div','nitem');if(u)a.href=u;paint(a,g);
     const ico=el('span','nico');if(pic(p,g)){const im=el('img');im.src=pic(p,g);im.alt='';ico.append(im)}a.append(ico);
     const tx=el('div');tx.append(el('span','ncat',catOf(p)),el('h3',null,p.title));
-    if(p.body)tx.append(el('p',null,p.body));tx.append(el('span','ngo','Read more →'));a.append(tx);return a};
+    if(p.body)tx.append(el('p',null,p.body));if(u)tx.append(el('span','ngo',(more?'Read more':(p.link_text||'Learn more'))+' →'));a.append(tx);return a};
   // Updates page card: the whole card opens the post; the first is the lead
   const card=(p,i,isNew,lead=i===0)=>{const g=gameOf(p,i),c=el('article','ncard'+(lead?' lead':''));paint(c,g);
     const art=el('div','nart'+(ownImg(p)?' own':''));art.setAttribute('aria-hidden','true');if(pic(p,g)){const im=el('img');im.src=pic(p,g);im.alt='';im.decoding='async';art.append(im)}c.append(art);
     const tx=el('div','ntxt'),pill=el('span','npill'+(isNew?' new':'')+catCls(p),catOf(p));
     if(isNew)pill.append(document.createTextNode(' · New'));
-    const h=el('h3'),hl=el('a',null,p.title);hl.href=postUrl(p);h.append(hl);tx.append(tagRow(p,pill),h);if(p.body)tx.append(el('p',null,p.body));
+    const more=hasMore(p),h=el('h3'),hl=el('a',null,p.title);hl.href=postUrl(p);if(more)h.append(hl);else h.textContent=p.title;tx.append(tagRow(p,pill),h);if(p.body)tx.append(el('p',null,p.body));
+    if(!more){const u=outUrl(p);if(u){const lbl=p.link_text||'Learn more'; // nothing more to read: the post's own button, if it has one, sits where Read more would
+        if(lead){const b=el('a','btn light nmore',lbl);b.href=u;b.insertAdjacentHTML('beforeend',ARROW);tx.append(b)}
+        else{const w=el('div','nmorew'),m=el('a','pback nmore');m.href=u;m.insertAdjacentHTML('beforeend',lbl.replace(/[&<>]/g,'')+'<svg class="nmarr" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>');w.append(m);tx.append(w)}}
+      c.classList.add('nolink');c.append(tx);return c}
     if(lead){const b=el('span','btn light nmore','Read more');b.insertAdjacentHTML('beforeend',ARROW);tx.append(b)}else{const w=el('div','nmorew'),m=el('span','pback nmore');m.insertAdjacentHTML('beforeend','Read more<svg class="nmarr" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>');w.append(m);tx.append(w)} // same pill as the back links
     c.append(tx);c.addEventListener('click',e=>{if(!e.target.closest('a,button')&&!getSelection().toString())hl.click()});return c};
   // post page
