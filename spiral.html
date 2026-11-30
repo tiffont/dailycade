@@ -1768,8 +1768,9 @@ const pad2=n=>String(n).padStart(2,'0');
 const K='spiral1.'; // local storage prefix
 const TF_DEF={size:1,move:1,spiral:1,assist:.2};const TF=Object.assign({},TF_DEF);let TF_PENDING=null;
 const PREVIEW_VALS=window.DCTune?DCTune.preview('spiral'):null,PREVIEW=!!PREVIEW_VALS; // admin test mode
-let BALL_PICK=true; // admin: players choose a ball before each game (off: everyone throws the classic ball)
-function applyTF(v){Object.assign(TF,TF_DEF);BALL_PICK=!(v&&v.ballPick===false);for(const k in TF_DEF){if(k==='assist')continue;const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}
+let BALL_PICK=true,BALLS_ON=null; // BALLS_ON: the balls the admin offers (null = all)
+const ballOn=id=>id==='classic'||!BALLS_ON||BALLS_ON.includes(id); // admin: players choose a ball before each game (off: everyone throws the classic ball)
+function applyTF(v){Object.assign(TF,TF_DEF);BALL_PICK=!(v&&v.ballPick===false);BALLS_ON=v&&Array.isArray(v.balls)?v.balls:null;for(const k in TF_DEF){if(k==='assist')continue;const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}
   const as=Number(v&&v.assist);if(v&&v.assist!=null&&isFinite(as))TF.assist=Math.max(0,Math.min(1,as));TF_PENDING=null} // aim assist: 0 = none, 1 = every throw lands dead center
 if(PREVIEW)applyTF(PREVIEW_VALS);
 const tunedCourse=seed=>Field.course(seed).map(T=>Object.assign({},T,{R:T.R*TF.size,a:T.a*TF.move,b:T.b*TF.move}));
@@ -2639,7 +2640,7 @@ function glassSmash(){if(!live())return;const t=AC.currentTime;
   const n=Math.floor(AC.sampleRate*.35),buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
   const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;hp.type='highpass';hp.frequency.value=2500;g.gain.value=.35;src.connect(hp);hp.connect(g);out(g,.6,.4);src.start(t)}
 function buildPick(){const box=$('#bpick');box.replaceChildren();
-  for(const id of Object.keys(BALLS)){const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
+  for(const id of Object.keys(BALLS)){if(!ballOn(id))continue;const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
     b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small>'+B.sub+'</small>';b.setAttribute('aria-label',B.name+': '+B.sub);
     b.addEventListener('click',()=>{ballId=id;lsSet('ball',ballId);R3.setBall(ballId);SFX.click();paintPick()});box.append(b)}}
 function paintPick(){document.querySelectorAll('.bopt').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ball===ballId)))}
@@ -2655,7 +2656,7 @@ function pickLoop(now){
     if(id==='fire'){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(w/2,w/2,0,w/2,w/2,w*.5);g.addColorStop(0,'rgba(255,170,50,.35)');g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,w);
       for(let i=0;i<6;i++){const ph=(now/600+i/6)%1,ex=w*(.3+.4*((i*.37)%1)),ey=w*(.7-ph*.6);ctx.fillStyle='rgba(255,'+(160+i*12)+',60,'+(1-ph)*.9+')';ctx.beginPath();ctx.arc(ex,ey,1.6+(1-ph)*1.4,0,6.283);ctx.fill()}ctx.globalCompositeOperation='source-over'}});
   pickRaf=requestAnimationFrame(pickLoop)}
-function chooseBall(cb){if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
+function chooseBall(cb){if(!ballOn(ballId))ballId='classic';if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
   try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
 function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{if(G!==g)return;

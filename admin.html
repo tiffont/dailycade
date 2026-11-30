@@ -548,18 +548,18 @@ const GAMES={
       ['Scoring',[['tol','How close counts as on the line',.5,2,.05,pct]]],
     ]},
   spiral:{name:'Spiral',color:'var(--spiral)',
-    defaults:{size:1,move:1,spiral:1,assist:.2,ballPick:true},
+    defaults:{size:1,move:1,spiral:1,assist:.2,ballPick:true,balls:[['classic','Classic'],['nfl','Pro'],['glass','Glass'],['fire','Fire'],['water','Water']].map(b=>b[0])},
     groups:[
       ['Target',[['size','Target size',.5,2,.05,pct],['move','How far the target moves',0,2,.05,pct]]],
       ['Aim assist',[['assist','How much each throw is steered toward the center (0% = none)',0,1,.05,pct]]],
       ['Perfect spiral',[['spiral','How easy it is to throw',.5,2,.05,pct]]],
-      ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the classic ball']]],
+      ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the Classic ball'],['balls','Balls players can pick','chips',[['classic','Classic'],['nfl','Pro'],['glass','Glass'],['fire','Fire'],['water','Water']],'classic']]],
     ]},
   frames:{name:'Frames',color:'var(--frames)',
-    defaults:{speed:1,hook:1,ballPick:true},
+    defaults:{speed:1,hook:1,ballPick:true,balls:[['mint','Classic'],['prism','Daily'],['feast','Feast'],['cosmic','Cosmic'],['rose','Gold rose']].map(b=>b[0])},
     groups:[
       ['Ball',[['speed','Ball speed down the lane',.5,2,.05,pct],['hook','How much the ball curves',.25,2,.05,pct]]],
-      ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the mint ball']]],
+      ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the Classic ball'],['balls','Balls players can pick','chips',[['mint','Classic'],['prism','Daily'],['feast','Feast'],['cosmic','Cosmic'],['rose','Gold rose']],'mint']]],
     ]},
   rings:{name:'Rings',color:'var(--rings)',
     defaults:{speed:1,hook:1},
@@ -618,6 +618,18 @@ function paintKnobs(){const box=$('knobs');box.replaceChildren();const def=G().d
     const grp=document.createElement('div');grp.className='grp';grp.innerHTML='<h3></h3>';grp.querySelector('h3').textContent=title;
     const grid=document.createElement('div');grid.className='tune';
     for(const [k,label,min,max,st,f] of items){
+      if(min==='chips'){ // which balls are offered (the house ball always stays on)
+        const opts=max, keep=st, cur=draft[k]||opts.map(o=>o[0]);
+        const el=document.createElement('div');el.className='knob'+(same([...cur].sort(),[...def[k]].sort())?'':' changed');el.style.gridColumn='1/-1';
+        el.innerHTML='<div class="top"><label></label><output></output></div><div class="chips" style="margin-top:10px"></div><p class="hint"></p>';
+        el.querySelector('label').textContent=label;el.querySelector('output').textContent=cur.length+' of '+opts.length;
+        el.querySelector('.hint').textContent='Classic is always on. Turning a ball off hides it from the picker; players who had it play with Classic instead.'+(draft.ballPick===false?' (Choosing a ball is off right now, so everyone plays Classic.)':'');
+        const ch=el.querySelector('.chips');
+        for(const [id,nm] of opts){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=nm;b.setAttribute('aria-pressed',String(id===keep||cur.includes(id)));
+          if(id===keep){b.disabled=true;b.title='Always on'}
+          else b.onclick=()=>{const on=cur.includes(id);draft[k]=on?cur.filter(x=>x!==id):opts.map(o=>o[0]).filter(x=>x===id||cur.includes(x));paintKnobs();paintCount()};
+          ch.append(b)}
+        grid.append(el);continue}
       if(min==='toggle'){ // an on/off switch
         const el=document.createElement('div');el.className='knob'+(draft[k]!==def[k]?' changed':'');el.style.gridColumn='1/-1';
         el.innerHTML='<div class="top"><label></label><output></output></div><div class="chips" style="margin-top:10px"><button type="button" class="chip"></button><button type="button" class="chip"></button></div><p class="hint"></p>';
