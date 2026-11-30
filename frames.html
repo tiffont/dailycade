@@ -2363,7 +2363,7 @@ function fillOver(m){
   $('#overT').textContent=isDaily?'Daily Summary':'Game Summary';
   {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc(COL+'/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
   {const w=$('#oFb');w.replaceChildren();if(!PREVIEW&&window.DCFeedback){const q=DCFeedback.quick('frames',{mode:m.practice?'practice':'daily',day:m.practice?null:m.day,score:m.score},{dark:true});if(q)w.append(q)}}
-  $('#oSub').textContent=isDaily?'Daily challenge No. '+m.day:'Single player';
+  $('#oSub').textContent='Frames '+(isDaily?'Daily challenge No. '+m.day:'Single player');
   $('#oScore').textContent=fmtN(m.score);$('#oNb').hidden=!m.nb;
   // frame results, for the strike + spare rate and the scorecard
   const sc=frames(m.rolls||[]),fr=sc.frames,vals=fr.map((f,i)=>f.total==null?null:f.total-(i?fr[i-1].total||0:0));

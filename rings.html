@@ -2008,7 +2008,7 @@ function fillOver(m){
   $('#overT').textContent=isDaily?'Daily Summary':'Game Summary';
   {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc(COL+'/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
   {const w=$('#oFb');w.replaceChildren();if(!PREVIEW&&window.DCFeedback){const q=DCFeedback.quick('rings',{mode:m.practice?'practice':'daily',day:m.practice?null:m.day,score:m.score},{dark:true});if(q)w.append(q)}}
-  $('#oSub').textContent=isDaily?'Daily challenge No. '+m.day:'Single player';
+  $('#oSub').textContent='Rings '+(isDaily?'Daily challenge No. '+m.day:'Single player');
   $('#oScore').textContent=fmtN(m.score);$('#oNb').hidden=!m.nb;
   // the scorecard: each ball's number and what it scored, tinted with its ring's colour
   const pts=m.pts||[],good=pts.filter(v=>v>=40).length;
