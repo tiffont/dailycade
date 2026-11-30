@@ -1910,7 +1910,7 @@ function homeStep(dt){
 /* ---------- drawing ---------- */
 const board=$('#board'),cv=$('#cv'),cx=cv.getContext('2d');
 let Wd=1,H=1,DPR=1;
-function resize(){const r=board.getBoundingClientRect();Wd=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,devicePixelRatio||1);
+function resize(){const r=board.getBoundingClientRect();Wd=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1); // phones draw at 1.5x: looks the same, about 40% less work
   cv.width=Math.round(Wd*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);R3.size(Wd,H,cx)}
 let trail=null;
 function drawAim(){
@@ -1921,7 +1921,15 @@ function drawAim(){
     cx.beginPath();cx.moveTo(pts[i-1].x-r.left,pts[i-1].y-r.top);cx.lineTo(pts[i].x-r.left,pts[i].y-r.top);cx.stroke()}
 }
 let last=performance.now();
+/* saving power: the start screen (and the game behind a card) draws at 30 frames a second, and nothing is drawn behind a card that covers the whole screen */
+let lpLast=0;
+function lowPower(now,idle){const d=document.querySelector('dialog[open]');
+  if(d){if(d._opq===undefined){const r=d.getBoundingClientRect(),bg=getComputedStyle(d).backgroundColor,m=bg.match(/[\d.]+/g);d._opq=r.left<=1&&r.top<=1&&r.right>=innerWidth-1&&r.bottom>=innerHeight-1&&!!m&&(m.length<4||+m[3]>=.99);d.addEventListener('close',()=>{delete d._opq},{once:true})}
+    if(d._opq)return true}
+  if((d||idle)&&now-lpLast<30)return true;
+  lpLast=now;return false}
 function frame(now){
+  if(lowPower(now,mode==='idle'||mode==='over')){requestAnimationFrame(frame);return}
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(mode==='pause'){requestAnimationFrame(frame);return}
   if(mode==='roll'){acc+=dt;let n=0;while(acc>=STEP&&n<20){Alley.step(W,STEP);acc-=STEP;n++}

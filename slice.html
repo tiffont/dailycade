@@ -1292,7 +1292,7 @@ function edgePt(g,pin,pout){let a=pin,b=pout;for(let i=0;i<14;i++){const m=lerp(
 /* ---------- canvas ---------- */
 const board=$('#board'), cv=$('#cv'), cx=cv.getContext('2d'), warnEl=$('#warn');
 let W=0,H=0,DPR=1;
-function resize(){const r=board.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,devicePixelRatio||1);
+function resize(){const r=board.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1); // phones draw at 1.5x: looks the same, about 40% less work
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
 const hexRGB=hex=>{const n=parseInt(hex.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const shadeRGB=(c,k)=>'rgb('+Math.min(255,Math.round(c[0]*k))+','+Math.min(255,Math.round(c[1]*k))+','+Math.min(255,Math.round(c[2]*k))+')';
@@ -1715,7 +1715,15 @@ function ambientStep(dt){
   drawObj(geom(ambient),a);
 }
 let last=performance.now(), countN=-1;
+/* saving power: the start screen (and the game behind a card) draws at 30 frames a second, and nothing is drawn behind a card that covers the whole screen */
+let lpLast=0;
+function lowPower(now,idle){const d=document.querySelector('dialog[open]');
+  if(d){if(d._opq===undefined){const r=d.getBoundingClientRect(),bg=getComputedStyle(d).backgroundColor,m=bg.match(/[\d.]+/g);d._opq=r.left<=1&&r.top<=1&&r.right>=innerWidth-1&&r.bottom>=innerHeight-1&&!!m&&(m.length<4||+m[3]>=.99);d.addEventListener('close',()=>{delete d._opq},{once:true})}
+    if(d._opq)return true}
+  if((d||idle)&&now-lpLast<30)return true;
+  lpLast=now;return false}
 function frame(now){
+  if(lowPower(now,S.mode==='idle'||S.mode==='over')){requestAnimationFrame(frame);return}
   let dt=Math.min(.05,(now-last)/1000);last=now;slowmo+=(1-slowmo)*Math.min(1,dt*3);const gdt=dt*slowmo;
   const run=S.mode==='play'||S.mode==='gap'||S.mode==='count';
   const cur=S.cur, live=cur&&!cur.cut&&!cur.hit&&S.mode==='play';
