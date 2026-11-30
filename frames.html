@@ -2273,9 +2273,11 @@ function homeStep(dt){
       // in front of the camera, angled into the pocket so it usually strikes
       const sd=Math.random()<.5?1:-1,x0=sd*(.32+Math.random()*.1),v=6.4+Math.random()*1.6,y0=L-3.7,tx=sd*(.06+Math.random()*.03);
       const b={x:x0,y:y0,vx:(tx-x0)/((L-y0)/v),vy:v,hook:0,gutter:false,pit:false,roll:0,spin:0};
-      homeW.ball=b;homeW.t=0;homeW.tDeck=null;homeW.events=[];homeW.done=true;homeT=4.2}
+      homeW.ball=b;homeW.t=0;homeW.tDeck=null;homeW.events=[];homeW.done=true;homeW.burst=strikeAhead(homeW);homeT=4.2}
   }
   let n=0;acc+=0;for(let s=dt;s>0&&n<20;s-=STEP,n++)Lane.step(homeW,STEP);homeW.events=[];
+  if(homeW.burst&&homeW.read){homeW.burst=false;R3.explode(homeW)} // a strike bursts here too, like in the game
+  if(homeW.cubes)R3.stepCubes(homeW.cubes,dt);
 }
 
 /* ---------- drawing ---------- */
