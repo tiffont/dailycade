@@ -1716,12 +1716,12 @@ const R3 = (() => {
     cx2.fillStyle = 'rgba(0,0,0,' + a + ')'; cx2.beginPath(); cx2.ellipse(c[0], c[1], rx, ry, 0, 0, 6.283); cx2.fill();
   }
   // everything standing on the lane: pins, ball, shadows
-  /* a strike: every pin bursts into little cubes on impact (white, with a few stripe-red ones) */
+  /* a strike: every pin bursts into little cubes on impact (white, with gold ones for the strike) */
   const cubeMesh = col => { const v = (x, y, z) => [x, y, z];
     return [[v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), v(1, -1, 1)], [v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), v(-1, -1, -1)],
       [v(-1, 1, -1), v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1)], [v(-1, -1, 1), v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1)],
       [v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], [v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1)]].map(p => ({ p, c: col })); };
-  const CUBE_W = cubeMesh(WHITE), CUBE_R = cubeMesh(STRIPE);
+  const CUBE_W = cubeMesh(WHITE), CUBE_R = cubeMesh([246, 215, 122]); // strike gold, like the STRIKE sign
   function explode(world) {
     const out = [], b = world.ball;
     for (const p of world.pins) {
