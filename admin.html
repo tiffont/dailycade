@@ -903,8 +903,17 @@ function paintNw(){const list=$('nwList');list.replaceChildren();const live=nwRo
     if(x.status==='published'&&cls!=='sched'){const v=document.createElement('a');v.className='btn ghost small';v.textContent='View';v.href='/updates/'+x.slug;v.target='_blank';v.rel='noopener';a.append(v)}
     const fb=document.createElement('button');fb.type='button';fb.className='btn ghost small';fb.textContent=x.featured?'Unfeature':'Feature';fb.onclick=()=>nwFeature(x,!x.featured);
     a.append(fb,ed,del);
+    if(window.DC_STAGING){const cp=document.createElement('button');cp.type='button';cp.className='btn ghost small';cp.textContent='Copy to live';cp.onclick=()=>nwCopyLive(x);a.prepend(cp)} // staging only
     if(x.image_url){const m=document.createElement('span');m.className='nwmini';m.style.backgroundImage='url("'+encodeURI(x.image_url)+'")';row.append(m)}
     row.append(t);if(x.featured){const f=document.createElement('span');f.className='bkk nw-feat';f.textContent='★ Featured';row.append(f)}row.append(k,a);list.append(row)}}
+// staging admin: copy a post to the live site as a draft (not featured, not published) to review and publish in live admin
+async function nwCopyLive(x){
+  try{const ex=await DCSB.from('news').select('id,title,status').eq('scope','live').eq('slug',x.slug);if(ex.error)throw ex.error;
+    if(ex.data&&ex.data.length){msg('Live already has a post at /updates/'+x.slug+' ("'+ex.data[0].title+'"). Change this post\'s page address, or delete that one in live admin, then copy again.','err');return}
+    if(!await ask('Copy "'+x.title+'" to live?','It arrives in live admin as a draft (not featured, not published). Review it there and publish when it\'s ready.','Copy to live'))return;
+    const row={scope:'live',title:x.title,slug:x.slug,body:x.body,content:x.content,link_url:x.link_url,link_text:x.link_text,image_url:x.image_url,tags:x.tags||[],featured:false,status:'draft',publish_at:x.publish_at};
+    const r=await DCSB.from('news').insert(row);if(r.error)throw r.error;msg('Copied to live as a draft. Publish it from live admin › Updates.','ok')}
+  catch(e){msg("Couldn't copy: "+(e.message||e),'err')}}
 async function nwQuick(x){if(!await ask('Publish "'+x.title+'" now?','It shows in the bell'+(window.DC_STAGING?' on staging':'')+' right away, with a dot for everyone who hasn\'t seen it.','Publish'))return;
   try{const r=await DCSB.from('news').update({status:'published',publish_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id);if(r.error)throw r.error;msg('Published.','ok');loadNw()}catch(e){msg("Couldn't publish: "+(e.message||e),'err')}}
 async function nwUnfeatureOthers(id){const q=DCSB.from('news').update({featured:false}).eq('scope',NW_SCOPE()).eq('featured',true);const r=await(id?q.neq('id',id):q);if(r.error)throw r.error}
