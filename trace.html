@@ -3,6 +3,9 @@
 /* Challenge a friend: paper plane, placed like the start buttons' icons */
 #challengeBtn::after{content:"";position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 #challengeBtn{position:relative}
+#over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])){margin-top:4px!important} /* Challenge a friend first, then Play again under it */
+#over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
+#over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
 <script src="dc-crt.js"></script>
@@ -1037,10 +1040,10 @@ html,body{touch-action:manipulation}
       <div class="oach" id="oAch" hidden></div>
     </details>
     <p class="snote" id="oNote" hidden></p>
-    <button class="drop go2" id="practiceBtn" hidden>Play again</button>
-    <button class="drop go2" id="dailyBtn" hidden>Daily challenge</button>
     <div class="dcrow stack"><div id="oIni"></div>
     <button class="drop go2 white" id="challengeBtn" hidden>Challenge a friend</button></div>
+    <button class="drop go2" id="practiceBtn" hidden>Play again</button>
+    <button class="drop go2" id="dailyBtn" hidden>Daily challenge</button>
     <div id="oFb"></div>
   </div>
 </dialog>
