@@ -1817,7 +1817,8 @@ const pad2=n=>String(n).padStart(2,'0');
 const K='frames1.'; // local storage prefix (the site's own; the prototype used frames3.)
 const TF_DEF={speed:1,hook:1};const TF=window.FRAMES_TF=Object.assign({},TF_DEF);let TF_PENDING=null; // TF is shared with the lane physics, which runs in its own script
 const PREVIEW_VALS=window.DCTune?DCTune.preview('frames'):null,PREVIEW=!!PREVIEW_VALS; // admin test mode
-function applyTF(v){Object.assign(TF,TF_DEF);for(const k in TF_DEF){const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}TF_PENDING=null}
+let BALL_PICK=true; // admin: players choose a ball before each game (off: everyone bowls the mint ball)
+function applyTF(v){Object.assign(TF,TF_DEF);for(const k in TF_DEF){const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}BALL_PICK=!(v&&v.ballPick===false);TF_PENDING=null}
 if(PREVIEW)applyTF(PREVIEW_VALS);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(K+k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}};
@@ -2235,7 +2236,7 @@ function finishRoll(){
     const perfect=G.strikes===12&&G.streak===12;
     if(G.streak===3){G.turkeys=(G.turkeys||0)+1;celebrate('turkey')}else if(!perfect){R3.led('STRIKE',[246,215,122],2.7);buzz(30)}
     // Cosmic: five strikes in one game, in a row or not (after the turkey, if this one made a turkey)
-    if(G.strikes===5&&unlockBall('cosmic'))setTimeout(()=>stageBanner({t:'Cosmic ball unlocked',s:'Pick it before your next game',c:'#c49bff',tint:'#241a36',i:BALL_ICON,ms:2800}),G.streak===3?2600:900);
+    if(G.strikes===5&&unlockBall('cosmic')&&BALL_PICK)setTimeout(()=>stageBanner({t:'Cosmic ball unlocked',s:'Pick it before your next game',c:'#c49bff',tint:'#241a36',i:BALL_ICON,ms:2800}),G.streak===3?2600:900);
     if(perfect)celebrate('perfect');
     else if(G.streak===2)stageBanner({t:'Double',s:'Two strikes in a row',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x});
     else if(G.streak>3)stageBanner({t:G.streak+' in a row',s:'Keep it going',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x})}
@@ -2553,9 +2554,9 @@ function pickLoop(now){
   pickRaf=requestAnimationFrame(pickLoop)}
 function feastNote(){if(lsGet('feastNew','0')!=='1')return;lsDel('feastNew');
   setTimeout(()=>stageBanner({t:'Happy Thanksgiving!',s:'The Feast ball is unlocked',c:'#f2c14e',tint:'#332d0c',i:BALL_ICON,ms:3200}),600)}
-function chooseBall(cb){pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
+function chooseBall(cb){if(!BALL_PICK){R3.setBall('mint');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
-function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{if(G===g&&g.intro)g.intro();feastNote()})},450)}
+function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{if(G===g&&g.intro)g.intro();if(BALL_PICK)feastNote()})},450)}
 let pickOk=false;
 $('#ballGo').addEventListener('click',()=>{SFX.click();pickOk=true;$('#ballm').close()});
 // only Play closes it: if the browser closes it any other way (Esc, the back gesture), it comes straight back
