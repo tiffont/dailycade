@@ -623,10 +623,12 @@ function paintKnobs(){const box=$('knobs');box.replaceChildren();const def=G().d
         const el=document.createElement('div');el.className='knob'+(same([...cur].sort(),[...def[k]].sort())?'':' changed');el.style.gridColumn='1/-1';
         el.innerHTML='<div class="top"><label></label><output></output></div><div class="chips" style="margin-top:10px"></div><p class="hint"></p>';
         el.querySelector('label').textContent=label;el.querySelector('output').textContent=cur.length+' of '+opts.length;
-        el.querySelector('.hint').textContent='Classic is always on. Turning a ball off hides it from the picker; players who had it play with Classic instead.'+(draft.ballPick===false?' (Choosing a ball is off right now, so everyone plays Classic.)':'');
+        const locked=draft.ballPick===false; // nothing to pick from while choosing a ball is off
+        if(locked){el.style.opacity='.45';el.setAttribute('aria-disabled','true')}
+        el.querySelector('.hint').textContent=locked?'Turn on "Players choose a ball" to change these.':'Classic is always on. Turning a ball off hides it from the picker; players who had it play with Classic instead.';
         const ch=el.querySelector('.chips');
         for(const [id,nm] of opts){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=nm;b.setAttribute('aria-pressed',String(id===keep||cur.includes(id)));
-          if(id===keep){b.disabled=true;b.title='Always on'}
+          if(id===keep||locked){b.disabled=true;if(id===keep)b.title='Always on'}
           else b.onclick=()=>{const on=cur.includes(id);draft[k]=on?cur.filter(x=>x!==id):opts.map(o=>o[0]).filter(x=>x===id||cur.includes(x));paintKnobs();paintCount()};
           ch.append(b)}
         grid.append(el);continue}
