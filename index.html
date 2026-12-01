@@ -25,6 +25,7 @@ html[data-theme="dark"] .sitem .sstk{color:#a3a8ae}html[data-theme="dark"] .site
 .sitem .ssc{text-align:right;font-size:12px;font-weight:600;color:var(--muted);line-height:1.25}
 .sitem .ssc b{display:block;font-size:22px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .sitem .ssc em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink)}
+.sitem .ssc em.sgo{font-weight:600;color:#5b6068}html[data-theme="dark"] .sitem .ssc em.sgo{color:#a3a8ae} /* same gray as "No streak yet" */
 .nmenu .snote{margin:0;padding:10px 18px 16px;font-size:12px;line-height:1.45;color:var(--muted)}
 .nmenu .nhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 18px 12px}
 .nmenu .nhead h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
@@ -1088,7 +1089,7 @@ inp.focus()};
       const v=todayScore(p)??(st.today?st.score:null);
       if(v!=null){sc.innerHTML='<b></b>Today';sc.firstChild.textContent=Number(v).toLocaleString()}
       else if(st.today)sc.innerHTML='<em>Done</em><br>Today';
-      else sc.innerHTML='<em>Play today</em>';
+      else sc.innerHTML='<em class="sgo">Play today\'s</em>';
       a.append(ico,mid,sc);list.append(a)})};
   const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseStreak=()=>{if(!menu.hidden)open(false)};
