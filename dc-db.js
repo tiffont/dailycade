@@ -120,7 +120,8 @@
   window.DCStreak={
     record(game){try{const all=sRead(),t=today(),y=yesterday();
       for(const k of [game,'*']){const s=all[k]||{cur:0,best:0};if(s.last===t)continue;s.cur=s.last===y?s.cur+1:1;s.best=Math.max(s.best||0,s.cur);s.last=t;all[k]=s}
-      localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
+      localStorage.setItem(SK,JSON.stringify(all))}catch(e){}
+      [0,400,1500].forEach(ms=>setTimeout(()=>{try{pill()}catch(e){}},ms))}, // the summary may already be up: look again for its pill and score
     // current streak (0 once a day is missed), best ever, and whether today's daily is already done
     // today's daily score, read off the summary (the biggest number it shows today, since it counts up)
     score(game,v){try{const all=sRead(),s=all[game],t=today();if(!s||s.last!==t||!isFinite(v))return;const old=s.score&&s.score.d===t?s.score.v:-Infinity;if(v<=old)return;s.score={d:t,v};localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
