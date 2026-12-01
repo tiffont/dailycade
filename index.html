@@ -204,6 +204,7 @@ html[data-theme="dark"] .npill{background:#262626}
 /* the glass lives on a layer behind the bar, so the dropdowns inside it can blur the page too */
 .nav.stuck::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 24px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.05)}
 .nav.stuck .wrap{height:64px;max-width:none;padding-left:20px;padding-right:20px}
+.nav.stuck .hicons{margin-right:0} /* keep the last icon off the tray's edge; the row shifts left instead */
 .nav.stuck.calm{animation:none}.nav.stuck.calm::before{display:none}
 html[data-theme="dark"] .nav.stuck::before{background:rgba(28,30,30,.72);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.07)}
 body.navstuck{padding-top:var(--navH,80px)}
@@ -211,9 +212,8 @@ body.navstuck{padding-top:var(--navH,80px)}
 @media (min-width:761px){.nav.stuck>.hhmenu{position:absolute;top:calc(100% + 8px);left:auto;right:0}}
 @media (max-width:760px){
   .nav.stuck .wrap{height:56px}
-  /* phones: the menus open inside the tray: the tray grows down to hold them (script moves the menus into the tray) */
-  .nav.stuck>.hhmenu{position:static;width:auto;max-width:none;margin:0;padding:4px 16px 18px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:hhGrow .2s ease-out}
-  .nav.stuck>.hhmenu .hhrow{justify-content:space-between}
+  /* phones: the same as desktop, a separate glass menu 8px below the tray, as wide as the tray */
+  .nav.stuck>.hhmenu{position:absolute;top:calc(100% + 8px);left:0;right:0;width:auto;max-width:none;margin:0}
 }
 @keyframes navDrop{from{transform:translateY(calc(-100% - 20px))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.nav.stuck{animation:none}}
