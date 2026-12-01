@@ -867,7 +867,7 @@ let panels=allPanels.slice(),dots=allDots.slice();
   const safeUrl=u=>{try{const x=new URL(u,location.href);return /^https?:$/.test(x.protocol)?x.href:null}catch(e){return null}};
   // each post wears the colors of the game it's about (from its link, else a game named in its title); otherwise it takes the next brand color
   const GAMES={};allPanels.forEach(p=>{if(!p.dataset.base)return;const cs=getComputedStyle(p),img=p.querySelector('img.cabimg');
-    GAMES[p.id]={name:p.getAttribute('aria-label')||p.id,img:img&&img.getAttribute('src'),shape:cs.getPropertyValue('--shape'),blob:cs.getPropertyValue('--blob'),tilt:cs.getPropertyValue('--tilt')}});
+    GAMES[p.id]={name:p.getAttribute('aria-label')||p.id,img:img&&'/'+img.getAttribute('src').replace(/^\//,''), /* from the site root, so it still loads after moving to /updates/<post> */shape:cs.getPropertyValue('--shape'),blob:cs.getPropertyValue('--blob'),tilt:cs.getPropertyValue('--tilt')}});
   const PAL=Object.values(GAMES);
   // a post's colors follow its category, the same as the dot on its label: the game's color (and handheld), gray for Changelog, the rainbow for Dailycade
   const DC_RAINBOW='conic-gradient(from 30deg,#9deba8,#c49bff,#ff8ad8,#f2c14e,#9deba8)';
@@ -1036,7 +1036,7 @@ inp.focus()};
 /* all-games menu: each game's handheld from its panel; hidden games stay hidden (applyHidden covers .games links) */
 (()=>{const row=$('hhRow'),menu=$('hhMenu'),btn=$('appsBtn');
   allPanels.forEach(p=>{if(!p.dataset.base)return;const a=document.createElement('a');a.href='/'+p.id;const src=p.querySelector('img.cabimg');
-    let pic;if(src){pic=document.createElement('img');pic.src=src.getAttribute('src');pic.alt='';pic.decoding='async'}
+    let pic;if(src){pic=document.createElement('img');pic.src='/'+src.getAttribute('src').replace(/^\//,'');pic.alt='';pic.decoding='async'}
     else{pic=document.createElement('span');pic.className='hhblob';const cs=getComputedStyle(p);for(const v of ['--shape','--blob','--tilt'])pic.style.setProperty(v,cs.getPropertyValue(v))}
     const nm=document.createElement('span');nm.textContent=p.getAttribute('aria-label');a.append(pic,nm);row.append(a)});
   const open=on=>{if(on)window.dcCloseNews?.();menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
