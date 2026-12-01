@@ -112,7 +112,37 @@
     async profiles(){return {}} // players are anonymous for now: the leaderboard shows their initials
   };
   /* ---- play stats: DCTrack('gambit','start_daily') adds one to today's count (see admin > Stats) ---- */
-  window.DCTrack=(game,name)=>{if(STG)return;try{ // staging plays don't count in admin > Activity
+  /* ---- daily streaks, kept on this device (no accounts yet): finishing a daily on back-to-back days builds the streak.
+     One per game, plus '*' for the whole site (any daily counts). Stored as {game:{last:'YYYY-MM-DD',cur,best}}. ---- */
+  const SK='dc.streaks',ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const today=()=>ymd(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+  const sRead=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){return {}}};
+  window.DCStreak={
+    record(game){try{const all=sRead(),t=today(),y=yesterday();
+      for(const k of [game,'*']){const s=all[k]||{cur:0,best:0};if(s.last===t)continue;s.cur=s.last===y?s.cur+1:1;s.best=Math.max(s.best||0,s.cur);s.last=t;all[k]=s}
+      localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
+    // current streak (0 once a day is missed), best ever, and whether today's daily is already done
+    get(game){const s=sRead()[game||'*']||{},t=today(),alive=s.last===t||s.last===yesterday();return {cur:alive?s.cur||0:0,best:s.best||0,today:s.last===t}}
+  };
+  /* the streak pill on every daily summary: it sits under the "<Game> Daily challenge No. N" line, and only there */
+  const PILL_CSS='.dcstreak{display:inline-flex;align-self:flex-start;width:max-content;align-items:center;gap:6px;margin-top:10px;padding:4px 12px 4px 9px;border-radius:999px;background:rgba(242,160,40,.16);color:#ffc861;font-size:14px;line-height:20px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}'+
+    '.ssub+.dcstreak{margin-top:-28px}.dcstreak svg{width:16px;height:16px;flex:none}.dcstreak .dcbest{font-weight:500;opacity:.7}';
+  const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="#ffb02e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
+  function pill(){
+    document.querySelectorAll('#oSub,.ssub').forEach(sub=>{
+      const m=/^(\w+) Daily challenge No\./.exec(sub.textContent||''),next=sub.nextElementSibling,has=next&&next.classList.contains('dcstreak');
+      const st=m&&DCStreak.get(m[1].toLowerCase());
+      if(!st||!st.cur){if(has)next.remove();return}
+      const html=FLAME+'<span>'+(st.cur===1?'Streak started':st.cur+'-day streak')+'</span>'+(st.best>st.cur?'<span class="dcbest">· Best '+st.best+'</span>':'');
+      if(has){if(next.innerHTML!==html)next.innerHTML=html;return}
+      if(!document.getElementById('dcStreakCss')){const c=document.createElement('style');c.id='dcStreakCss';c.textContent=PILL_CSS;document.head.append(c)}
+      const el=document.createElement('div');el.className='dcstreak';el.innerHTML=html;sub.after(el)})}
+  let pillQ=0;const pillSoon=()=>{if(!pillQ)pillQ=requestAnimationFrame(()=>{pillQ=0;pill()})};
+  const streakWatch=()=>{if(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/.test(location.pathname)||document.getElementById('oSub'))
+    new MutationObserver(pillSoon).observe(document.body,{subtree:true,childList:true,characterData:true})};
+  if(document.body)streakWatch();else addEventListener('DOMContentLoaded',streakWatch);
+  window.DCTrack=(game,name)=>{if(name==='finish_daily')DCStreak.record(game); // streaks count on staging too
+    if(STG)return;try{ // staging plays don't count in admin > Activity
     ensureAuth().catch(()=>null).then(()=>sb.rpc('track',{p_game:game,p_name:name})).then(()=>{},()=>{})}catch(e){}};
   window.claude={use:async n=>{
     if(!sb)throw new Error('Database unavailable');
