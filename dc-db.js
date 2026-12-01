@@ -122,7 +122,9 @@
       for(const k of [game,'*']){const s=all[k]||{cur:0,best:0};if(s.last===t)continue;s.cur=s.last===y?s.cur+1:1;s.best=Math.max(s.best||0,s.cur);s.last=t;all[k]=s}
       localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
     // current streak (0 once a day is missed), best ever, and whether today's daily is already done
-    get(game){const s=sRead()[game||'*']||{},t=today(),alive=s.last===t||s.last===yesterday();return {cur:alive?s.cur||0:0,best:s.best||0,today:s.last===t}}
+    // today's daily score, read off the summary (the biggest number it shows today, since it counts up)
+    score(game,v){try{const all=sRead(),s=all[game],t=today();if(!s||s.last!==t||!isFinite(v))return;const old=s.score&&s.score.d===t?s.score.v:-Infinity;if(v<=old)return;s.score={d:t,v};localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
+    get(game){const s=sRead()[game||'*']||{},t=today(),alive=s.last===t||s.last===yesterday();return {cur:alive?s.cur||0:0,best:s.best||0,today:s.last===t,score:s.score&&s.score.d===t?s.score.v:null}}
   };
   /* the streak pill on every daily summary: it sits under the "<Game> Daily challenge No. N" line, and only there */
   const PILL_CSS='.dcstreak{display:inline-flex;align-self:flex-start;width:max-content;align-items:center;gap:6px;margin-top:10px;padding:4px 12px 4px 9px;border-radius:999px;background:rgba(242,160,40,.16);color:#ffc861;font-size:14px;line-height:20px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}'+
@@ -132,6 +134,7 @@
     document.querySelectorAll('#oSub,.ssub').forEach(sub=>{
       const m=/^(\w+) Daily challenge No\./.exec(sub.textContent||''),next=sub.nextElementSibling,has=next&&next.classList.contains('dcstreak');
       const st=m&&DCStreak.get(m[1].toLowerCase());
+      if(st&&st.today){const box=sub.closest('dialog'),big=box&&box.querySelector('.sbig strong');if(big){const v=parseInt((big.textContent||'').replace(/[^\d-]/g,''),10);if(isFinite(v))DCStreak.score(m[1].toLowerCase(),v)}}
       if(!st||!st.cur){if(has)next.remove();return}
       const html=FLAME+'<span>'+(st.cur===1?'Streak started':st.cur+'-day streak')+'</span>'+(st.best>st.cur?'<span class="dcbest">· Best '+st.best+'</span>':'');
       if(has){if(next.innerHTML!==html)next.innerHTML=html;return}
