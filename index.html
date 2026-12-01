@@ -1089,7 +1089,7 @@ inp.focus()};
       const v=todayScore(p)??(st.today?st.score:null);
       if(v!=null){sc.innerHTML='<b></b>Today';sc.firstChild.textContent=Number(v).toLocaleString()}
       else if(st.today)sc.innerHTML='<em>Done</em><br>Today';
-      else sc.innerHTML='<em class="sgo">Play today\'s</em>';
+      else sc.innerHTML='<em class="sgo">Play now</em>';
       a.append(ico,mid,sc);list.append(a)})};
   const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseStreak=()=>{if(!menu.hidden)open(false)};
