@@ -127,20 +127,12 @@
     score(game,v){try{const all=sRead(),s=all[game],t=today();if(!s||s.last!==t||!isFinite(v))return;const old=s.score&&s.score.d===t?s.score.v:-Infinity;if(v<=old)return;s.score={d:t,v};localStorage.setItem(SK,JSON.stringify(all))}catch(e){}},
     get(game){const s=sRead()[game||'*']||{},t=today(),alive=s.last===t||s.last===yesterday();return {cur:alive?s.cur||0:0,best:s.best||0,today:s.last===t,score:s.score&&s.score.d===t?s.score.v:null}}
   };
-  /* the streak pill on every daily summary: it sits under the "<Game> Daily challenge No. N" line, and only there */
-  const PILL_CSS='.dcstreak{display:inline-flex;align-self:flex-start;width:max-content;align-items:center;gap:6px;margin-top:10px;padding:4px 12px 4px 9px;border-radius:999px;background:rgba(242,160,40,.16);color:#ffc861;font-size:14px;line-height:20px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}'+
-    '.ssub+.dcstreak{margin-top:-28px}.dcstreak svg{width:16px;height:16px;flex:none}.dcstreak .dcbest{font-weight:500;opacity:.7}';
-  const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="#ffb02e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
+  /* daily summaries: note today's score for the streaks menu (no label is shown in the game; streaks live on the Dailycade homepage) */
   function pill(){
     document.querySelectorAll('#oSub,.ssub').forEach(sub=>{
-      const m=/^(\w+) Daily challenge No\./.exec(sub.textContent||''),next=sub.nextElementSibling,has=next&&next.classList.contains('dcstreak');
-      const st=m&&DCStreak.get(m[1].toLowerCase());
-      if(st&&st.today){const box=sub.closest('dialog'),big=box&&box.querySelector('.sbig strong');if(big){const v=parseInt((big.textContent||'').replace(/[^\d-]/g,''),10);if(isFinite(v))DCStreak.score(m[1].toLowerCase(),v)}}
-      if(!st||!st.cur){if(has)next.remove();return}
-      const html=FLAME+'<span>'+(st.cur===1?'Streak started':st.cur+'-day streak')+'</span>'+(st.best>st.cur?'<span class="dcbest">· Best '+st.best+'</span>':'');
-      if(has){if(next.innerHTML!==html)next.innerHTML=html;return}
-      if(!document.getElementById('dcStreakCss')){const c=document.createElement('style');c.id='dcStreakCss';c.textContent=PILL_CSS;document.head.append(c)}
-      const el=document.createElement('div');el.className='dcstreak';el.innerHTML=html;sub.after(el)})}
+      const m=/^(\w+) Daily challenge No\./.exec(sub.textContent||'');if(!m)return;const g=m[1].toLowerCase(),st=DCStreak.get(g);if(!st.today)return;
+      const box=sub.closest('dialog'),big=box&&box.querySelector('.sbig strong');if(!big)return;
+      const v=parseInt((big.textContent||'').replace(/[^\d-]/g,''),10);if(isFinite(v))DCStreak.score(g,v)})}
   let pillQ=0;const pillSoon=()=>{if(!pillQ)pillQ=requestAnimationFrame(()=>{pillQ=0;pill()})};
   const streakWatch=()=>{if(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/.test(location.pathname)||document.getElementById('oSub'))
     new MutationObserver(pillSoon).observe(document.body,{subtree:true,childList:true,characterData:true})};
