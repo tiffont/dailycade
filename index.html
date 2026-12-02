@@ -17,21 +17,23 @@ html[data-theme="dark"] .ndot{box-shadow:0 0 0 2px #0e0f0f}
 .scount{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#e8890c;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px #fff}
 html[data-theme="dark"] .scount{box-shadow:0 0 0 2px #0e0f0f}
 .scount[hidden]{display:none}
-.stot{display:flex;align-items:center;gap:12px;margin:4px 0 10px;padding:12px 16px 12px 14px;border-radius:14px;color:#0d0d0d;border:3px solid transparent; /* same multicolour ring and globe as the countdown on the homepage */
+.stot{margin:4px 0 10px;padding:12px 16px 12px 14px;border-radius:14px;color:#0d0d0d;border:3px solid transparent; /* same multicolour ring and globe as the countdown on the homepage */
   background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--ang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box;animation:gtRing 3s linear infinite}
 html[data-theme="dark"] .stot{color:var(--ink);background:linear-gradient(#161616,#161616) padding-box,conic-gradient(from var(--ang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box}
 @media (prefers-reduced-motion:reduce){.stot{animation:none}}
+.stot .strow{display:flex;align-items:center;gap:12px}
 .stot .sglobe{width:37px;height:37px;flex:none}
-.stot>div{display:flex;flex-direction:column;min-width:0;line-height:1.1}
-.stot .stday{flex:1}
+.stot .stday,.stot .stgrid>div{display:flex;flex-direction:column;min-width:0;line-height:1.1}
 .stot span{font-size:12px;font-weight:600;color:inherit}
-.stot b{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;color:inherit}
+.stot b{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;color:inherit}
 .stot small{font-size:12px;font-weight:500;color:var(--muted);margin-top:3px}
-.stot .stk{align-items:flex-end;text-align:right}
-.stot .stk b{display:flex;align-items:center;gap:5px;font-size:20px}
-.stot .stk b svg{width:20px;height:20px;flex:none;color:#c9cdd2}
-.stot .stk em{font-style:normal}
+.stot .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
+html[data-theme="dark"] .stot .stgrid{border-top-color:rgba(255,255,255,.1)}
+.stot .stgrid b{display:flex;align-items:center;gap:5px;font-size:20px}
+.stot .stgrid b svg{width:20px;height:20px;flex:none;color:#c9cdd2}
+.stot .stgrid em{font-style:normal}
 .stot.hot .stk b svg{color:#e8890c}
+.stot.ranked .strk b svg{color:#f2a900}
 .nmenu .nlist>.stot+.nitem{border-top:0}
 .nitem.sitem{grid-template-columns:40px 1fr auto;align-items:center}
 .sitem .sstk{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:13px;font-weight:600;color:#5b6068}
@@ -1099,7 +1101,7 @@ inp.focus()};
     if(p.id==='dropface'){const n=new Date(),k='dropface-day-'+n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),d=JSON.parse(localStorage.getItem(k)||'null');
       return d&&d.used>=3&&!d.pending&&isFinite(d.total)?d.total:null}
     const k=KEYS[p.id],d=k&&JSON.parse(localStorage.getItem(k)||'null');return d&&d.day===dayNo(p)&&isFinite(d.score)?d.score:null}catch(e){return null}};
-  const BOX=document.createRange().createContextualFragment('<div class="stot" id="streakTot"><svg class="sglobe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><div class="stday"><span>Today\'s score</span><b id="stotN">0</b><small id="stotS"></small></div><div class="stk"><span>Streak</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg><em id="stotK">0 days</em></b><small id="stotB"></small></div></div>').firstElementChild; // today's score + streak, scrolls with the list
+  const BOX=document.createRange().createContextualFragment('<div class="stot" id="streakTot"><div class="strow"><svg class="sglobe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><div class="stday"><span>Today\'s score</span><b id="stotN">0</b><small id="stotS"></small></div></div><div class="stgrid"><div class="stk"><span>Streak</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg><em id="stotK">0 days</em></b><small id="stotB"></small></div><div class="strk"><span>Standing</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><em id="stotR">–</em></b><small id="stotRS"></small></div></div></div>').firstElementChild; // today's score, streak and standing; scrolls with the list
   const paint=()=>{list.replaceChildren(BOX);let total=0,played=0;
     allPanels.filter(p=>p.dataset.base&&!p.hidden).forEach(p=>{const cs=getComputedStyle(p),im0=p.querySelector('img.cabimg'),g={name:p.getAttribute('aria-label')||p.id,img:im0&&'/'+im0.getAttribute('src').replace(/^\//,''),shape:cs.getPropertyValue('--shape'),blob:cs.getPropertyValue('--blob'),tilt:cs.getPropertyValue('--tilt')};const st=DCStreak.get(p.id);
       const a=document.createElement('a');a.className='nitem sitem';a.href='/'+p.id;
@@ -1119,7 +1121,16 @@ inp.focus()};
     $('stotS').textContent=played?(played===1?'From 1 daily':'From '+played+' dailies'):'Play any daily to start it';
     $('stotK').textContent=all.cur===1?'1 day':all.cur+' days';
     $('stotB').textContent=all.cur&&!done?'Play today to keep it':all.best>all.cur?'Best '+all.best:'';
-    $('streakTot').classList.toggle('hot',!!all.cur)};
+    $('streakTot').classList.toggle('hot',!!all.cur);
+    // standing: everyone's scores from today's dailies added up (games on the homepage), and where your total ranks
+    const tot={},ids=new Set(allPanels.filter(p=>p.dataset.base&&!p.hidden).map(p=>p.id));
+    for(const g in (window.DC_DAY||{}))if(ids.has(g))for(const [who,v] of DC_DAY[g])tot[who]=(tot[who]||0)+v;
+    const mine=myId&&tot[myId]!=null?tot[myId]:total,others=Object.entries(tot).filter(([w])=>w!==myId).map(([,v])=>v);
+    const ranked=total>0||(myId&&tot[myId]!=null),n=others.length+1,place=others.filter(v=>v>mine).length+1;
+    $('stotR').textContent=ranked?'#'+place:'–';$('stotRS').textContent=ranked?'of '+n+(n===1?' player today':' players today'):'Play a daily to get ranked';
+    $('streakTot').classList.toggle('ranked',!!ranked)};
+  let myId=null;try{window.DCSB&&DCSB.auth.getSession().then(r=>{myId=r&&r.data&&r.data.session&&r.data.session.user&&r.data.session.user.id||null;if(!menu.hidden)paint()}).catch(()=>{})}catch(e){}
+  addEventListener('dc:dayscores',()=>{if(!menu.hidden)paint()});
   const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseStreak=()=>{if(!menu.hidden)open(false)};
   btn.onclick=e=>{e.stopPropagation();open(menu.hidden)};
@@ -1148,33 +1159,34 @@ tick();setInterval(tick,30000);
   const pad=n=>String(n).padStart(2,'0'),fmt=n=>Number(n).toLocaleString('en-US');
   // Player: initials of today's top scorer ("Nameless" in grey if they never set any)
   const set=(id,rows,key)=>{const pn=$(id);let best=null;for(const r of rows){const v=Number(r[key])||0;if(v>0&&(!best||v>(Number(best[key])||0)))best=r}
+    (window.DC_DAY=window.DC_DAY||{})[id]=rows.map(r=>[r._id,Number(r[key])||0]).filter(x=>x[1]>0);dispatchEvent(new Event('dc:dayscores')); // today's boards, for your overall standing
     const top=best?Number(best[key]):0;pn.querySelector('[data-k="top"]').textContent=top?fmt(top):'–';
     const pl=pn.querySelector('[data-k="player"]'),ini=best&&typeof best.ini==='string'?best.ini.trim():'';
     pl.textContent=!best?'–':ini||'Nameless';pl.classList.toggle('nameless',!!best&&!ini)};
   let gEpoch='2026-11-09';const gDay=()=>{const d=new Date(),[y,m,dd]=gEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let gSub=null;const gWatch=()=>{try{if(gSub)gSub();gSub=db.collection('gambit_scores').where('day','==',gDay()).fields('ini','dayBest').onSnapshot(s=>set('gambit',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let gSub=null;const gWatch=()=>{try{if(gSub)gSub();gSub=db.collection('gambit_scores').where('day','==',gDay()).fields('ini','dayBest').onSnapshot(s=>set('gambit',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   const dDay=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
   gWatch();
   try{db.doc('gambit_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==gEpoch){gEpoch=e;$('gambit').dataset.base=e;tick();gWatch()}},()=>{})}catch(e){}
-  try{db.collection('dropface_scores').where('day','==',dDay()).fields('ini','dayScore').onSnapshot(s=>set('dropface',s.docs.map(x=>x.data()),'dayScore'),()=>{})}catch(e){}
+  try{db.collection('dropface_scores').where('day','==',dDay()).fields('ini','dayScore').onSnapshot(s=>set('dropface',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayScore'),()=>{})}catch(e){}
   let sEpoch='2026-11-14';const sDay=()=>{const d=new Date(),[y,m,dd]=sEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let sSub=null;const sWatch=()=>{try{if(sSub)sSub();sSub=db.collection('slice_scores').where('day','==',sDay()).fields('ini','dayBest').onSnapshot(s=>set('slice',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let sSub=null;const sWatch=()=>{try{if(sSub)sSub();sSub=db.collection('slice_scores').where('day','==',sDay()).fields('ini','dayBest').onSnapshot(s=>set('slice',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   sWatch();
   try{db.doc('slice_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==sEpoch){sEpoch=e;$('slice').dataset.base=e;tick();sWatch()}},()=>{})}catch(e){}
   let tEpoch='2026-11-23';const tDay=()=>{const d=new Date(),[y,m,dd]=tEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let tSub=null;const tWatch=()=>{try{if(tSub)tSub();tSub=db.collection('trace_scores').where('day','==',tDay()).fields('ini','dayBest').onSnapshot(s=>set('trace',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let tSub=null;const tWatch=()=>{try{if(tSub)tSub();tSub=db.collection('trace_scores').where('day','==',tDay()).fields('ini','dayBest').onSnapshot(s=>set('trace',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   tWatch();
   try{db.doc('trace_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==tEpoch){tEpoch=e;$('trace').dataset.base=e;tick();tWatch()}},()=>{})}catch(e){}
   let pEpoch='2026-11-24';const pDay=()=>{const d=new Date(),[y,m,dd]=pEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let pSub=null;const pWatch=()=>{try{if(pSub)pSub();pSub=db.collection('spiral_scores').where('day','==',pDay()).fields('ini','dayBest').onSnapshot(s=>set('spiral',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let pSub=null;const pWatch=()=>{try{if(pSub)pSub();pSub=db.collection('spiral_scores').where('day','==',pDay()).fields('ini','dayBest').onSnapshot(s=>set('spiral',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   pWatch();
   try{db.doc('spiral_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==pEpoch){pEpoch=e;$('spiral').dataset.base=e;tick();pWatch()}},()=>{})}catch(e){}
   let fEpoch='2026-11-24';const fDay=()=>{const d=new Date(),[y,m,dd]=fEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let fSub=null;const fWatch=()=>{try{if(fSub)fSub();fSub=db.collection('frames_scores').where('day','==',fDay()).fields('ini','dayBest').onSnapshot(s=>set('frames',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let fSub=null;const fWatch=()=>{try{if(fSub)fSub();fSub=db.collection('frames_scores').where('day','==',fDay()).fields('ini','dayBest').onSnapshot(s=>set('frames',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   fWatch();
   try{db.doc('frames_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==fEpoch){fEpoch=e;$('frames').dataset.base=e;tick();fWatch()}},()=>{})}catch(e){}
   let rEpoch='2026-11-24';const rDay=()=>{const d=new Date(),[y,m,dd]=rEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let rSub=null;const rWatch=()=>{try{if(rSub)rSub();rSub=db.collection('rings_scores').where('day','==',rDay()).fields('ini','dayBest').onSnapshot(s=>set('rings',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let rSub=null;const rWatch=()=>{try{if(rSub)rSub();rSub=db.collection('rings_scores').where('day','==',rDay()).fields('ini','dayBest').onSnapshot(s=>set('rings',s.docs.map(x=>Object.assign({_id:x.id},x.data())),'dayBest'),()=>{})}catch(e){}};
   rWatch();
   try{db.doc('rings_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==rEpoch){rEpoch=e;$('rings').dataset.base=e;tick();rWatch()}},()=>{})}catch(e){}
   try{db.doc('dropface_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)){$('dropface').dataset.base=e;tick()}},()=>{})}catch(e){}
