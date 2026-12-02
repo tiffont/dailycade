@@ -1104,20 +1104,22 @@ inp.focus()};
       sk.lastChild.textContent=st.cur?(st.cur===1?'1 day':st.cur+' days')+(st.best>st.cur?' · best '+st.best:''):(st.best?'No streak · best '+st.best:'No streak yet');mid.append(h,sk);
       const sc=document.createElement('span');sc.className='ssc';
       const v=todayScore(p)??(st.today?st.score:null);let pts=null;
-      // points on a shared scale: each daily is worth up to 1,000, by how your score compares with today's top score
-      if(v!=null){const top=parseInt((p.querySelector('[data-k="top"]')||{}).textContent?.replace(/[^\d]/g,'')||'',10);pts=top>0?Math.round(1000*Math.min(1,Math.max(0,Number(v))/top)):1000;total+=pts;played++}
-      if(v!=null){sc.innerHTML='<b></b><span></span>';sc.firstChild.textContent=Number(v).toLocaleString();sc.lastChild.textContent='+'+pts.toLocaleString()+' pts'}
+      // points by where you place on today's board: 1st = 1,000, last = 100, evenly in between (ties share a place)
+      if(v!=null){const me=Number(v)||0,board=(window.DC_DAY&&DC_DAY[p.id])||[],n=board.length+(board.includes(me)?0:1),place=board.filter(x=>x>me).length+1;
+        pts=n<=1?1000:Math.round(100+900*(n-place)/(n-1));total+=pts;played++;var plc=n>1?' · '+place+(place%100>10&&place%100<14?'th':['th','st','nd','rd'][place%10]||'th')+' of '+n:''}
+      if(v!=null){sc.innerHTML='<b></b><span></span>';sc.firstChild.textContent=Number(v).toLocaleString();sc.lastChild.textContent='+'+pts.toLocaleString()+' pts'+(plc||'')}
       else if(st.today)sc.innerHTML='<em>Done</em><br>Today';
       else sc.innerHTML='<span class="btn sbtn">Play game<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
       a.append(ico,mid,sc);list.append(a)});
     const all=DCStreak.get('*'),done=all.today||played>0;
     $('stotN').textContent=total.toLocaleString();
-    $('stotS').textContent=played?(played===1?'From 1 daily':'From '+played+' dailies')+' · up to 1,000 each':'Up to 1,000 points per daily';
+    $('stotS').textContent=played?(played===1?'From 1 daily':'From '+played+' dailies'):'Place high on a daily to earn up to 1,000';
     $('stotK').textContent=all.cur===1?'1 day':all.cur+' days';
     $('stotB').textContent=all.cur&&!done?'Play today to keep it':all.best>all.cur?'Best '+all.best:'';
     $('streakTot').classList.toggle('hot',!!all.cur)};
   const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseStreak=()=>{if(!menu.hidden)open(false)};
+  addEventListener('dc:dayscores',()=>{if(!menu.hidden)paint()}); // places change as others play
   btn.onclick=e=>{e.stopPropagation();open(menu.hidden)};
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest('#themeBtn'))open(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);btn.focus()}});
@@ -1144,6 +1146,7 @@ tick();setInterval(tick,30000);
   const pad=n=>String(n).padStart(2,'0'),fmt=n=>Number(n).toLocaleString('en-US');
   // Player: initials of today's top scorer ("Nameless" in grey if they never set any)
   const set=(id,rows,key)=>{const pn=$(id);let best=null;for(const r of rows){const v=Number(r[key])||0;if(v>0&&(!best||v>(Number(best[key])||0)))best=r}
+    (window.DC_DAY=window.DC_DAY||{})[id]=rows.map(r=>Number(r[key])||0).filter(v=>v>0);dispatchEvent(new Event('dc:dayscores')); // every score on today's board, for streak points
     const top=best?Number(best[key]):0;pn.querySelector('[data-k="top"]').textContent=top?fmt(top):'–';
     const pl=pn.querySelector('[data-k="player"]'),ini=best&&typeof best.ini==='string'?best.ini.trim():'';
     pl.textContent=!best?'–':ini||'Nameless';pl.classList.toggle('nameless',!!best&&!ini)};
