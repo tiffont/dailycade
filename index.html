@@ -1074,8 +1074,12 @@ inp.focus()};
 /* daily streaks menu: kept on this device by dc-db.js (DCStreak); one row per game on the homepage */
 (()=>{const btn=$('streakBtn'),menu=$('streakMenu'),list=$('streakList');if(!btn)return;
   const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
-  const paintBtn=()=>{if(!window.DCStreak)return;const st=DCStreak.get('*'),n=$('streakN');n.hidden=!st.cur;n.textContent=st.cur>99?'99+':st.cur;btn.classList.toggle('on',!!st.cur);
-    btn.setAttribute('aria-label',st.cur?'Your daily streaks: '+st.cur+'-day streak':'Your daily streaks')};
+  // the number on the flame: how many of the homepage's dailies are still left to play today (none left, no number)
+  const paintBtn=()=>{if(!window.DCStreak)return;const st=DCStreak.get('*'),n=$('streakN');
+    const left=allPanels.filter(p=>p.dataset.base&&!p.hidden&&todayScore(p)==null&&!DCStreak.get(p.id).today).length;
+    n.hidden=!left;n.textContent=left;btn.classList.toggle('on',!!st.cur);
+    btn.setAttribute('aria-label','Your daily streaks'+(left?': '+left+(left===1?' daily':' dailies')+' left today':': all dailies done today'))};
+  window.dcStreakBadge=paintBtn;
   // today's daily score as each game saved it on this device (finished dailies only)
   const KEYS={gambit:'gambit.r7.daily',slice:'slice.daily',trace:'trace.daily',spiral:'spiral1.daily',frames:'frames1.daily',rings:'rings1.daily'};
   const dayNo=p=>{const [y,m,d]=p.dataset.base.split('-').map(Number),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.max(1,Math.round((t-new Date(y,m-1,d))/864e5)+1)};
@@ -1083,7 +1087,7 @@ inp.focus()};
     if(p.id==='dropface'){const n=new Date(),k='dropface-day-'+n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),d=JSON.parse(localStorage.getItem(k)||'null');
       return d&&d.used>=3&&!d.pending&&isFinite(d.total)?d.total:null}
     const k=KEYS[p.id],d=k&&JSON.parse(localStorage.getItem(k)||'null');return d&&d.day===dayNo(p)&&isFinite(d.score)?d.score:null}catch(e){return null}};
-  const paint=()=>{list.replaceChildren();
+  const paint=()=>{list.replaceChildren();paintBtn();
     allPanels.filter(p=>p.dataset.base&&!p.hidden).forEach(p=>{const cs=getComputedStyle(p),im0=p.querySelector('img.cabimg'),g={name:p.getAttribute('aria-label')||p.id,img:im0&&'/'+im0.getAttribute('src').replace(/^\//,''),shape:cs.getPropertyValue('--shape'),blob:cs.getPropertyValue('--blob'),tilt:cs.getPropertyValue('--tilt')};const st=DCStreak.get(p.id);
       const a=document.createElement('a');a.className='nitem sitem';a.href='/'+p.id;
       const ico=document.createElement('span');ico.className='nico';ico.style.cssText='--shape:'+g.shape+';--blob:'+g.blob+';--tilt:'+g.tilt;
@@ -1197,6 +1201,7 @@ function applyHidden(list){
   list=Array.isArray(list)?list:[];
   const key=JSON.stringify(list.slice().sort()); if(key===lastHidden)return; // the database re-sends settings now and then: only act on a real change
   const first=lastHidden===null; lastHidden=key;
+  setTimeout(()=>window.dcStreakBadge?.(),0); // the count of dailies left follows which games are on the homepage
   allPanels.forEach((p,i)=>{if(!p.dataset.base)return;const off=list.includes(p.id);p.hidden=off;allDots[i].hidden=off;
     document.querySelectorAll('.games a[href="/'+p.id+'"]').forEach(a=>a.hidden=off)});
   panels=allPanels.filter(p=>!p.hidden);dots=allDots.filter(d=>!d.hidden);
