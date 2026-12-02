@@ -595,6 +595,7 @@ body.is-playing .mutebtn{display:none} /* sound settings live in the home header
 .sbig span{display:flex;flex-direction:column;gap:4px;flex:none;white-space:nowrap}
 .sumv i{font-style:normal;font-family:var(--font-wide);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:.62rem;color:var(--muted)}
 .sbig em{font-style:normal;font-family:var(--font-wide);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:.62rem;color:var(--mint)}
+.sbig em.omul{color:var(--amber)} /* the accuracy multiplier, under Score */
 .shit{display:flex;flex-direction:column;gap:12px}
 .sticks{display:flex;gap:3px;height:40px}
 .sticks span{flex:1;border-radius:2px;background:#16231a}
@@ -999,7 +1000,7 @@ html,body{touch-action:manipulation}
   </div>
   <div class="sbody">
     <div class="stitle"><p id="oSub"></p></div>
-    <div class="sbig"><strong id="oScore">0</strong><span><i>Score</i><em id="oNb" hidden>New best</em></span></div>
+    <div class="sbig"><strong id="oScore">0</strong><span><i>Score</i><em class="omul" id="oMul" hidden></em><em id="oNb" hidden>New best</em></span></div>
     <div class="shit">
       <div class="sticks" id="oTicks" aria-hidden="true"></div>
       <div class="srate"><i>Hit rate</i><span><span id="oThrown"></span><b id="oHit">0%</b></span></div>
@@ -1986,6 +1987,8 @@ function gameOver(){
   // muting only lasts for the game: sound is back on once it's over
   setTimeout(()=>{ if(muted||!sfxOn){ muted=false; sfxOn=true; try{SFX.setMuted(false);SFX.setMix()}catch(e){} saveAudio(); paintSound(); } },0);
   for(const o of S.objs)o.amb=true;
+  // accuracy multiplier: the final score is multiplied by how well you aimed. 50% hit rate or less ×1.00, then +0.01 per point, up to ×1.50 at 100%
+  const base=S.score, rate0=S.thrown?S.hitCards/S.thrown*100:0, mult=accMul(rate0); S.score=Math.round(base*mult);
   const pb=S.practice?abest:best, nb=S.score>pb && S.score>0; // pb: your best (daily or arcade) before this game
   if(nb){if(S.practice){abest=S.score;try{localStorage.setItem('gambit.r5.abest',String(abest))}catch(e){}}else{best=S.score;try{localStorage.setItem('gambit.r7.best',String(best))}catch(e){}} showToast(S.score)}
   if(!S.practice)postScore(S.score,S.t);
@@ -1995,13 +1998,14 @@ function gameOver(){
   if(ach.length){try{const a=JSON.parse(localStorage.getItem('gambit.ach')||'{}');for(const k of ach){a[k]=a[k]||{first:Date.now(),n:0};a[k].n++}localStorage.setItem('gambit.ach',JSON.stringify(a))}catch(e){}}
   const sum={day:DAY_NO,practice:S.practice,score:S.score,t:S.t,thrown:S.thrown,pb,ach,
     rate:S.thrown?Math.round(S.hitCards/S.thrown*100):0,kills:S.kills,chain:S.bestChain,streak:S.bestStreak,
-    speed:speedMul(),missed:S.missed,best:S.practice?abest:best,nb};
+    speed:speedMul(),missed:S.missed,best:S.practice?abest:best,nb,base,mult};
   lastSum=sum; if(S.practice)lastPractice=sum;
   if(!S.practice){daily=sum;try{localStorage.setItem('gambit.r7.daily',JSON.stringify(sum))}catch(e){}}
   fillOver(sum);
   setBar(); updateHUD();
   setTimeout(()=>{try{$('#over').showModal()}catch(e){holdBoard=false;setBar()} raiseToast()},700);
 }
+const accMul=r=>Math.round((1+Math.max(0,Math.min(100,r)-50)/100)*100)/100;
 let lastSum=null, daily=null; try{daily=JSON.parse(localStorage.getItem('gambit.r7.daily')||'null')}catch(e){}
 let lastPractice=null;
 const dailyLocked=()=>!PREVIEW&&playedToday();
@@ -2033,6 +2037,7 @@ function fillOver(m){
   $('#oSub').textContent=LAB?'':'Gambit '+(m.practice?'Single player':'Daily challenge No. '+m.day); $('#oSub').hidden=!!LAB;
   $('#oScore').textContent=fmtN(m.score);
   $('#oNb').hidden=!m.nb;
+  { const mu=$('#oMul'); mu.hidden=m.mult==null; if(m.mult!=null) mu.textContent='×'+m.mult.toFixed(2)+' accuracy'; }
   const rate=m.partial||m.rate==null?null:m.rate, N=40, on=rate==null?0:Math.round(rate/100*N);
   $('#oTicks').innerHTML=Array.from({length:N},(_,i)=>'<span'+(i<on?' style="--k:'+(i<on/3?'var(--pink)':i<on*2/3?'var(--violet)':'var(--mint)')+';animation-delay:'+(i*14)+'ms" class="on"':'')+'></span>').join('');
   $('#oThrown').textContent=rate==null?'':fmtN(m.thrown)+' cards thrown · ';
@@ -2045,6 +2050,7 @@ function fillOver(m){
   $('#oFacts').innerHTML=m.partial?row('var(--fg)','clock','Time lasted',fmtT(m.t))+row('var(--fg)','star','Personal best',fmtN(bestNow)):[
     row('var(--violet)','clock','Time lasted',fmtT(m.t)),
     m.streak!=null?row('var(--amber)','x','Best streak',fmtN(m.streak)):'',
+    m.mult!=null?row('var(--mint)','target','Accuracy multiplier','×'+m.mult.toFixed(2)):'',
     row('var(--pink)','chain','Best chain',m.chain+'x'),
     row('var(--fg)','dia','Stones destroyed',fmtN(m.kills)),
     row('var(--sky)','up','Top speed',fmtSpeed(m.speed)),
