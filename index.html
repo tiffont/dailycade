@@ -24,7 +24,7 @@ html[data-theme="dark"] .stot{color:var(--ink);background:linear-gradient(#16161
 .stot .stday,.stot .stgrid>div{display:flex;flex-direction:column;min-width:0;line-height:1.1}
 .stot span{font-size:12px;font-weight:600;color:inherit;white-space:nowrap}
 .stot b{font-variant-numeric:tabular-nums;color:inherit}
-.stot small{font-size:12px;font-weight:500;color:var(--muted);margin-top:3px}
+.stot small{display:none} /* no subtext under the stats */
 .stot .stgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))} /* score, streak, standing side by side */
 .stot .stgrid>div{padding:0 10px;border-left:1px solid rgba(0,0,0,.1)}
 .stot .stgrid>div:first-child{padding-left:0;border-left:0}.stot .stgrid>div:last-child{padding-right:0}
