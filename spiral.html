@@ -2115,7 +2115,7 @@ const lbMeta=(b,s)=>plural(b||0,'bullseye')+' · '+plural(s||0,'spiral');
 function renderLB(){
   $('#tabToday').setAttribute('aria-selected',String(lbTab==='today'));$('#tabAll').setAttribute('aria-selected',String(lbTab==='all'));
   const list=$('#lbList'),note=$('#lbNote');
-  $('#lbSub').textContent=lbTab==='today'?'Daily challenge No. '+DAY_NO:'Best daily scores, all time';
+  $('#lbSub').textContent=lbTab==='today'?'Spiral Daily Challenge No. '+DAY_NO:'Best daily scores, all time';
   $('#lbMineL').textContent=lbTab==='today'?'Your score':'Your best';
   const mineLocal=lbTab==='today'?((dayRec&&dayRec.day===DAY_NO&&dayRec.dayBest)||(dailyLocked()&&daily&&daily.score)||0):best;
   $('#lbMine').textContent=mineLocal?fmtN(mineLocal):'–';$('#lbRank').hidden=true;
@@ -2458,7 +2458,7 @@ function fillOver(m){
   $('#overT').textContent=isDaily?'Daily Summary':'Game Summary';
   {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc(COL+'/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
   // the game's name leads the line, so players know which game they just played
-  $('#oSub').textContent='Spiral '+(isDaily?'Daily challenge No. '+m.day:'Single player');
+  $('#oSub').textContent='Spiral '+(isDaily?'Daily Challenge No. '+m.day:'Single player');
   $('#oScore').textContent=fmtN(m.score);$('#oNb').hidden=!m.nb;
   const col=t=>t.ring===0?KB:t.ring>=0?KO:KM;
   const hitN=th.filter(t=>t.ring>=0&&t.ring<3).length;
@@ -2498,7 +2498,7 @@ function fillOver(m){
 $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!PREVIEW&&window.DCTrack)DCTrack('spiral','challenge_shared');const b=$('#challengeBtn'),m=shareSum;
   const ini=((window.DCIni&&DCIni.get())||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
   const link=m?location.origin+'/c/spiral?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):location.origin+'/spiral';
-  const msg=(m?'I scored '+fmtN(m.score)+(m.practice?' on Spiral':' on Spiral Daily challenge No. '+m.day)+' with '+plural(m.bulls||0,'bullseye')+' and '+plural(m.spirals||0,'perfect spiral')+'. Can you beat it?':'Can you beat my Spiral score?')+'\n'+link;
+  const msg=(m?'I scored '+fmtN(m.score)+(m.practice?' on Spiral':' on Spiral Daily Challenge No. '+m.day)+' with '+plural(m.bulls||0,'bullseye')+' and '+plural(m.spirals||0,'perfect spiral')+'. Can you beat it?':'Can you beat my Spiral score?')+'\n'+link;
   try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(msg)}catch(e){}
   b.textContent='Link copied';b.classList.add('copied');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Challenge a friend';b.classList.remove('copied')},2000)});

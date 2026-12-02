@@ -1614,7 +1614,7 @@ async function renderLb(){
   list.innerHTML='';
   // your score and rank, big, above the tabs
   const mi=rows.findIndex(r=>r.id===myId), mine=today?(mi>=0?Number(rows[mi].dayScore)||0:dailyDay().total):(mi>=0?Number(rows[mi].best)||0:0);
-  $('lbSub').textContent=today?`Daily challenge No. ${dayNo()}`:'All time';
+  $('lbSub').textContent=today?`Dropface Daily Challenge No. ${dayNo()}`:'All time';
   $('lbMine').textContent=mine?mine.toLocaleString():'\u2014';
   const rk0=$('lbRank'); rk0.hidden=mi<0; rk0.textContent=mi>=0?`Rank #${mi+1}`:'';
   rows.forEach((r,i)=>{
@@ -1741,7 +1741,7 @@ function openSummary(){
   const prac=mode==='practice', pb=Math.max(0,...day.scores.map(Number));
   const el=(t,c,txt)=>{ const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; };
   $('sumh').textContent=prac?'Game Summary':'Daily Summary';
-  body.appendChild(el('p','ssub',prac?'Dropface Single player':`Dropface Daily challenge No. ${dayNo()}`));
+  body.appendChild(el('p','ssub',prac?'Dropface Single player':`Dropface Daily Challenge No. ${dayNo()}`));
   // the total, big, with NEW BEST DROP when today's best drop is your all-time best
   const big=el('div','sbig'), lab=el('span'); big.appendChild(el('strong',null,day.total.toLocaleString()));
   lab.appendChild(el('i',null,prac?'Total':'Daily total')); if(!prac&&pb>0&&pb>=bestDrop) lab.appendChild(el('em',null,'New best drop'));
@@ -1757,7 +1757,7 @@ function openSummary(){
   rate.appendChild(el('i',null,'+100 hit rate')); rs.append(`${evs.length} landing${evs.length===1?'':'s'} · `); rs.appendChild(el('b',null,evs.length?Math.round(hits/evs.length*100)+'%':'—')); rate.appendChild(rs);
   // challenge text, worded like Gambit's
   let ini='';try{ini=(localStorage.getItem('dc.initials')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)}catch(e){}
-  sumShareText=`I scored ${day.total.toLocaleString()} on Dropface${prac?'':` Daily challenge No. ${dayNo()}`}. Can you beat it?\n${location.origin}/c/dropface?s=${Math.max(0,day.total|0)}${prac?'':`&n=${dayNo()}`}${ini?`&i=${ini}`:''}`;
+  sumShareText=`I scored ${day.total.toLocaleString()} on Dropface${prac?'':` Daily Challenge No. ${dayNo()}`}. Can you beat it?\n${location.origin}/c/dropface?s=${Math.max(0,day.total|0)}${prac?'':`&n=${dayNo()}`}${ini?`&i=${ini}`:''}`;
   // hover a tick (or slide a finger along them) to see what each landing was
   if(evs.length){ const tw=el('div','tickwrap'), tip=el('div','ticktip'); tip.hidden=true; tw.append(tip,ticks); ticks.removeAttribute('aria-hidden'); ticks.setAttribute('role','img');
     ticks.setAttribute('aria-label',`${evs.length} landings`);
@@ -1868,7 +1868,7 @@ function dailyState(){ const dd=dailyDay(), done3=dd.used>=PER_DAY&&!dd.pending&
   const started=dd.used>0||(mode==='daily'&&(done||bonusPending>0)); return {dd,finished:done3,started}; }
 function renderHome(){ const st=dailyState(), d=$('hDaily'), s=$('hSolo');
   d.disabled=st.finished; d.querySelector('span').textContent=st.finished?`Next daily game in ${untilTomorrow()}`:st.started?'Continue daily challenge':'Daily challenge';
-  d.setAttribute('aria-label',st.finished?`Daily challenge done. Next daily game in ${untilTomorrow()}`:`Daily challenge No. ${dayNo()}`);
+  d.setAttribute('aria-label',st.finished?`Daily challenge done. Next daily game in ${untilTomorrow()}`:`Daily Challenge No. ${dayNo()}`);
   s.disabled=false; s.querySelector('span').textContent='Single player'; // Single player never waits for the daily challenge
   // the summary icon shows once today's daily has been played (turning multicolour ring); never for single player
   { const pd=mode==='practice'?day:pracDay, pracUsed=!!(pd&&pd.used>0), dailyUsed=st.dd.used>0; let last=null; try{ last=localStorage.getItem('dropface-lastsum'); }catch(e){}

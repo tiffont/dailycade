@@ -1396,7 +1396,7 @@ async function renderLB(){
   $('#tabToday').setAttribute('aria-selected',String(lbTab==='today'));
   $('#tabAll').setAttribute('aria-selected',String(lbTab==='all'));
   const list=$('#lbList'), note=$('#lbNote');
-  $('#lbSub').textContent=lbTab==='today'?'Daily challenge No. '+DAY_NO:'Best daily scores, all time';
+  $('#lbSub').textContent=lbTab==='today'?'Slice Daily Challenge No. '+DAY_NO:'Best daily scores, all time';
   $('#lbMineL').textContent=lbTab==='today'?'Your score':'Your best';
   const mineLocal=lbTab==='today'?((dayRec&&dayRec.day===DAY_NO&&dayRec.dayBest)||(dailyLocked()&&daily&&daily.score)||0):best;
   $('#lbMine').textContent=mineLocal?fmtN(mineLocal):'–'; $('#lbRank').hidden=true;
@@ -1529,7 +1529,7 @@ function fillOver(m){
   $('#overT').textContent=m.practice?'Game Summary':'Daily Summary';
   // daily: leaderboard initials sit left of Challenge a friend (saved on this device; posted to the leaderboard when it's reachable)
   {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc('slice_scores/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
-  $('#oSub').textContent='Slice '+(m.practice?'Single player':'Daily challenge No. '+m.day);
+  $('#oSub').textContent='Slice '+(m.practice?'Single player':'Daily Challenge No. '+m.day);
   $('#oScore').textContent=fmtN(m.score);
   $('#oNb').hidden=!m.nb;
   const cuts=m.cuts||[];
@@ -1596,7 +1596,7 @@ const SHARE_URL=location.origin+'/slice';
 $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!PREVIEW&&window.DCTrack)DCTrack('slice','challenge_shared');const b=$('#challengeBtn'),m=shareSum;
   let ini='';try{ini=(localStorage.getItem('dc.initials')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)}catch(e){}
   const link=m?location.origin+'/c/slice?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):SHARE_URL; // shows a score card in link previews
-  const msg=(m?'I scored '+fmtN(m.score)+'/1000'+(m.practice?' on Slice':' on Slice Daily challenge No. '+m.day)+'. Can you beat it?'+(m.cuts&&m.cuts.length?'\n'+m.cuts.map(square).join(''):''):'Can you beat my Slice score?')+'\n'+link;
+  const msg=(m?'I scored '+fmtN(m.score)+'/1000'+(m.practice?' on Slice':' on Slice Daily Challenge No. '+m.day)+'. Can you beat it?'+(m.cuts&&m.cuts.length?'\n'+m.cuts.map(square).join(''):''):'Can you beat my Slice score?')+'\n'+link;
   try{if(navigator.share){await navigator.share({url:link});return}}catch(e){if(e&&e.name==='AbortError')return} // share sheet: just the link, its preview card says the rest; copying keeps the text
   try{await navigator.clipboard.writeText(msg)}catch(e){}
   b.textContent='Link copied'; b.classList.add('copied'); clearTimeout(b._t);

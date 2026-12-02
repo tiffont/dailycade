@@ -130,7 +130,7 @@
   /* daily summaries: note today's score for the streaks menu (no label is shown in the game; streaks live on the Dailycade homepage) */
   function pill(){
     document.querySelectorAll('#oSub,.ssub').forEach(sub=>{
-      const m=/^(\w+) Daily challenge No\./.exec(sub.textContent||'');if(!m)return;const g=m[1].toLowerCase(),st=DCStreak.get(g);if(!st.today)return;
+      const m=/^(\w+) Daily challenge No\./i.exec(sub.textContent||'');if(!m)return;const g=m[1].toLowerCase(),st=DCStreak.get(g);if(!st.today)return;
       const box=sub.closest('dialog'),big=box&&box.querySelector('.sbig strong');if(!big)return;
       const v=parseInt((big.textContent||'').replace(/[^\d-]/g,''),10);if(isFinite(v))DCStreak.score(g,v)})}
   let pillQ=0;const pillSoon=()=>{if(!pillQ)pillQ=requestAnimationFrame(()=>{pillQ=0;pill()})};
