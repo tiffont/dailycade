@@ -28,7 +28,7 @@
   .dccoach,.dccoach *{box-sizing:border-box}.dccoach div,.dccoach h3,.dccoach p{float:none;text-transform:none;letter-spacing:normal;text-align:left}
   .dccoach{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Inter,-apple-system,system-ui,sans-serif}
   .dccoach .dcc-b{display:block!important;position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));box-sizing:border-box;
-    padding:14px 16px 12px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
+    padding:14px 16px 16px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
     -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);
     animation:dccIn .28s cubic-bezier(.2,.8,.2,1)}
   .dccoach .dcc-b.top{top:calc(env(safe-area-inset-top,0px) + 76px)}
@@ -47,8 +47,8 @@
   .dccoach .dcc-ok{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#9deba8;color:#0d0d0d;vertical-align:-3px}
   .dccoach .dcc-ok svg{width:14px;height:14px}
   .dccoach .dcc-go{display:flex;justify-content:flex-end}
-  .dccoach .dcc-go button{height:42px;padding:0 20px;border:0;border-radius:10px;background:#9deba8;color:#0d0d0d;font:800 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #5aa86a}
-  .dccoach .dcc-go button:active{transform:translateY(3px);box-shadow:0 1px 0 #5aa86a}
+  .dccoach .dcc-go button{flex:none;height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:none;color:#fff;font-size:12px;font-weight:700;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer} /* same pill as Skip, in white */
+  .dccoach .dcc-go button:hover{border-color:rgba(255,255,255,.7)}
   .dccoach .dcc-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #9deba8,0 0 0 9999px rgba(0,0,0,.35);animation:dccPulse 1.4s ease-in-out infinite;transition:all .2s}
   @keyframes dccPulse{50%{box-shadow:0 0 0 6px rgba(157,235,168,.55),0 0 0 9999px rgba(0,0,0,.35)}}
   .dccoach .dcc-finger{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.4);opacity:0}
