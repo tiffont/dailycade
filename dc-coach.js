@@ -14,12 +14,11 @@
        target(){return Element|DOMRect},  // optional spotlight ring
        hint:{type:'swipe'|'curve',from(){return{x,y}},to(){return{x,y}},bend:60} | {type:'tap',at(){return{x,y}}},  // optional ghost finger (page coords); curve bends sideways by bend px
        button:'Play',                     // optional: a button that finishes the step (final step)
-       icon:'swipe',                      // optional: icon on the tucked-away button (swipe, curve, target, card, stack, refill, line, tip)
        final:true,                        // optional: the closing step, shown with the done check
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
-     tuckAfter:2200,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
+     tuckAfter:4000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
      onStep(i){},                         // optional: a step was just done (play a small sound)
      replay:false,                        // true when started from How to play
      onFinish(result){}                   // result: 'done' or 'skip'
@@ -75,11 +74,9 @@
   let live=null;
   const track=(g,n)=>{try{window.DCTrack&&DCTrack(g,n)}catch(e){}};
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-  // icons for the tucked-away tip (step.icon)
+  // icon for the tucked-away tip
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-  const ICONS={swipe:I('<path d="M12 21V5M6 11l6-6 6 6"/>'),curve:I('<path d="M7 21c0-9 4-13 12-15"/><path d="M14 4l5 2-2 5"/>'),target:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
-    card:I('<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 9v6M9 12h6"/>'),stack:I('<rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/>'),
-    refill:I('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'),line:I('<path d="M3 17h18"/><path d="M12 4v9M8 9l4 4 4-4"/>'),tip:I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')};
+  const ICONS={tip:I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}; // the tucked-away tip: one lightbulb for every step
   const OK='<span class="dcc-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   function run(cfg){
     stop();
@@ -99,7 +96,7 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<span class="dcc-mi">${ICONS[s.icon]||ICONS.tip}</span>${okNow||s.final?OK:''}<h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||s.final?OK:''}<h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
@@ -117,7 +114,7 @@
             [.25,.5,.75].forEach((t,n)=>{const u=1-t;finger.style.setProperty('--x'+(n+1),(2*u*t*cx+t*t*dx)+'px');finger.style.setProperty('--y'+(n+1),(2*u*t*cy+t*t*dy)+'px')})}}}else finger.hidden=true};
     const next=()=>{if(ended)return;i++;doneT=0;
       if(i>=steps.length){finish('done');return}
-      const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}mini=false;paint(false);place();tuck(cfg.tuckAfter||2200)};
+      const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}mini=false;paint(false);place();tuck(cfg.tuckAfter||4000)};
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);const s=steps[i];if(!s)return;
       if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);mini=false;paint(true);fit();finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
       if(doneT&&performance.now()-doneT>900){next();return}
