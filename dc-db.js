@@ -8,6 +8,14 @@
   const H=location.hostname, STG=/^staging\./.test(H)||(/\.vercel\.app$/.test(H)&&H!=='dailycade.vercel.app');
   const P=STG?'stg_':'';
   window.DC_STAGING=STG;
+  /* staging only: open a game with ?firsttime to play it like a brand-new player on this device.
+     Clears that game's saved progress (daily played, bests, hand, achievements, guided round) but keeps sound settings. */
+  if(STG&&/[?&#]firsttime\b/.test(location.search+location.hash)){try{
+    const g=(location.pathname.match(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/)||[])[1];
+    if(g){const keep=/(\.sfx|\.music|\.musicVol|\.muted|\.epoch|\.resetAt)$/;
+      for(const k of Object.keys(localStorage))if((k.startsWith(g+'.')||k.startsWith(g+'-')||k.startsWith(g+'1.'))&&!keep.test(k))localStorage.removeItem(k);
+      localStorage.removeItem('dc.coach.'+g);
+      history.replaceState(null,'',location.pathname)}}catch(e){}}
   if(STG){const tag=()=>{if(document.getElementById('dcStg'))return;const t=document.createElement('div');t.id='dcStg';t.textContent='Staging';t.setAttribute('aria-hidden','true');
     t.style.cssText='position:fixed;right:8px;bottom:8px;z-index:2147483647;padding:4px 9px;border-radius:999px;background:#ff8a1f;color:#1a0d02;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.4)';
     const br=document.querySelector('.side .brand'); // admin: sits above the logo in the sidebar
