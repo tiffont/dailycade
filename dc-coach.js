@@ -36,11 +36,11 @@
   .dccoach .dcc-b.mid{top:50%;transform:translate(-50%,-50%)}
   @keyframes dccIn{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
   .dccoach .dcc-h{display:flex;align-items:flex-start;gap:12px}.dccoach .dcc-h h3{flex:1;min-width:0}
-  .dccoach .dcc-f{display:flex;align-items:center;gap:12px;margin-top:12px} /* step dots under the text; the last step's button sits beside them */
+  .dccoach .dcc-f{display:flex;align-items:center;gap:12px;margin-bottom:12px} /* step dots above the title; Skip (or the last step's button) on the right */
   .dccoach .dcc-dots{display:flex;gap:6px;flex:1}
   .dccoach .dcc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
   .dccoach .dcc-dots i.on{background:#9deba8}.dccoach .dcc-dots i.now{background:#fff}
-  .dccoach .dcc-skip{flex:none;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:rgba(255,255,255,.75);font-size:12px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
+  .dccoach .dcc-skip{flex:none;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
   .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
   .dccoach p{margin:4px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.72)}
@@ -75,7 +75,7 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<h3>${okNow?OK:''}${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<div class="dcc-f">${dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div><h3>${okNow?OK:''}${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
