@@ -68,20 +68,20 @@
   .dccoach .dcc-b.mini>*:not(.dcc-mi){display:none}
   .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#fff}
   .dccoach .dcc-mi svg{width:24px;height:24px}
-  .dccoach .dcc-mi .eye{animation:dccBlink 4s infinite;transform-origin:center;transform-box:fill-box}
-  @keyframes dccBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .dccoach .dcc-mi path{transform-box:fill-box;transform-origin:center;animation:dccWave 1s ease-in-out infinite}
+  .dccoach .dcc-mi .w1{animation-delay:-.2s}.dccoach .dcc-mi .w2{animation-delay:-.55s}.dccoach .dcc-mi .w3{animation-delay:-.05s}.dccoach .dcc-mi .w4{animation-delay:-.7s}.dccoach .dcc-mi .w5{animation-delay:-.35s}
+  @keyframes dccWave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+  .dccoach .dcc-b.okmini .dcc-mi path{animation:none}
   .dccoach .dcc-eb{display:block;margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9deba8} /* eyebrow over every title */
-  .dccoach .dcc-b.mini.okmini{background:#9deba8;box-shadow:none}.dccoach .dcc-b.okmini .dcc-mi{color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)}.dccoach .dcc-b.okmini::after{display:none} /* a step done while tucked: the button turns into a green check */
-  .dccoach .dcc-b.mini::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(157,235,168,.6);animation:dccHalo 1.8s ease-out infinite;pointer-events:none}
+  .dccoach .dcc-b.mini.okmini{background:#9deba8;box-shadow:none}.dccoach .dcc-b.okmini .dcc-mi{color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)}/* a step done while tucked: the button turns into a green check */
   @keyframes dccMini{from{transform:translateX(-50%) scale(.5);opacity:.4}}
-  @keyframes dccHalo{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
-  @media (prefers-reduced-motion:reduce){.dccoach .dcc-b.mini,.dccoach .dcc-b.mini::after{animation:none}.dccoach .dcc-b,.dccoach .dcc-ring{animation:none}.dccoach .dcc-finger.swipe,.dccoach .dcc-finger.tap{animation-duration:3s}}`;
+    @media (prefers-reduced-motion:reduce){.dccoach .dcc-b.mini,.dccoach .dcc-mi path{animation:none!important}.dccoach .dcc-b,.dccoach .dcc-ring{animation:none}.dccoach .dcc-finger.swipe,.dccoach .dcc-finger.tap{animation-duration:3s}}`;
   let live=null;
   const track=(g,n)=>{try{window.DCTrack&&DCTrack(g,n)}catch(e){}};
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
   // icon for the tucked-away tip
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-  const ICONS={tip:I('<path d="M12 4v3"/><circle cx="12" cy="3" r="1"/><rect x="4" y="7" width="16" height="12" rx="4"/><path class="eye" d="M9 12v2M15 12v2"/><path d="M2 12v3M22 12v3"/>')}; // the guide is a little robot: its face on the tucked-away button
+  const ICONS={tip:I('<path class="w1" d="M4 10v4"/><path class="w2" d="M8 7v10"/><path class="w3" d="M12 4v16"/><path class="w4" d="M16 7v10"/><path class="w5" d="M20 10v4"/>')}; // the guide's voice: audio bars that move on the tucked-away button
   const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OK='<span class="dcc-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   function run(cfg){
