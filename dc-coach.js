@@ -14,6 +14,7 @@
        target(){return Element|DOMRect},  // optional spotlight ring
        hint:{type:'swipe'|'curve',from(){return{x,y}},to(){return{x,y}},bend:60} | {type:'tap',at(){return{x,y}}},  // optional ghost finger (page coords); curve bends sideways by bend px
        button:'Play',                     // optional: a button that finishes the step (final step)
+       final:true,                        // optional: the closing step, in brand green
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
@@ -31,6 +32,9 @@
     padding:14px 16px 16px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
     -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);
     animation:dccIn .28s cubic-bezier(.2,.8,.2,1)}
+.dccoach .dcc-b.final{background:rgba(157,235,168,.82);color:#0d0d0d;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.35)} /* the last step: brand green, still glass */
+  .dccoach .dcc-b.final p{color:rgba(13,13,13,.75)}
+  .dccoach .dcc-b.final .dcc-go button{color:#0d0d0d;border-color:rgba(13,13,13,.45)}.dccoach .dcc-b.final .dcc-go button:hover{border-color:#0d0d0d}
   .dccoach .dcc-b.top{top:calc(env(safe-area-inset-top,0px) + 76px)}
   .dccoach .dcc-b.bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
   .dccoach .dcc-b.mid{top:50%;transform:translate(-50%,-50%)}
@@ -76,7 +80,7 @@
     const finish=res=>{if(ended)return;ended=true;cancelAnimationFrame(raf);root.remove();live=null;
       markSeen(game);track(game,res==='done'?'tut_done':'tut_skip');try{cfg.onFinish&&cfg.onFinish(res)}catch(e){console.error(e)}};
     const paint=(okNow)=>{const s=steps[i];
-      cb.className='dcc-b '+(s.place||'top');
+      cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
       cb.innerHTML=`${okNow?OK:''}<h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
