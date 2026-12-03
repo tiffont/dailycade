@@ -19,6 +19,7 @@
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
      tuckAfter:5000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
+     eyebrow:'How to play',               // optional: the small line above every title
      onStep(i){},                         // optional: a step was just done (play a small sound)
      replay:false,                        // true when started from How to play
      onFinish(result){}                   // result: 'done' or 'skip'
@@ -67,6 +68,9 @@
   .dccoach .dcc-b.mini>*:not(.dcc-mi){display:none}
   .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#fff}
   .dccoach .dcc-mi svg{width:24px;height:24px}
+  .dccoach .dcc-mi .eye{animation:dccBlink 4s infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes dccBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .dccoach .dcc-eb{display:block;margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)} /* eyebrow over every title */
   .dccoach .dcc-b.mini.okmini{background:#9deba8;box-shadow:none}.dccoach .dcc-b.okmini .dcc-mi{color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)}.dccoach .dcc-b.okmini::after{display:none} /* a step done while tucked: the button turns into a green check */
   .dccoach .dcc-b.mini::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(157,235,168,.6);animation:dccHalo 1.8s ease-out infinite;pointer-events:none}
   @keyframes dccMini{from{transform:translateX(-50%) scale(.5);opacity:.4}}
@@ -77,7 +81,7 @@
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
   // icon for the tucked-away tip
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-  const ICONS={tip:I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}; // the tucked-away tip: one lightbulb for every step
+  const ICONS={tip:I('<path d="M12 4v3"/><circle cx="12" cy="3" r="1"/><rect x="4" y="7" width="16" height="12" rx="4"/><path class="eye" d="M9 12v2M15 12v2"/><path d="M2 12v3M22 12v3"/>')}; // the guide is a little robot: its face on the tucked-away button
   const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OK='<span class="dcc-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   function run(cfg){
@@ -114,7 +118,7 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||s.final?OK:''}<h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||s.final?OK:''}<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span><h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
