@@ -1317,6 +1317,7 @@ const SFX=(()=>{
       [523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f*k,f*k,.1,.16,i*.045));
       tone('sine',2093*k,2637*k,.3,.08,.24);noise('highpass',7000,9000,.7,.25,.05,.24)},
     power(){if(!ok('power',.1))return;[523,659,784,1047].forEach((f,i)=>tone('square',f,f,.09,.09,i*.055));tone('sine',2093,2093,.25,.08,.22)},
+    stepOk(){if(!ok('stepOk',.3))return;tone('sine',880,880,.09,.06);tone('sine',1319,1319,.16,.06,.07)}, // a guided-round step done: a quiet two-note chime
     done(){if(!ok('done',.5))return;[523,659,784,1047,1319].forEach((f,i)=>tone('square',f,f,.12,.07,i*.07));[1047,1319,1568].forEach(f=>tone('sine',f,f,.7,.11,.38))}, // the guided round is finished: a little rising fanfare
     life(){if(!ok('life',.1))return;[784,988,1319].forEach((f,i)=>tone('sine',f,f,.22,.22,i*.08))},
     lose(){if(!ok('lose',.08))return;tone('sawtooth',260,70,.42,.32);noise('lowpass',900,120,.8,.3,.35)},
@@ -2750,20 +2751,20 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
   const nextTxt=next==='daily'?{t:"You're ready for today's daily",x:'One run, the same for everyone today. Pick 5 power cards and go.',b:'Pick my hand'}
     :next==='practice'?{t:"You're ready",x:'Practice as long as you like. Pick 5 power cards and go.',b:'Pick my hand'}
     :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
-  DCCoach.run({game:'gambit',replay:next==='replay',frame:()=>cv,steps:[
-    {title:'Swipe up to throw a card',text:'Start near the bottom and flick upward.',
+  DCCoach.run({game:'gambit',replay:next==='replay',frame:()=>cv,onStep:()=>SFX.stepOk(),steps:[
+    {title:'Swipe up to throw a card',icon:'swipe',text:'Start near the bottom and flick upward.',
       hint:{type:'swipe',from:()=>cvPt(W/2,lineY()-40),to:()=>cvPt(W/2,lineY()-260)},check:()=>S.thrown>=1},
-    {title:'Break the falling stone',text:'Aim at it. Bend your swipe to curve the card.',
+    {title:'Break the falling stone',icon:'curve',text:'Aim at it. Bend your swipe to curve the card.',
       hint:{type:'curve',from:()=>cvPt(W/2+60*scale(),lineY()-40),to:()=>cvPt(W/2-20*scale(),lineY()-260),bend:-70},
       enter(){k0=S.kills;tutStone()},check(){if(S.kills>k0)return true;if(!S.objs.some(o=>o.tut))tutStone();return false}},
-    {title:'Tap a power card to use it',text:'These are your hand. Each one powers up your throws for a few seconds.',
+    {title:'Tap a power card to use it',icon:'card',text:'These are your hand. Each one powers up your throws for a few seconds.',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>0},
-    {title:'Combine powers',text:'Tap another card while one is still running. Their effects stack, up to 5 at once.',
+    {title:'Combine powers',icon:'stack',text:'Tap another card while one is still running. Their effects stack, up to 5 at once.',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>=2},
-    {title:'Get a card back',text:'A used card glows while it runs, then empties. Hit its falling tile to refill it.',
+    {title:'Get a card back',icon:'refill',text:'A used card glows while it runs, then empties. Hit its falling tile to refill it.',
       enter(){tutKey=PU_KEYS.find(k=>!(S.bank[k]>0))||PU_KEYS[0];S.bank[tutKey]=0;tutTile()},
       check(){if((S.bank[tutKey]||0)>0)return true;if(!S.objs.some(o=>o.tut&&o.kind==='pu'))tutTile();return false}},
-    {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
+    {title:'Hold the line',icon:'line',text:"Break every stone before it crosses the line. In a real game that costs health.",
       enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,check:()=>!S.objs.some(o=>o.tut)},
     {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,final:true,enter(){SFX.done()}},
   ],onFinish(){
