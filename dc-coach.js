@@ -66,7 +66,7 @@
 .dccoach .dcc-mi{display:none}
   .dccoach .dcc-b.mini{width:48px!important;height:48px;padding:0;border-radius:50%;cursor:pointer;animation:none} /* tucked away to the side so the board is clear; tap to open */
   .dccoach .dcc-b.mini>*:not(.dcc-mi){display:none}
-  .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#fff}
+  .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#9deba8} /* the wave in brand green */
   .dccoach .dcc-mi svg{width:24px;height:24px}
   .dccoach .dcc-mi path{transform-box:fill-box;transform-origin:center;animation:dccWave 1s ease-in-out infinite}
   .dccoach .dcc-mi .w1{animation-delay:-.2s}.dccoach .dcc-mi .w2{animation-delay:-.55s}.dccoach .dcc-mi .w3{animation-delay:-.05s}.dccoach .dcc-mi .w4{animation-delay:-.7s}.dccoach .dcc-mi .w5{animation-delay:-.35s}
