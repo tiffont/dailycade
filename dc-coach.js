@@ -18,7 +18,7 @@
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
-     tuckAfter:4000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
+     tuckAfter:5000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
      onStep(i){},                         // optional: a step was just done (play a small sound)
      replay:false,                        // true when started from How to play
      onFinish(result){}                   // result: 'done' or 'skip'
@@ -67,6 +67,7 @@
   .dccoach .dcc-b.mini>*:not(.dcc-mi){display:none}
   .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#fff}
   .dccoach .dcc-mi svg{width:24px;height:24px}
+  .dccoach .dcc-b.mini.okmini{background:#9deba8;box-shadow:none}.dccoach .dcc-b.okmini .dcc-mi{color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)}.dccoach .dcc-b.okmini::after{display:none} /* a step done while tucked: the button turns into a green check */
   .dccoach .dcc-b.mini::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(157,235,168,.6);animation:dccHalo 1.8s ease-out infinite;pointer-events:none}
   @keyframes dccMini{from{transform:translateX(-50%) scale(.5);opacity:.4}}
   @keyframes dccHalo{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
@@ -77,6 +78,7 @@
   // icon for the tucked-away tip
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
   const ICONS={tip:I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}; // the tucked-away tip: one lightbulb for every step
+  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OK='<span class="dcc-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   function run(cfg){
     stop();
@@ -101,12 +103,12 @@
       cb.animate([{opacity:0,transform:'translateX(-50%) scale(.6)'},{opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:220,delay:260,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'})};
     // opening back up: the reverse, a copy grows out of the round button into the full tip, which then shows
     const grow=after=>{if(!mini){after&&after();return}const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-      const a=cb.getBoundingClientRect();setMini(false);after&&after();if(rm||!cb.animate)return;
+      const a=cb.getBoundingClientRect();setMini(false);after&&after();cb.style.animation='none';if(rm||!cb.animate)return; // no entry slide: it would jump
       const b=cb.getBoundingClientRect(),o=L(b.left,b.top),ghost=cb.cloneNode(true);
       Object.assign(ghost.style,{left:o.x+'px',top:o.y+'px',width:(b.width/o.k)+'px',transform:'none',transformOrigin:'0 0',animation:'none',pointerEvents:'none',margin:0,overflow:'hidden'});
       root.append(ghost);const sx=a.width/b.width,sy=a.height/b.height,dx=(a.left-b.left)/o.k,dy=(a.top-b.top)/o.k;
       ghost.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:`${24/sx}px / ${24/sy}px`,opacity:.25},{transform:'translate(0,0) scale(1,1)',borderRadius:'16px',opacity:1}],{duration:320,easing:'cubic-bezier(.3,0,.2,1)'}).onfinish=()=>ghost.remove();
-      cb.animate([{opacity:0},{opacity:0}],{duration:300})};
+      cb.animate([{opacity:0},{opacity:0}],{duration:320})};
     const tuck=ms=>{clearTimeout(miniT);if(!(steps[i]||{}).button)miniT=setTimeout(shrink,ms)}; // show the tip, then tuck it to the side
     cb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(mini){grow();tuck(3000)}else if(!doneT)shrink()});
     const paint=(okNow)=>{const s=steps[i];
@@ -131,9 +133,10 @@
             [.25,.5,.75].forEach((t,n)=>{const u=1-t;finger.style.setProperty('--x'+(n+1),(2*u*t*cx+t*t*dx)+'px');finger.style.setProperty('--y'+(n+1),(2*u*t*cy+t*t*dy)+'px')})}}}else finger.hidden=true};
     const next=()=>{if(ended)return;i++;doneT=0;
       if(i>=steps.length){finish('done');return}
-      const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}mini=false;paint(false);place();tuck(cfg.tuckAfter||4000)};
+      const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}
+      if(mini)grow(()=>paint(false));else{cb.style.animation='';paint(false)}place();tuck(cfg.tuckAfter||5000)};
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);const s=steps[i];if(!s)return;
-      if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);grow(()=>{paint(true);fit()});finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
+      if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);if(mini){cb.classList.add('okmini');cb.querySelector('.dcc-mi').innerHTML=CHECK}else{paint(true);fit()}finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
       if(doneT&&performance.now()-doneT>900){next();return}
       if(!doneT)place()};
     track(game,cfg.replay?'tut_replay':'tut_start');
