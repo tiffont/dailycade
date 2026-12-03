@@ -11,7 +11,7 @@
        place:'top'|'mid'|'above',         // where the bubble sits (default top; 'above' = just over the target)
        enter(){},                         // run when the step starts (spawn a target, etc.)
        check(){return bool},              // polled every frame: true = done, move on
-       target(){return Element|DOMRect},  // optional spotlight ring
+       target(){return Element|DOMRect},  // optional spotlight ring (dims the rest; dim:false to only ring it)
        hint:{type:'swipe'|'curve',from(){return{x,y}},to(){return{x,y}},bend:60} | {type:'tap',at(){return{x,y}}},  // optional ghost finger (page coords); curve bends sideways by bend px
        button:'Play',                     // optional: a button that finishes the step (final step)
        final:true,                        // optional: the closing step, shown with the done check
@@ -56,6 +56,8 @@
   .dccoach .dcc-go button:hover{border-color:rgba(255,255,255,.7)}
   .dccoach .dcc-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #9deba8,0 0 0 9999px rgba(0,0,0,.35);animation:dccPulse 1.4s ease-in-out infinite;transition:all .2s}
   @keyframes dccPulse{50%{box-shadow:0 0 0 6px rgba(157,235,168,.55),0 0 0 9999px rgba(0,0,0,.35)}}
+  .dccoach .dcc-ring.nodim{box-shadow:0 0 0 3px #9deba8;animation-name:dccPulse2} /* highlight only: everything else stays usable-looking */
+  @keyframes dccPulse2{50%{box-shadow:0 0 0 6px rgba(157,235,168,.55)}}
   .dccoach .dcc-finger{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.4);opacity:0}
   .dccoach .dcc-finger.swipe{animation:dccSwipe 1.8s cubic-bezier(.4,0,.2,1) infinite}
   .dccoach .dcc-finger.curve{animation:dccCurve 2s linear infinite}
@@ -130,7 +132,7 @@
       else if(pl==='above'){let t=st.target&&st.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();if(t&&t.height){const b=L(t.left,t.top);cb.style.top=(b.y-cb.offsetHeight-34)+'px'}}}; // 'above': just over the highlighted thing
     const place=()=>{const s=steps[i];if(!s)return;fit();
       let t=s.target&&s.target(),rad=14;if(t&&t.getBoundingClientRect){const cr=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;if(cr)rad=cr+6;t=t.getBoundingClientRect()} // the ring follows the highlighted thing's own corners
-      if(t&&t.width){ring.hidden=false;const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px',borderRadius:rad+'px'})}else ring.hidden=true;
+      if(t&&t.width){ring.hidden=false;ring.classList.toggle('nodim',s.dim===false);const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px',borderRadius:rad+'px'})}else ring.hidden=true;
       const h=s.hint;if(h&&!doneT){const p0=h.type==='tap'?h.at():h.from(),a=L(p0.x,p0.y);finger.hidden=false;finger.className='dcc-finger '+h.type;finger.style.left=a.x+'px';finger.style.top=a.y+'px';
         if(h.type!=='tap'){const p1=h.to(),b=L(p1.x,p1.y),dx=b.x-a.x,dy=b.y-a.y;finger.style.setProperty('--dx',dx+'px');finger.style.setProperty('--dy',dy+'px');
           if(h.type==='curve'){const len=Math.hypot(dx,dy)||1,bend=(h.bend||60)/a.k,cx=dx/2-dy/len*bend,cy=dy/2+dx/len*bend; // a bent swipe: points along a curve through a sideways control point

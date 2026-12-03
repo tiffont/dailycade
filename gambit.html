@@ -2765,7 +2765,7 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
       enter(){tutKey=PU_KEYS.find(k=>!(S.bank[k]>0))||PU_KEYS[0];S.bank[tutKey]=0;tutTile()},
       check(){if((S.bank[tutKey]||0)>0)return true;if(!S.objs.some(o=>o.tut&&o.kind==='pu'))tutTile();return false}},
     {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
-      enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,check:()=>!S.objs.some(o=>o.tut)},
+      enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,dim:false,check:()=>!S.objs.some(o=>o.tut)}, // no dimming: the hand stays usable here
     {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,final:true,enter(){SFX.done()}},
   ],onFinish(){
     const cancelled=tutCancel; tutCancel=false;
