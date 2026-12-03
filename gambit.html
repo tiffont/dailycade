@@ -2733,6 +2733,8 @@ function playMode(p){ // Daily = today's seeded hand, Arcade mode = unlimited pr
 const TUT_HAND=['magnet','big','freeze','shield','split'];
 let tutCancel=false;
 const cvPt=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}};
+let tutKey=null;
+function tutTile(){const r=19*scale();S.objs.push({kind:'pu',pu:tutKey,r,hp:1,max:1,sp:.4,pts:0,x:W/2,y:-r-4,vx:0,ph:0,rot:0,vr:0,flash:0,bx:W/2,tut:true})} // the used card's tile, falling slowly
 function tutStone(x,y){const o=spawnObj('stone',x??W/2,y??-22*scale());o.sp*=.5;o.tut=true;return o}
 function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
   const prevBoard=BOARD.slice(), prevPractice=practice;
@@ -2756,6 +2758,9 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>0},
     {title:'Combine powers',text:'Tap another card while one is still running. Their effects stack, up to 5 at once.',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>=2},
+    {title:'Get a card back',text:'A used card glows while it runs, then empties. Hit its falling tile to refill it.',
+      enter(){tutKey=PU_KEYS.find(k=>!(S.bank[k]>0))||PU_KEYS[0];S.bank[tutKey]=0;tutTile()},
+      check(){if((S.bank[tutKey]||0)>0)return true;if(!S.objs.some(o=>o.tut&&o.kind==='pu'))tutTile();return false}},
     {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
       enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,check:()=>!S.objs.some(o=>o.tut)},
     {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b},
