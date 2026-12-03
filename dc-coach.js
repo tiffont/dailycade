@@ -70,7 +70,7 @@
   .dccoach .dcc-mi svg{width:24px;height:24px}
   .dccoach .dcc-mi .eye{animation:dccBlink 4s infinite;transform-origin:center;transform-box:fill-box}
   @keyframes dccBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-  .dccoach .dcc-eb{display:block;margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)} /* eyebrow over every title */
+  .dccoach .dcc-eb{display:block;margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9deba8} /* eyebrow over every title */
   .dccoach .dcc-b.mini.okmini{background:#9deba8;box-shadow:none}.dccoach .dcc-b.okmini .dcc-mi{color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)}.dccoach .dcc-b.okmini::after{display:none} /* a step done while tucked: the button turns into a green check */
   .dccoach .dcc-b.mini::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(157,235,168,.6);animation:dccHalo 1.8s ease-out infinite;pointer-events:none}
   @keyframes dccMini{from{transform:translateX(-50%) scale(.5);opacity:.4}}
@@ -82,7 +82,7 @@
   // icon for the tucked-away tip
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
   const ICONS={tip:I('<path d="M12 4v3"/><circle cx="12" cy="3" r="1"/><rect x="4" y="7" width="16" height="12" rx="4"/><path class="eye" d="M9 12v2M15 12v2"/><path d="M2 12v3M22 12v3"/>')}; // the guide is a little robot: its face on the tucked-away button
-  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OK='<span class="dcc-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   function run(cfg){
     stop();
