@@ -43,7 +43,7 @@
   .dccoach .dcc-skip{flex:none;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
   .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-family:var(--font-wide,"Archivo","Archivo Black",system-ui,sans-serif);font-stretch:125%;font-size:18px;line-height:1.3;font-weight:800;letter-spacing:0} /* the game's wide Archivo */
-  .dccoach p{margin:4px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.72)}
+  .dccoach p{margin:4px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.72)}
   .dccoach .dcc-ok{display:grid;place-items:center;width:24px;height:24px;margin:0 0 8px;border-radius:50%;background:#9deba8;color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)} /* done: a check above the title */
   @keyframes dccPop{from{transform:scale(.4);opacity:0}}
   .dccoach .dcc-ok svg{width:14px;height:14px}
