@@ -88,8 +88,8 @@
       const a=L(r.left,r.top),w=Math.min(420,r.width/a.k-24);cb.style.width=w+'px';cb.style.left=(a.x+r.width/a.k/2)+'px';
       const pl=(steps[i]||{}).place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px'};
     const place=()=>{const s=steps[i];if(!s)return;fit();
-      let t=s.target&&s.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();
-      if(t&&t.width){ring.hidden=false;const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px'})}else ring.hidden=true;
+      let t=s.target&&s.target(),rad=14;if(t&&t.getBoundingClientRect){const cr=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;if(cr)rad=cr+6;t=t.getBoundingClientRect()} // the ring follows the highlighted thing's own corners
+      if(t&&t.width){ring.hidden=false;const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px',borderRadius:rad+'px'})}else ring.hidden=true;
       const h=s.hint;if(h&&!doneT){const p0=h.type==='tap'?h.at():h.from(),a=L(p0.x,p0.y);finger.hidden=false;finger.className='dcc-finger '+h.type;finger.style.left=a.x+'px';finger.style.top=a.y+'px';
         if(h.type!=='tap'){const p1=h.to(),b=L(p1.x,p1.y),dx=b.x-a.x,dy=b.y-a.y;finger.style.setProperty('--dx',dx+'px');finger.style.setProperty('--dy',dy+'px');
           if(h.type==='curve'){const len=Math.hypot(dx,dy)||1,bend=(h.bend||60)/a.k,cx=dx/2-dy/len*bend,cy=dy/2+dx/len*bend; // a bent swipe: points along a curve through a sideways control point
