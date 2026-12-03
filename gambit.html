@@ -8,6 +8,7 @@
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
+<script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -950,6 +951,7 @@ html,body{touch-action:manipulation}
     <div class="hwatch"><i>Watch for</i><ul class="slist" id="helpBonus"></ul></div>
     <div id="specials" hidden></div>
     <button class="drop go2 white" data-close>Got it</button>
+    <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
     <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
   </div>
 </dialog>
@@ -1835,6 +1837,7 @@ function pause(auto){
 }
 function resume(){ if(S.mode!=='pause')return; S.mode='count'; S.countN=3; S.count=0; flash('3'); SFX.count(); setBar(); } // a 3-2-1 before play picks up again
 function endRun(){ // leave a run without a result (mode switch)
+  if(S.tut){S.tut=false;tutCancel=true;try{DCCoach.stop()}catch(e){}} // leaving the guided round: no hand picker after it
   if(S.wild)closeWildBar();
   S.mode='idle'; drag=null; S.ambT=.4; for(const o of S.objs)o.amb=true;
   S.score=0;S.t=0;S.thrown=0;S.hitCards=0;S.missed=0;S.streak=0;S.bestStreak=0;S.pu={};countEl.replaceChildren();
@@ -2189,6 +2192,7 @@ function update(dt){
   if(step>S.step){S.step=step; if(1+SPEED_INC*step<=4.5){flash('FASTER','go',COL.amber);SFX.faster()}}
 
   const mul=speedMul(), slow=S.pu.slow?.5:1, vBase=S.pu.freeze?0:fallBase()*mul*slow;
+  if(!S.tut){ // the guided first round drops its own stones, nothing else
   S.spawnT-=dt*slow*(S.pu.freeze||S.pu.rewind?0:1);
   if(S.spawnT<=0){spawnObj(); S.spawnT=Math.max(.32,1.15-S.t*.0015)*wrand(.75,1.25)/TF.spawn}
   if(S.wildT==null){roll('t:wild');S.wildT=wrand(40,60)} S.wildT-=dt;
@@ -2206,6 +2210,7 @@ function update(dt){
     if(onScreen<(k<.5?1:2))spawnBomb();
     roll('t:bomb'); S.bombT=wrand(66-36*k,96-54*k);
   }
+  }
 
   const ly=lineY();
   const frozen=!!S.pu.freeze; // Freeze stops every falling thing dead: no falling, sliding, weaving or spinning
@@ -2220,7 +2225,7 @@ function update(dt){
     if(o.kind==='drifter'){o.x=clamp(o.bx+Math.sin(o.ph*2.4)*46*scale(),o.r,W-o.r)} else if(o.vx){o.x=clamp(o.bx,o.r,W-o.r)}
     if(S.pu.rewind&&o.y<-o.r-30){S.objs.splice(i,1);continue} // rewound off the top: gone, no penalty
     if(o.kind==='pu'||o.kind==='bomb'||o.kind==='flush'){ if(o.y-o.r>H){S.objs.splice(i,1)} continue }
-    if(o.y>ly){S.objs.splice(i,1);if(S.pu.shield){shieldZap(o);continue}loseLife(o);if(S.mode!=='play')return}
+    if(o.y>ly){S.objs.splice(i,1);if(S.pu.shield){shieldZap(o);continue}if(S.tut){pop(o.x,ly-10,'Crossed the line',C('red'),'#fff');burst(o.x,ly,C('red'),12,200);continue}loseLife(o);if(S.mode!=='play')return}
   }
 
   for(let i=S.cards.length-1;i>=0;i--){
@@ -2702,8 +2707,9 @@ function paintHand(){
   const go=$('#handGo'); go.disabled=handPick.size!==size;
   go.textContent=go.disabled?'Choose wisely':'Play';
 }
-function openHand(then){
+function openHand(then,deal){
   handThen=then; handPick=new Set(); handSlots=Array(Math.min(HAND_SIZE,POOL.length)).fill(null); miniPrev=[]; // nothing pre-picked: the player chooses every time
+  if(deal){const pool=[...POOL];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}handSlots=pool.slice(0,handSlots.length);handPick=new Set(handSlots)} // right after the guided round: a hand is dealt, so Play is one tap away
   paintHand(); try{$('#hand').showModal()}catch(e){then()}
 }
 $('#handGo').addEventListener('click',()=>{
@@ -2718,7 +2724,44 @@ $('#handRandom').addEventListener('click',()=>{ // dice: pick a random 5 (the pl
 function playMode(p){ // Daily = today's seeded hand, Arcade mode = unlimited practice runs
   if(!(S.mode==='idle'||S.mode==='over'))return; SFX.ensure(); SFX.click();
   if(!p&&dailyLocked())return;
-  openHand(()=>{practice=p||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()});
+  const go=first=>openHand(()=>{practice=p||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()},first);
+  if(window.DCCoach&&!DCCoach.seen('gambit')&&!PREVIEW&&!LAB){runTutorial(p?'practice':'daily',()=>go(true));return} // first time here: the guided round first, then what they picked
+  go(false);
+}
+/* ---------- guided first round (shared DCCoach): a real practice board with no score, four steps, then on to Daily or Practice ---------- */
+const TUT_HAND=['magnet','big','freeze','shield','split'];
+let tutCancel=false;
+const cvPt=(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}};
+function tutStone(x,y){const o=spawnObj('stone',x??W/2,y??-22*scale());o.sp*=.5;o.tut=true;return o}
+function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
+  const prevBoard=BOARD.slice(), prevPractice=practice;
+  try{$('#help').close()}catch(e){} try{$('#over').close()}catch(e){}
+  practice=true; if(S.mode!=='idle')endRun(); tutCancel=false;
+  const hand=TUT_HAND.filter(k=>PU[k]&&POOL.includes(k)); for(const k of POOL)if(hand.length<HAND_SIZE&&!hand.includes(k))hand.push(k);
+  BOARD=hand; buildBoard(); // just for this round: the saved hand is left alone
+  S=fresh(); S.practice=true; S.tut=true; S.seed=0; S.bank={}; for(const k of PU_KEYS)S.bank[k]=BANK_MAX;
+  S.mode='play'; hud={}; setBar(); updateHUD(); SFX.go();
+  let k0=0;
+  const lineRect=()=>{const r=cv.getBoundingClientRect(),y=lineY();return{left:r.left+6,top:r.top+y-3,width:W-12,height:6}};
+  const nextTxt=next==='daily'?{t:"You're ready for today's daily",x:'One run, the same for everyone today. Pick 5 power cards and go.',b:'Pick my hand'}
+    :next==='practice'?{t:"You're ready",x:'Practice as long as you like. Pick 5 power cards and go.',b:'Pick my hand'}
+    :{t:"That's the basics",x:'Break stones, use your power cards, hold the line.',b:'Done'};
+  DCCoach.run({game:'gambit',replay:next==='replay',frame:()=>cv,steps:[
+    {title:'Swipe up to throw a card',text:'Start near the bottom and flick upward.',
+      hint:{type:'swipe',from:()=>cvPt(W/2,lineY()-40),to:()=>cvPt(W/2,lineY()-260)},check:()=>S.thrown>=1},
+    {title:'Break the falling stone',text:'Aim at it. Bend your swipe to curve the card.',
+      enter(){k0=S.kills;tutStone()},check(){if(S.kills>k0)return true;if(!S.objs.some(o=>o.tut))tutStone();return false}},
+    {title:'Tap a power card to use it',text:'These are your hand. Each one powers up your throws for a few seconds.',
+      target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>0},
+    {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
+      enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,check:()=>!S.objs.some(o=>o.tut)},
+    {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,place:'mid'},
+  ],onFinish(){
+    const cancelled=tutCancel; tutCancel=false;
+    if(S.tut){S.tut=false;endRun()}
+    BOARD=prevBoard; buildBoard(); practice=prevPractice; hud={}; setBar(); updateHUD();
+    if(!cancelled&&then)then();
+  }});
 }
 goBtn.addEventListener('click',()=>playMode(false));
 $('#arcadeBtn').addEventListener('click',()=>playMode(true));
@@ -2812,9 +2855,10 @@ $('#dailyBtn').addEventListener('click',()=>{ // straight from practice into tod
   practice=false; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD();
   openHand(start);
 });
-const openHelp=()=>{try{$('#help').showModal()}catch(e){}};
+const openHelp=()=>{$('#helpTut').hidden=!(S.mode==='idle'||S.mode==='over');try{$('#help').showModal()}catch(e){}}; // the guided round can only start from the home screen
 $('#helpBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();openHelp()});
 $('#idleHelp').addEventListener('click',openHelp);
+$('#helpTut').addEventListener('click',()=>{SFX.ensure();SFX.click();$('#helpTut').hidden=false;if(!(S.mode==='idle'||S.mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay',null)}); // replay the guided round from How to play
 /* phone sheets slide back down when they close (any way they close: the X, Escape, picking an option) */
 (()=>{const sheet=matchMedia('(max-width:600px)'), still=matchMedia('(prefers-reduced-motion: reduce)');
   for(const d of document.querySelectorAll('dialog.modal')){const real=HTMLDialogElement.prototype.close.bind(d);
