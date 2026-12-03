@@ -2753,6 +2753,7 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
     {title:'Swipe up to throw a card',text:'Start near the bottom and flick upward.',
       hint:{type:'swipe',from:()=>cvPt(W/2,lineY()-40),to:()=>cvPt(W/2,lineY()-260)},check:()=>S.thrown>=1},
     {title:'Break the falling stone',text:'Aim at it. Bend your swipe to curve the card.',
+      hint:{type:'curve',from:()=>cvPt(W/2+60*scale(),lineY()-40),to:()=>cvPt(W/2-20*scale(),lineY()-260),bend:-70},
       enter(){k0=S.kills;tutStone()},check(){if(S.kills>k0)return true;if(!S.objs.some(o=>o.tut))tutStone();return false}},
     {title:'Tap a power card to use it',text:'These are your hand. Each one powers up your throws for a few seconds.',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>0},
