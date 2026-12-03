@@ -16,7 +16,7 @@
        button:'Play',                     // optional: a button that finishes the step (final step)
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
-     topGap:72,                           // optional: room above the bubble for the game's own score bar
+     topGap:92,                           // optional: room above the bubble for the game's own score bar
      replay:false,                        // true when started from How to play
      onFinish(result){}                   // result: 'done' or 'skip'
    });
@@ -35,17 +35,18 @@
   .dccoach .dcc-b.bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
   .dccoach .dcc-b.mid{top:50%;transform:translate(-50%,-50%)}
   @keyframes dccIn{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
-  .dccoach .dcc-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-  .dccoach .dcc-dots{display:flex;gap:4px;flex:1}
-  .dccoach .dcc-dots i{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+  .dccoach .dcc-h{display:flex;align-items:flex-start;gap:12px}.dccoach .dcc-h h3{flex:1;min-width:0}
+  .dccoach .dcc-f{display:flex;align-items:center;gap:12px;margin-top:12px} /* step dots under the text; the last step's button sits beside them */
+  .dccoach .dcc-dots{display:flex;gap:6px;flex:1}
+  .dccoach .dcc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
   .dccoach .dcc-dots i.on{background:#9deba8}.dccoach .dcc-dots i.now{background:#fff}
-  .dccoach .dcc-skip{border:0;background:none;color:rgba(255,255,255,.6);font:600 13px/1 inherit;font-family:inherit;padding:6px 2px;cursor:pointer}
-  .dccoach .dcc-skip:hover{color:#fff}
+  .dccoach .dcc-skip{flex:none;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:rgba(255,255,255,.75);font-size:12px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
+  .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
   .dccoach p{margin:4px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.72)}
   .dccoach .dcc-ok{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#9deba8;color:#0d0d0d;vertical-align:-3px}
   .dccoach .dcc-ok svg{width:14px;height:14px}
-  .dccoach .dcc-go{display:flex;justify-content:flex-end;margin-top:12px}
+  .dccoach .dcc-go{display:flex;justify-content:flex-end}
   .dccoach .dcc-go button{height:42px;padding:0 20px;border:0;border-radius:10px;background:#9deba8;color:#0d0d0d;font:800 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #5aa86a}
   .dccoach .dcc-go button:active{transform:translateY(3px);box-shadow:0 1px 0 #5aa86a}
   .dccoach .dcc-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #9deba8,0 0 0 9999px rgba(0,0,0,.35);animation:dccPulse 1.4s ease-in-out infinite;transition:all .2s}
@@ -73,7 +74,8 @@
       markSeen(game);track(game,res==='done'?'tut_done':'tut_skip');try{cfg.onFinish&&cfg.onFinish(res)}catch(e){console.error(e)}};
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top');
-      cb.innerHTML=`<div class="dcc-h"><div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>${s.button?'':'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div><h3>${okNow?OK:''}${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:''}`;
+      const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
+      cb.innerHTML=`<div class="dcc-h"><h3>${okNow?OK:''}${s.title}</h3>${s.button?'':'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:''}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
@@ -81,7 +83,7 @@
     const fit=()=>{ // keep the bubble inside the game's own frame (on desktop the game is a narrow column)
       const f=cfg.frame&&cfg.frame(),r=f&&f.getBoundingClientRect?f.getBoundingClientRect():null;if(!r||!r.width)return;
       const a=L(r.left,r.top),w=Math.min(420,r.width/a.k-24);cb.style.width=w+'px';cb.style.left=(a.x+r.width/a.k/2)+'px';
-      const pl=(steps[i]||{}).place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||72))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px'};
+      const pl=(steps[i]||{}).place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px'};
     const place=()=>{const s=steps[i];if(!s)return;fit();
       let t=s.target&&s.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();
       if(t&&t.width){ring.hidden=false;const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px'})}else ring.hidden=true;
