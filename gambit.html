@@ -2748,7 +2748,7 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
   const lineRect=()=>{const r=cv.getBoundingClientRect(),y=lineY();return{left:r.left+6,top:r.top+y-3,width:W-12,height:6}};
   const nextTxt=next==='daily'?{t:"You're ready for today's daily",x:'One run, the same for everyone today. Pick 5 power cards and go.',b:'Pick my hand'}
     :next==='practice'?{t:"You're ready",x:'Practice as long as you like. Pick 5 power cards and go.',b:'Pick my hand'}
-    :{t:"That's the basics",x:'Break stones, combine your power cards, hold the line.',b:'Done'};
+    :{t:"That's the basics",x:'Now you are ready to challenge yourself and the world.',b:'Done'};
   DCCoach.run({game:'gambit',replay:next==='replay',frame:()=>cv,steps:[
     {title:'Swipe up to throw a card',text:'Start near the bottom and flick upward.',
       hint:{type:'swipe',from:()=>cvPt(W/2,lineY()-40),to:()=>cvPt(W/2,lineY()-260)},check:()=>S.thrown>=1},
