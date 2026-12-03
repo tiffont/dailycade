@@ -2759,7 +2759,7 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
       enter(){k0=S.kills;tutStone()},check(){if(S.kills>k0)return true;if(!S.objs.some(o=>o.tut))tutStone();return false}},
     {title:'Tap a power card',text:'Give your cards various powers to fight against the fall.',place:'above',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>0},
-    {title:'Combine powers',text:'Tap another card while one is still running. Their effects stack, up to 5 at once.',
+    {title:'Combine powers',place:'above',text:'Tap another card while one is still running. Their effects stack, up to 5 at once.',
       target:()=>$('#slots'),check:()=>Object.keys(S.pu).length>=2},
     {title:'Get a card back',text:'A used card glows while it runs, then empties. Hit its falling tile to refill it.',
       enter(){tutKey=PU_KEYS.find(k=>!(S.bank[k]>0))||PU_KEYS[0];S.bank[tutKey]=0;tutTile()},

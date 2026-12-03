@@ -63,7 +63,7 @@
   @keyframes dccSwipe{0%{opacity:0;transform:translate(0,0) scale(.9)}12%{opacity:1;transform:translate(0,0) scale(1)}62%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(.85)}78%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.8)}}
   @keyframes dccTap{0%,100%{opacity:.0;transform:scale(1.2)}25%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(.8)}70%{opacity:0;transform:scale(1)}}
 .dccoach .dcc-mi{display:none}
-  .dccoach .dcc-b.mini{width:48px!important;height:48px;padding:0;border-radius:50%;cursor:pointer;animation:dccMini .28s cubic-bezier(.34,1.56,.64,1)} /* tucked away to the side so the board is clear; tap to open */
+  .dccoach .dcc-b.mini{width:48px!important;height:48px;padding:0;border-radius:50%;cursor:pointer;animation:none} /* tucked away to the side so the board is clear; tap to open */
   .dccoach .dcc-b.mini>*:not(.dcc-mi){display:none}
   .dccoach .dcc-b.mini .dcc-mi{display:grid;place-items:center;width:100%;height:100%;color:#fff}
   .dccoach .dcc-mi svg{width:24px;height:24px}
@@ -91,8 +91,16 @@
       markSeen(game);track(game,res==='done'?'tut_done':'tut_skip');try{cfg.onFinish&&cfg.onFinish(res)}catch(e){console.error(e)}};
     let mini=false,miniT=0;
     const setMini=on=>{clearTimeout(miniT);mini=!!on&&!(steps[i]||{}).button;cb.classList.toggle('mini',mini);cb.setAttribute('aria-label',mini?'Show tip':'');fit()};
-    const tuck=ms=>{clearTimeout(miniT);if(!(steps[i]||{}).button)miniT=setTimeout(()=>setMini(true),ms)}; // show the tip, then tuck it to the side
-    cb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(mini){setMini(false);tuck(3000)}else if(!doneT)setMini(true)});
+    // tucking away: a copy of the open tip shrinks and slides into the round button's spot, then the button fades in
+    const shrink=()=>{if(mini||(steps[i]||{}).button)return;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const a=cb.getBoundingClientRect(),ghost=rm||!cb.animate?null:cb.cloneNode(true);
+      setMini(true);if(!ghost)return;const b=cb.getBoundingClientRect(),o=L(a.left,a.top);
+      ghost.classList.remove('mini');ghost.removeAttribute('aria-label');Object.assign(ghost.style,{left:o.x+'px',top:o.y+'px',width:(a.width/o.k)+'px',transform:'none',transformOrigin:'0 0',animation:'none',pointerEvents:'none',margin:0,overflow:'hidden'});
+      root.append(ghost);const sx=b.width/a.width,sy=b.height/a.height,dx=(b.left-a.left)/o.k,dy=(b.top-a.top)/o.k;
+      ghost.animate([{transform:'translate(0,0) scale(1,1)',borderRadius:'16px',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:`${24/sx}px / ${24/sy}px`,opacity:.25}],{duration:340,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>ghost.remove();
+      cb.animate([{opacity:0,transform:'translateX(-50%) scale(.6)'},{opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:220,delay:260,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'})};
+    const tuck=ms=>{clearTimeout(miniT);if(!(steps[i]||{}).button)miniT=setTimeout(shrink,ms)}; // show the tip, then tuck it to the side
+    cb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(mini){setMini(false);tuck(3000)}else if(!doneT)shrink()});
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
