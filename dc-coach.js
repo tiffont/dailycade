@@ -99,8 +99,16 @@
       root.append(ghost);const sx=b.width/a.width,sy=b.height/a.height,dx=(b.left-a.left)/o.k,dy=(b.top-a.top)/o.k;
       ghost.animate([{transform:'translate(0,0) scale(1,1)',borderRadius:'16px',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:`${24/sx}px / ${24/sy}px`,opacity:.25}],{duration:340,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>ghost.remove();
       cb.animate([{opacity:0,transform:'translateX(-50%) scale(.6)'},{opacity:1,transform:'translateX(-50%) scale(1)'}],{duration:220,delay:260,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'})};
+    // opening back up: the reverse, a copy grows out of the round button into the full tip, which then shows
+    const grow=after=>{if(!mini){after&&after();return}const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const a=cb.getBoundingClientRect();setMini(false);after&&after();if(rm||!cb.animate)return;
+      const b=cb.getBoundingClientRect(),o=L(b.left,b.top),ghost=cb.cloneNode(true);
+      Object.assign(ghost.style,{left:o.x+'px',top:o.y+'px',width:(b.width/o.k)+'px',transform:'none',transformOrigin:'0 0',animation:'none',pointerEvents:'none',margin:0,overflow:'hidden'});
+      root.append(ghost);const sx=a.width/b.width,sy=a.height/b.height,dx=(a.left-b.left)/o.k,dy=(a.top-b.top)/o.k;
+      ghost.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:`${24/sx}px / ${24/sy}px`,opacity:.25},{transform:'translate(0,0) scale(1,1)',borderRadius:'16px',opacity:1}],{duration:320,easing:'cubic-bezier(.3,0,.2,1)'}).onfinish=()=>ghost.remove();
+      cb.animate([{opacity:0},{opacity:0}],{duration:300})};
     const tuck=ms=>{clearTimeout(miniT);if(!(steps[i]||{}).button)miniT=setTimeout(shrink,ms)}; // show the tip, then tuck it to the side
-    cb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(mini){setMini(false);tuck(3000)}else if(!doneT)shrink()});
+    cb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(mini){grow();tuck(3000)}else if(!doneT)shrink()});
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
@@ -125,7 +133,7 @@
       if(i>=steps.length){finish('done');return}
       const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}mini=false;paint(false);place();tuck(cfg.tuckAfter||4000)};
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);const s=steps[i];if(!s)return;
-      if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);mini=false;paint(true);fit();finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
+      if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);grow(()=>{paint(true);fit()});finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
       if(doneT&&performance.now()-doneT>900){next();return}
       if(!doneT)place()};
     track(game,cfg.replay?'tut_replay':'tut_start');
