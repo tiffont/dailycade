@@ -8,7 +8,7 @@
      steps:[{
        title:'Swipe up to throw',         // big line
        text:'Start low and flick upward.',// small line (optional)
-       place:'top'|'bottom',              // where the bubble sits (default top)
+       place:'top'|'mid'|'above',         // where the bubble sits (default top; 'above' = just over the target)
        enter(){},                         // run when the step starts (spawn a target, etc.)
        check(){return bool},              // polled every frame: true = done, move on
        target(){return Element|DOMRect},  // optional spotlight ring
@@ -104,7 +104,8 @@
     const fit=()=>{ // keep the bubble inside the game's own frame (on desktop the game is a narrow column)
       const f=cfg.frame&&cfg.frame(),r=f&&f.getBoundingClientRect?f.getBoundingClientRect():null;if(!r||!r.width)return;
       const a=L(r.left,r.top),fw=r.width/a.k,w=Math.min(420,fw-24);cb.style.width=w+'px';cb.style.left=(mini?a.x+fw-12-24:a.x+fw/2)+'px';
-      const pl=(steps[i]||{}).place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px'};
+      const st=steps[i]||{},pl=st.place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px';
+      else if(pl==='above'){let t=st.target&&st.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();if(t&&t.height){const b=L(t.left,t.top);cb.style.top=(b.y-cb.offsetHeight-24)+'px'}}}; // 'above': just over the highlighted thing
     const place=()=>{const s=steps[i];if(!s)return;fit();
       let t=s.target&&s.target(),rad=14;if(t&&t.getBoundingClientRect){const cr=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;if(cr)rad=cr+6;t=t.getBoundingClientRect()} // the ring follows the highlighted thing's own corners
       if(t&&t.width){ring.hidden=false;const p=6,a=L(t.left,t.top);Object.assign(ring.style,{left:(a.x-p)+'px',top:(a.y-p)+'px',width:(t.width/a.k+2*p)+'px',height:(t.height/a.k+2*p)+'px',borderRadius:rad+'px'})}else ring.hidden=true;
