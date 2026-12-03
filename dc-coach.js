@@ -37,11 +37,9 @@
   @keyframes dccIn{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
   .dccoach .dcc-h{display:flex;align-items:flex-start;gap:12px}.dccoach .dcc-h h3{flex:1;min-width:0}
   .dccoach .dcc-f{display:flex;align-items:center;gap:12px;margin-top:12px} /* step dots under the text; Skip (or the last step's button) on the right */
-  .dccoach .dcc-dots{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
-  .dccoach .dcc-dots i{flex:0 1 30px;max-width:30px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#0d0d0d} /* as tall as the Skip pill */
-  .dccoach .dcc-dots i.now{box-shadow:inset 0 0 0 1.5px #fff}
-  .dccoach .dcc-dots i.on{background:#9deba8;box-shadow:none}
-  .dccoach .dcc-dots i svg{width:58%;height:58%}
+  .dccoach .dcc-dots{display:flex;gap:6px;flex:1}
+  .dccoach .dcc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
+  .dccoach .dcc-dots i.on{background:#9deba8}.dccoach .dcc-dots i.now{background:#fff}
   .dccoach .dcc-skip{flex:none;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
   .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
@@ -76,8 +74,7 @@
       markSeen(game);track(game,res==='done'?'tut_done':'tut_skip');try{cfg.onFinish&&cfg.onFinish(res)}catch(e){console.error(e)}};
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top');
-      const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      const dots=`<div class="dcc-dots" aria-label="Step ${i+1} of ${steps.length}">${steps.map((_,k)=>{const on=k<i||(k===i&&okNow);return `<i class="${on?'on':k===i?'now':''}">${on?CK:''}</i>`}).join('')}</div>`;
+      const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
       cb.innerHTML=`<h3>${okNow?OK:''}${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
