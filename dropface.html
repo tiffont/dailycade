@@ -4,7 +4,7 @@
 #sumChallenge::after,#sumShareBtn::after{content:"";position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 #sumChallenge,#sumShareBtn{position:relative}
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="dc-db.js"></script>
+<script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@125,800;125,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -171,6 +171,8 @@ canvas{display:block;width:100%}
 .modal::backdrop{background:rgba(0,0,0,.65)}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:16px;position:sticky;top:0;background:var(--panel);z-index:1;border-bottom:1px solid var(--panel2)}
 .mhead h2{margin:0;font-size:1.05rem;font-weight:600}
+.howtut{display:block;width:100%;margin-top:-4px;padding:14px;font-size:1rem}
+body.dftut #dayBtn,body.dftut #dpause,body.dftut #openHow{visibility:hidden}
 .sumbtn{font:inherit;font-size:.85rem;font-weight:600;border:0;border-radius:10px;padding:10px;background:var(--panel2);color:var(--fg);cursor:pointer}
 .sumbtn:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .sumtop{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:12px}
@@ -802,6 +804,7 @@ html,body{touch-action:manipulation}
       <ol class="hlist"><li><span class="hn">1</span><span class="sl">Pick your slots<small>All 10 boards, top to bottom. Tap Random to pick for you.</small></span></li><li><span class="hn">2</span><span class="sl">Tap Drop<small>The ball starts from a hidden spot and falls through every board</small></span></li><li><span class="hn">3</span><span class="sl">Score where it lands<small>Your pick is 100, the slots beside it 25, the rest 10</small></span></li><li><span class="hn">4</span><span class="sl">Three drops a game<small>Your score is all three added up. The Daily challenge uses the same boards for everyone.</small></span></li></ol>
       <div class="hwatch"><p class="eyebrow">Watch for</p><ul class="hlist"><li style="--c:var(--red)"><span class="slot bomb wslot" aria-hidden="true"><b>💣</b></span><span class="sl">Bomb<small>Explodes: score to 0, drop over</small></span></li><li style="--c:var(--violet)"><span class="slot x10 wslot" aria-hidden="true"><b>10x</b></span><span class="sl">10x<small>Score times 10</small></span></li><li style="--c:var(--sky)"><span class="slot split wslot" aria-hidden="true"><b>Split</b></span><span class="sl">Split<small>One ball becomes two</small></span></li><li style="--c:var(--pink)"><span class="slot portal wslot" aria-hidden="true"><b>Portal</b></span><span class="sl">Portal<small>Drop again from the top</small></span></li><li style="--c:var(--orange)"><span class="slot rewind wslot" aria-hidden="true"><b>Rewind</b></span><span class="sl">Rewind<small>Replay the same board. Three in a row: +500</small></span></li><li style="--c:var(--lime)"><span class="slot trip wslot" aria-hidden="true"><b>Trip</b></span><span class="sl">Trip<small>Skip the next level</small></span></li><li style="--c:var(--teal)"><span class="slot half wslot" aria-hidden="true"><b>½</b></span><span class="sl">Half<small>Score cut in half</small></span></li><li style="--c:var(--fg)"><span class="slot freefall wslot" aria-hidden="true"><b>Void</b></span><span class="sl">Void<small>Drops straight through the next board</small></span></li><li style="--c:var(--blue)"><span class="slot aim wslot" aria-hidden="true"><b>Aim</b></span><span class="sl">Aim<small>You pick where the next drop starts</small></span></li><li style="--c:var(--gold-solid)"><span class="slot bonus wslot" aria-hidden="true"><b>+1</b></span><span class="sl">Bonus<small>Replay the board, your score keeps adding</small></span></li><li style="--c:var(--steel)"><span class="slot magnet wslot" aria-hidden="true"><b>Magnet</b></span><span class="sl">Magnet<small>Pulls the ball into your 100</small></span></li></ul></div>
       <button class="drop sumprac white" data-close>Got it</button>
+      <button class="sumbtn howtut" id="howTut" type="button">Play the guided round</button>
       <button class="dcfblink" id="howFb" type="button">Send feedback</button>
     </div>
   </dialog>
@@ -1141,6 +1144,8 @@ const SFX={
   bonus(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.22,{type:'triangle',vol:.1,at:i*.06})); }, // a sparkly run
   trip(){ tone(600,.35,{type:'square',vol:.05,slide:.35}); },
   rewind(){ tone(1200,.45,{vol:.12,slide:.25}); },
+  stepOk(){ tone(784,.12,{vol:.1}); tone(1175,.2,{vol:.09,at:.09}); }, // a guided-round step done
+  done(){ [523,659,784,1047].forEach((f,i)=>tone(f,.22,{vol:.1,at:i*.09})); tone(1568,.4,{vol:.08,at:.38}); },
 };
 const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a3.5 3.5 0 0 1 0 6M19 6.5a7 7 0 0 1 0 11"/></svg>';
 const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
@@ -1216,7 +1221,7 @@ function follow(i){
 }
 
 function run(){
-  if(!inBonus&&!PREVIEW&&day.used===0&&!day.pending&&window.DCTrack) DCTrack('dropface',mode==='daily'?'start_daily':'start_practice'); // first drop of a set
+  if(!tut&&!inBonus&&!PREVIEW&&day.used===0&&!day.pending&&window.DCTrack) DCTrack('dropface',mode==='daily'?'start_daily':'start_practice'); // first drop of a set
   busy=true; if(!inBonus) badgeStart(); startedAt=carry; score=carry; carry=0; runLog=[]; results=results.map(()=>[]); landed=landed.map(()=>[]);
   const seg=reduce?50:135;
   // every ball is a token: where it starts and which board it enters next. The balls with the lowest
@@ -1325,7 +1330,7 @@ function run(){
 function guide(){
   const first=busy||done||dailyLocked()?-1:picks.findIndex(p=>p===null);
   L.forEach((l,i)=>l.sec.classList.toggle('needpick',i===first));
-  { const cue=$('pickcue'), n=picks.filter(p=>p!==null).length; cue.hidden=first===-1;
+  { const cue=$('pickcue'), n=picks.filter(p=>p!==null).length; cue.hidden=first===-1||tut;
     if(first!==-1){ $('pccount').textContent=`${n}/${LEVELS}`; $('pcsub').textContent=n===0?'Tap one slot on each level':`Next: level ${first+1}`;
       const d=$('daybar'); if(d) document.documentElement.style.setProperty('--trayh',d.offsetHeight+'px'); } }
   $('drop').classList.toggle('readyglow',!busy&&!done&&!dailyLocked()&&first===-1);
@@ -1354,6 +1359,7 @@ let runLog=[], startedAt=0; // this pass's landings, and the score it started fr
 // best game total on this device, kept apart for the daily and single player (like Gambit)
 const hiScore={daily:0,practice:0}; try{ hiScore.daily=+localStorage.getItem('dropface-hiscore-daily')||0; hiScore.practice=+localStorage.getItem('dropface-hiscore-practice')||0; localStorage.removeItem('dropface-hiscore'); }catch(e){}
 function finishGame(s){
+  if(tut){ day.total=s; tutScore=s; render(); return; } // the guided round: one drop, shown in the score bar, nothing saved
   try{ localStorage.setItem('dropface-lastsum',mode); }catch(e){}
   setTimeout(saveHi,0);
   // once the drop has played out, glide back up to the top of the boards
@@ -1420,7 +1426,7 @@ function renderDay(){
   if(prac){ title.textContent='Single player'; title.classList.remove('num'); }
   else { title.textContent='Daily challenge'; title.classList.remove('num'); const no=document.createElement('span'); no.className='dayno'; no.textContent=`No. ${dayNo()}`; title.appendChild(no); } // the puzzle number, styled like the tally label
   $('dayTotal').textContent=liveTotal().toLocaleString();
-  { const hs=Math.max(hiScore[mode==='practice'?'practice':'daily'],day.total); $('hiScore').textContent=hs?hs.toLocaleString():'\u2014'; }
+  { const hs=Math.max(hiScore[mode==='practice'?'practice':'daily'],tut?0:day.total); $('hiScore').textContent=hs?hs.toLocaleString():'\u2014'; }
   if(prac){ const b=Math.max(0,...day.scores.map(Number)); $('dayBest').textContent=b?b.toLocaleString():'\u2014'; $('dayPlace').textContent=hitPct(); }
   else { $('dayPlace').textContent=todayPlace(); $('dayBest').textContent=bestDrop?bestDrop.toLocaleString():'\u2014'; }
   const bonusReady=done&&bonusPending>0;
@@ -1479,7 +1485,7 @@ const waitTop=()=>reduce?100:Math.min(1400,650+scrollTop()*0.12);
 function countdown(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   ac();
-  if(!inBonus){ lastPicks[mode]=picks.slice(); if(mode==='daily') try{ localStorage.setItem('dropface-lastpicks-'+TODAY,JSON.stringify(picks)); }catch(e){} }
+  if(!inBonus&&!tut){ lastPicks[mode]=picks.slice(); if(mode==='daily') try{ localStorage.setItem('dropface-lastpicks-'+TODAY,JSON.stringify(picks)); }catch(e){} }
   // the start is revealed only once Drop is pressed, so picks can't be aimed at it
   const key=bonusOf!==null&&bonusSeq>0?`${bonusOf}b${bonusSeq}`:day.used; // each bonus replay gets its own seeded start and bounces
   if(mode==='daily'){ startSlot=Math.floor(seeded(dropKey(key,'start'))()*SLOTS); rand=seeded(dropKey(key,'bounces')); }
@@ -1877,15 +1883,51 @@ function renderHome(){ const st=dailyState(), d=$('hDaily'), s=$('hSolo');
     hs.setAttribute('aria-label',which==='practice'?'See game summary':'See daily summary'); hs.title=which==='practice'?'Game summary':'Daily summary'; } }
 function showHome(){ $('home').hidden=false; document.body.classList.add('athome'); renderHome(); homeAnimStart(); }
 function hideHome(){ $('home').hidden=true; document.body.classList.remove('athome'); homeAnimStop(); scrollToY({top:0}); render(); }
-function playSolo(){ if(busy) return; if(pracDay&&pracDay.used>=PER_DAY&&!pracDay.pending) newPractice(); else startPractice(); hideHome(); }
+function playSolo(){ if(busy) return; if(firstTime()){ runTutorial('practice'); return; } if(pracDay&&pracDay.used>=PER_DAY&&!pracDay.pending) newPractice(); else startPractice(); hideHome(); }
 $('hSolo').onclick=()=>{ if(!$('hSolo').disabled) playSolo(); };
-$('hDaily').onclick=()=>{ if($('hDaily').disabled||busy) return; if(mode!=='daily') startDaily(); hideHome(); };
+$('hDaily').onclick=()=>{ if($('hDaily').disabled||busy) return; if(firstTime()){ runTutorial('daily'); return; } if(mode!=='daily') startDaily(); hideHome(); };
 $('homeSum').onclick=()=>{ const w=$('homeSum').dataset.which; if(w==='practice'){ if(mode!=='practice') useMode('practice'); } else if(mode!=='daily') startDaily(); openSummary(); };
 // every header button gives the same soft click (muting still silences it)
 addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.hnav button,.hnav a')) tone(880,.05,{vol:.12}); },true); // on window, so it runs before the Dailycade link hands off to the TV switch-off
 document.querySelectorAll('.hnav [data-go]').forEach(b=>{ const src=$(b.dataset.go); if(!b.innerHTML.trim()&&src) b.innerHTML=src.innerHTML; b.onclick=()=>src&&src.click(); });
-$('homeBtn').onclick=()=>{ if(busy||counting) return; if(mode==='practice'){ if(pracUnderway()){ $('leaveModal').showModal(); return; } startDaily(); } showHome(); };
+$('homeBtn').onclick=()=>{ if(tut){ if(busy||counting) return; tutCancel=true; DCCoach.stop(); return; } if(busy||counting) return; if(mode==='practice'){ if(pracUnderway()){ $('leaveModal').showModal(); return; } startDaily(); } showHome(); };
 setInterval(()=>{ if(!$('home').hidden) renderHome(); },1000);
+/* ---------- guided first round (shared DCCoach): one practice drop with nothing saved, then on to Daily or Single player ---------- */
+let tut=false, tutCancel=false, tutScore=0;
+const firstTime=()=>!!window.DCCoach&&!DCCoach.seen('dropface')&&!PREVIEW;
+function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
+  if(busy||counting||tut) return;
+  const wasHome=!$('home').hidden, prevMode=mode, prevLast=lastPicks.practice;
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  useMode('practice'); const prevPrac=day;
+  tut=true; tutCancel=false; document.body.classList.add('dftut');
+  day=newPracRound(); resetBoards(); placeSpecials(Math.random);
+  specials.forEach(b=>{ for(const k in b) if(b[k]==='aim'||b[k]==='bonus') delete b[k]; }); // nothing that stops the ball or adds drops
+  hideHome(); SFX.go();
+  const freeSlot=()=>{ const f=[3,2,4,1,5,0,6].find(k=>!specials[0][k]); return L[0].slots[f]; };
+  const ctr=el=>{ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; };
+  const fin=next==='daily'?{t:"You're ready for today's daily",x:'Three drops on the same boards as everyone today. They add up to your score.',b:"Let's go"}
+    :next==='practice'?{t:"You're ready",x:'Three drops make a game. Play as many games as you like.',b:"Let's go"}
+    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+  DCCoach.run({game:'dropface',replay:next==='replay',frame:()=>$('scroller'),topGap:134,onStep:()=>SFX.stepOk(),steps:[
+    {title:'Pick a slot',text:'Tap where you think the ball will land on level 1.',
+      target:()=>L[0].sec.querySelector('.slots'),hint:{type:'tap',at:()=>ctr(freeSlot())},check:()=>picks[0]!==null},
+    {title:'Pick one on every level',text:'All 10 levels need a pick. Tap Random to fill them for you.',
+      target:()=>$('trayRand'),dim:false,check:()=>picks.every(p=>p!==null)},
+    {title:'Tap Drop',text:'The ball starts from a hidden spot and falls through every level.',place:'above',
+      target:()=>$('drop'),check:()=>counting||busy},
+    {title:'Watch where it lands',text:'Your pick scores 100, the slots beside it 25, the rest 10. Specials shake things up.',place:'bottom',
+      tuckAfter:3500,check:()=>done&&!busy},
+    {title:fin.t,text:fin.x,button:fin.b,final:true,enter(){ this.text=`You scored ${tutScore.toLocaleString()} on that drop. `+fin.x; SFX.done(); }},
+  ],onFinish(){
+    const cancelled=tutCancel; tut=false; tutCancel=false; document.body.classList.remove('dftut');
+    lastPicks.practice=prevLast; day=prevPrac; resetBoards(); // back to the practice round from before, untouched
+    if(cancelled||(next==='replay'&&(wasHome||prevMode==='daily'))||next==='daily') startDaily();
+    else if(day.used>=PER_DAY&&!day.pending) newPractice(); else startPractice();
+    if(cancelled||(next==='replay'&&wasHome)) showHome();
+  }});
+}
+$('howTut').onclick=()=>{ if(busy||counting){ closeModal($('howto')); return; } runTutorial('replay'); };
 // a faint ball keeps falling through rows of pegs behind the home screen
 const HA={raf:0,pts:null,p:0,t0:0};
 function homeAnimStop(){ cancelAnimationFrame(HA.raf); HA.raf=0; }

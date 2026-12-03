@@ -8,13 +8,14 @@
      steps:[{
        title:'Swipe up to throw',         // big line
        text:'Start low and flick upward.',// small line (optional)
-       place:'top'|'mid'|'above',         // where the bubble sits (default top; 'above' = just over the target)
+       place:'top'|'mid'|'above'|'bottom',// where the bubble sits (default top; 'above' = just over the target; 'bottom' = foot of the screen)
        enter(){},                         // run when the step starts (spawn a target, etc.)
        check(){return bool},              // polled every frame: true = done, move on
        target(){return Element|DOMRect},  // optional spotlight ring (dims the rest; dim:false to only ring it)
        hint:{type:'swipe'|'curve',from(){return{x,y}},to(){return{x,y}},bend:60} | {type:'tap',at(){return{x,y}}},  // optional ghost finger (page coords); curve bends sideways by bend px
        button:'Play',                     // optional: a button that finishes the step (final step)
        final:true,                        // optional: the closing step, shown with the done check
+       tuckAfter:2500,                    // optional: this step tucks away sooner (ms)
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
@@ -36,7 +37,7 @@
     -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);
     animation:dccIn .28s cubic-bezier(.2,.8,.2,1)}
 .dccoach .dcc-b.top{top:calc(env(safe-area-inset-top,0px) + 76px)}
-  .dccoach .dcc-b.bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+  .dccoach .dcc-b.bottom{bottom:auto} /* placed from the top, just above the foot of the screen */
   .dccoach .dcc-b.mid{top:50%;transform:translate(-50%,-50%)}
   @keyframes dccIn{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
   .dccoach .dcc-h{display:flex;align-items:flex-start;gap:12px}.dccoach .dcc-h h3{flex:1;min-width:0}
@@ -129,6 +130,7 @@
       const f=cfg.frame&&cfg.frame(),r=f&&f.getBoundingClientRect?f.getBoundingClientRect():null;if(!r||!r.width)return;
       const a=L(r.left,r.top),fw=r.width/a.k,w=Math.min(420,fw-24);cb.style.width=w+'px';cb.style.left=(mini?a.x+fw-12-24:a.x+fw/2)+'px';
       const st=steps[i]||{},pl=st.place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px';
+      else if(pl==='bottom'){const vb=L(0,Math.min(r.bottom,innerHeight)).y;cb.style.top=(vb-cb.offsetHeight-24)+'px'}
       else if(pl==='above'){let t=st.target&&st.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();if(t&&t.height){const b=L(t.left,t.top);cb.style.top=(b.y-cb.offsetHeight-34)+'px'}}}; // 'above': just over the highlighted thing
     const place=()=>{const s=steps[i];if(!s)return;fit();
       let t=s.target&&s.target(),rad=14;if(t&&t.getBoundingClientRect){const cr=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;if(cr)rad=cr+6;t=t.getBoundingClientRect()} // the ring follows the highlighted thing's own corners
@@ -140,7 +142,7 @@
     const next=()=>{if(ended)return;i++;doneT=0;
       if(i>=steps.length){finish('done');return}
       const s=steps[i];if(i>0)track(game,'tut_step'+i);try{s.enter&&s.enter()}catch(e){console.error(e)}
-      if(mini)grow(()=>paint(false));else{cb.style.animation='';paint(false)}place();tuck(cfg.tuckAfter||5000)};
+      if(mini)grow(()=>paint(false));else{cb.style.animation='';paint(false)}place();tuck(s.tuckAfter||cfg.tuckAfter||5000)};
     const loop=()=>{if(ended)return;raf=requestAnimationFrame(loop);const s=steps[i];if(!s)return;
       if(!doneT&&s.check){let ok=false;try{ok=s.check()}catch(e){}if(ok){doneT=performance.now();clearTimeout(miniT);if(mini){cb.classList.add('okmini');cb.querySelector('.dcc-mi').innerHTML=CHECK}else{paint(true);fit()}finger.hidden=true;ring.hidden=true;try{cfg.onStep&&cfg.onStep(i)}catch(e){}}}
       if(doneT&&performance.now()-doneT>900){next();return}
