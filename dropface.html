@@ -1917,7 +1917,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
       target:()=>$('drop'),check:()=>counting||busy},
     {title:'Watch where it lands',text:'Your pick scores 100, the slots beside it 25, the rest 10. Specials shake things up.',place:'bottom',
       tuckAfter:3500,check:()=>done&&!busy},
-    {title:fin.t,text:fin.x,button:fin.b,button2:fin.b2,buttonClass:fin.bc,button2Class:fin.bc2,final:true,enter(){ this.text=`You scored <b style="color:#fff;font-weight:700">${tutScore.toLocaleString()}</b> on that drop. `+fin.x; SFX.done(); }},
+    {title:fin.t,text:fin.x,button:fin.b,button2:fin.b2,buttonClass:fin.bc,button2Class:fin.bc2,final:true,enter(){ SFX.done(); }},
   ],onFinish(res){
     if(res==='alt') next='practice'; // daily first-timer chose to practice more
     const cancelled=tutCancel; tut=false; tutCancel=false; document.body.classList.remove('dftut');

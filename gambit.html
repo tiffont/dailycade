@@ -2783,7 +2783,7 @@ text:'Tap another card while one is still running. Their effects stack, up to 5 
       check(){if((S.bank[tutKey]||0)>0)return true;if(!S.objs.some(o=>o.tut&&o.kind==='pu'))tutTile();return false}},
     {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
       enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,dim:false,check:()=>!S.objs.some(o=>o.tut)}, // no dimming: the hand stays usable here
-    {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,button2:nextTxt.b2,buttonClass:nextTxt.bc,button2Class:nextTxt.bc2,final:true,enter(){ this.text=`You scored <b style="color:#fff;font-weight:700">${(S.score||0).toLocaleString()}</b>. `+nextTxt.x; SFX.done(); }},
+    {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,button2:nextTxt.b2,buttonClass:nextTxt.bc,button2Class:nextTxt.bc2,final:true,enter(){ SFX.done(); }},
   ],onFinish(res){
     const cancelled=tutCancel; tutCancel=false;
     if(S.tut){S.tut=false;endRun()}
