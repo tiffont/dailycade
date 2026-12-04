@@ -36,7 +36,7 @@
   .dccoach,.dccoach *{box-sizing:border-box}.dccoach div,.dccoach h3,.dccoach p{float:none;text-transform:none;letter-spacing:normal;text-align:left}
   .dccoach{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Inter,-apple-system,system-ui,sans-serif}
   .dccoach .dcc-b{display:block!important;position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));box-sizing:border-box;
-    padding:20px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
+    padding:20px 20px 24px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
     -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);
     animation:dccIn .28s cubic-bezier(.2,.8,.2,1)}
 .dccoach .dcc-b.top{top:calc(env(safe-area-inset-top,0px) + 76px)}
