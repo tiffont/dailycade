@@ -1362,7 +1362,11 @@ let dayRec=null;
 let playedDay=0; try{playedDay=+localStorage.getItem('slice.played')||0}catch(e){}
 let playedAt=0; try{playedAt=+localStorage.getItem('slice.playedAt')||0}catch(e){}
 const playedToday=()=>playedDay===DAY_NO; // one daily game per calendar day; it reopens at local midnight
-const dailyLocked=()=>!PREVIEW&&playedToday();
+// a daily cut short (tab closed, phone freed memory): finished shapes are kept here and the player continues from the next one; the shape they were on counts as a miss
+const loadProg=()=>{try{const p=JSON.parse(localStorage.getItem('slice.prog')||'null');return p&&p.day===DAY_NO&&!(daily&&daily.day===DAY_NO)?p:null}catch(e){return null}};
+const saveProg=()=>{if(PREVIEW||!S||S.practice||S.tut||!S.run.length)return;try{localStorage.setItem('slice.prog',JSON.stringify({day:DAY_NO,idx:S.idx,results:S.results,score:S.score,shots:S.shots||[]}))}catch(e){}};
+const clearProg=()=>{try{localStorage.removeItem('slice.prog')}catch(e){}};
+const dailyLocked=()=>!PREVIEW&&playedToday()&&!loadProg();
 function untilNext(){const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const mins=Math.max(1,Math.ceil((mid-n)/6e4));return Math.floor(mins/60)+'h '+(mins%60)+'m'}
 let dbNS=null,userNS=null,myId=null,lbRows=[],lbState='loading',lbTab='today',postBlocked=false;
 async function myDoc(){if(!dbNS||!myId)return null;const ref=dbNS.doc('slice_scores/'+myId);const snap=await ref.get();return {ref,d:(snap.exists&&snap.data())||{}}}
@@ -1386,7 +1390,7 @@ setTimeout(async()=>{
     if(at<=seen)return;const wipe=Number(sn.data().wipedAt)>=at; // "Reset all data" also clears personal bests
     try{['slice.played','slice.playedAt','slice.daily'].concat(wipe?['slice.best','slice.abest']:[]).forEach(k=>localStorage.removeItem(k));localStorage.setItem('slice.resetAt',String(at))}catch(e){}
     if(wipe){best=0;abest=0}
-    playedDay=0;playedAt=0;daily=null;dayRec=null;try{setBar();updateHUD()}catch(e){}},()=>{});
+    playedDay=0;playedAt=0;daily=null;dayRec=null;clearProg();try{setBar();updateHUD()}catch(e){}},()=>{});
   dbNS.collection('slice_scores').orderBy('best','desc').limit(500).fields('ini','day','dayBest','dayPerf','dayAvg','best','bestPerf','bestAvg').onSnapshot(
     snap=>{lbRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));lbState='ready';renderLB()},
     ()=>{lbState='error';renderLB()});
@@ -1453,7 +1457,7 @@ function setBar(){
   $('#exitBtn').hidden=!S.practice; $('#pauseNote').hidden=!S.practice;
   if(app.classList.contains('playing')!==pl){app.classList.toggle('playing',pl); if(pl)try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}}
   const lk=dailyLocked();
-  goBtn.disabled=lk; goBtn.textContent=lk?'Next daily game in '+untilNext():'Daily challenge';
+  goBtn.disabled=lk; goBtn.textContent=lk?'Next daily game in '+untilNext():loadProg()?'Continue daily challenge':'Daily challenge';
   document.body.classList.toggle('is-playing',pl);
   const tg=$('#practiceTgl'); tg.setAttribute('aria-checked',String(practice)); tg.disabled=!(m==='idle'||m==='over');
   const mb=$('#modeBtn'); mb.disabled=!(m==='idle'||m==='over'); mb.setAttribute('aria-pressed',String(practice));
@@ -1469,14 +1473,19 @@ function start(){
   if(!practice&&dailyLocked())return;
   if(TF_PENDING){applyTF(TF_PENDING);TF_PENDING=null}
   SFX.ensure();
-  if(!practice&&!PREVIEW)markPlayed();
+  const pg=!practice&&loadProg();
+  if(!practice&&!PREVIEW&&!pg)markPlayed();
   S=fresh(); S.practice=practice; S.run=newRun(); S.mode='count'; S.count=-1.6; // the tip shows first, then 3-2-1
-  stageBanner(Object.assign({ms:3400},STAGE[0]));
+  if(pg){S.results=pg.results||[];S.score=pg.score|0;S.shots=pg.shots||[];S.idx=pg.idx|0;
+    if(S.idx<10){if(!S.results[S.idx])S.results[S.idx]={miss:true,off:50,score:0,name:S.run[S.idx].name};S.idx++} // the shape they were on when the page closed is a miss
+    S.count=-.6;saveProg();callout('Picking up where you left off','','')}
+  else stageBanner(Object.assign({ms:3400},STAGE[0]));
   pieces=[];sparks=[];cutLine=null;hud={};countN=-1;
   if(!PREVIEW&&window.DCTrack)DCTrack('slice',S.practice?'start_practice':'start_daily');
   setBar(); updateHUD();
 }
 function nextObject(){
+  saveProg();
   if(S.tut&&S.idx>=S.run.length){S.mode='tutwait';S.cur=null;updateHUD();return} // guided round: nothing after its last shape
   if(S.idx>=10){gameOver();return}
   S.cur=Object.assign({},S.run[S.idx],{t:0,cut:false});S.mode='play';stroke=null;S.tickT=0;
@@ -1515,7 +1524,7 @@ function gameOver(){
   if(!S.practice&&!PREVIEW)postScore(sum);
   sum.shots=(S.shots||[]).slice(0,10); // pictures stay on this device
   lastSum=sum; if(S.practice)lastPractice=sum;
-  if(!S.practice){daily=sum;try{localStorage.setItem('slice.daily',JSON.stringify(sum))}catch(e){}}
+  if(!S.practice){daily=sum;clearProg();try{localStorage.setItem('slice.daily',JSON.stringify(sum))}catch(e){}}
   fillOver(sum); setBar(); updateHUD();
   setTimeout(()=>{try{$('#over').showModal()}catch(e){S.mode='over';setBar()} raiseToast()},900);
 }
@@ -1524,7 +1533,7 @@ function paintDailyBtn(){const b=$('#dailyBtn'),lk=dailyLocked();b.disabled=lk;b
 function summaryNow(){if(practice)return lastPractice;return dailySumNow()}
 function dailySumNow(){
   if(S.mode==='over'&&lastSum&&!lastSum.practice)return lastSum;
-  if(playedToday()){
+  if(playedToday()&&!loadProg()){
     if(daily&&daily.day===DAY_NO)return daily;
     return {day:DAY_NO,practice:false,partial:true,score:(dayRec&&dayRec.dayBest)||0,cuts:[],best,nb:false};
   }
@@ -1680,13 +1689,13 @@ function doCut(g,A,B){
   SFX.swish();const f={Perfect:1046,Clean:880,Close:740,Off:587,'Way off':440}[gr[1]];setTimeout(()=>{SFX.tone(f,.35,'triangle',.14);if(gr[1]==='Perfect')setTimeout(()=>SFX.tone(f*1.5,.4,'triangle',.12),90)},40);
   if(gr[1]==='Perfect'){slowmo=.25;flashA=.6;buzz([12,30,12])}else buzz(10);
   callout(gr[1],pa.toFixed(1)+' / '+pb.toFixed(1),'+'+score,gr[2]);
-  S.mode='gap';S.gapT=.95;updateHUD();
+  S.mode='gap';S.gapT=.95;updateHUD();saveProg();
   return true;
 }
 function miss(){
   const cur=S.cur;S.results[S.idx]={miss:true,off:50,score:0,name:cur.name};S.mode='gap';S.gapT=1;shake=1;flashA=.35;cur.hit=true;
   SFX.miss();buzz(60);board.classList.add('boom');
-  callout('Missed','0','It reached you',MISS_C);updateHUD();
+  callout('Missed','0','It reached you',MISS_C);updateHUD();saveProg();
 }
 
 /* ---------- drawing ---------- */
