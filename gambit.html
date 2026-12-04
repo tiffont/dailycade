@@ -805,6 +805,10 @@ body.is-playing .scrim.t{display:none} /* no dark band over the top during a gam
   #hand.modal{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
   #hand .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
 }
+/* desktop: it fills the phone frame too, so nothing shows around it */
+@media (min-width:600px) and (min-aspect-ratio:4/5){
+  #hand.modal{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:16px;box-shadow:none}
+}
 
 /* Choose your hand: same header as How to play; the intro line scrolls with the cards */
 #hand .shead{flex:none;background:#0a0a0a;padding-left:14px;padding-right:14px}
