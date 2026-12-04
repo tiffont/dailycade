@@ -679,7 +679,7 @@ body.dropping .barspace{height:16px} /* the controls are off screen, so the boar
 /* single player: a pause button left of the sound button */
 .dayhead #dpause{grid-area:pause;align-self:start;width:44px;height:44px;margin:0;box-shadow:none!important}
 .dayhead #dpause[hidden]{display:none}
-#daybar.withpause{grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"total total total mute pause" "bar bar bar mute pause"}
+#daybar.withpause{grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"total total total pause mute" "bar bar bar pause mute"}
 /* pause card: covers the boards; Resume, and in single player Quit (no score) */
 .dpaused{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg)}
 .dpaused[hidden]{display:none}

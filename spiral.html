@@ -750,7 +750,8 @@ body.is-playing .mutebtn{display:none} /* sound settings live in the home header
 .mhud .mcol{display:flex;flex-direction:column;gap:4px;width:min(62%,220px)}
 .app.hudmini.playing .mhud .mutebtn{display:grid;position:static;flex:none;margin-left:auto;pointer-events:auto;box-shadow:none}
 .app.hudmini.playing .mhud .pausebtn[hidden]{display:none}
-.app.hudmini.playing .mhud .pausebtn{margin-left:4px} /* pause sits right of the sound button */
+.app.hudmini.playing .mhud .pausebtn{margin-left:auto} /* pause sits left of the sound button */
+.app.hudmini.playing .mhud .pausebtn:not([hidden])+.mutebtn{margin-left:4px}
 .app.ispaused::before{display:none} /* no glow, score or sound button behind the pause card */
 .app.ispaused .mhud{visibility:hidden}
 .pmotion b{animation:pBreathe 2.6s ease-in-out infinite}
@@ -1152,8 +1153,8 @@ body.cele-on .dock{visibility:hidden}
       <div class="mrow mid"><div class="mhp" id="mHp"></div></div>
       <div class="mrow"><div class="mbest"><i>High score</i><b id="mBest">0</b></div></div>
     </div>
-    <button class="mutebtn" id="muteBtn" aria-label="Mute sound" aria-pressed="false"><svg class="son" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="soff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="mutebtn pausebtn" id="hudPause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="mutebtn" id="muteBtn" aria-label="Mute sound" aria-pressed="false"><svg class="son" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><svg class="soff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </div>
 
   <div class="dock" id="dock">
