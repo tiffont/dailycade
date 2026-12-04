@@ -20,6 +20,7 @@
        tuckAfter:2500,                    // optional: this step tucks away sooner (ms)
      }],
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
+     match(){return Element},             // optional: the bubble takes this element's width and centre (e.g. the score bar)
      topGap:92,                           // optional: room above the bubble for the game's own score bar
      tuckAfter:5000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
      eyebrow:'How to play',               // optional: the small line above every title (not on the final step)
@@ -35,7 +36,7 @@
   .dccoach,.dccoach *{box-sizing:border-box}.dccoach div,.dccoach h3,.dccoach p{float:none;text-transform:none;letter-spacing:normal;text-align:left}
   .dccoach{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Inter,-apple-system,system-ui,sans-serif}
   .dccoach .dcc-b{display:block!important;position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));box-sizing:border-box;
-    padding:14px 16px 16px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
+    padding:20px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;pointer-events:auto; /* glass, like the game's hand dock */
     -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);
     animation:dccIn .28s cubic-bezier(.2,.8,.2,1)}
 .dccoach .dcc-b.top{top:calc(env(safe-area-inset-top,0px) + 76px)}
@@ -134,7 +135,9 @@
     const L=(x,y)=>{const r=root.getBoundingClientRect(),k=(r.width/(root.offsetWidth||r.width))||1;return{x:(x-r.left)/k,y:(y-r.top)/k,k}};
     const fit=()=>{ // keep the bubble inside the game's own frame (on desktop the game is a narrow column)
       const f=cfg.frame&&cfg.frame(),r=f&&f.getBoundingClientRect?f.getBoundingClientRect():null;if(!r||!r.width)return;
-      const a=L(r.left,r.top),fw=r.width/a.k,w=Math.min(420,fw-24);cb.style.width=w+'px';cb.style.left=(mini?a.x+fw-12-24:a.x+fw/2)+'px';
+      const a=L(r.left,r.top),fw=r.width/a.k,m=cfg.match&&cfg.match(),mr=m&&m.getBoundingClientRect?m.getBoundingClientRect():null;
+      let w=Math.min(420,fw-24),cx=a.x+fw/2;if(mr&&mr.width){w=mr.width/a.k;cx=L(mr.left,0).x+w/2} // same width as one of the game's own panels
+      cb.style.width=w+'px';cb.style.left=(mini?a.x+fw-12-24:cx)+'px';
       const st=steps[i]||{},pl=st.place||'top';if(pl==='top')cb.style.top=(Math.max(0,a.y)+(cfg.topGap||92))+'px';else if(pl==='mid')cb.style.top=(a.y+r.height/a.k/2)+'px';
       else if(pl==='bottom'){const vb=L(0,Math.min(r.bottom,innerHeight)).y;cb.style.top=(vb-cb.offsetHeight-24)+'px'}
       else if(pl==='above'){let t=st.target&&st.target();if(t&&t.getBoundingClientRect)t=t.getBoundingClientRect();if(t&&t.height){const b=L(t.left,t.top);cb.style.top=(b.y-cb.offsetHeight-34)+'px'}}}; // 'above': just over the highlighted thing
