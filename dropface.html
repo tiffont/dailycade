@@ -1904,22 +1904,21 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   day=newPracRound(); resetBoards(); placeSpecials(Math.random);
   specials.forEach(b=>{ for(const k in b) if(b[k]==='aim'||b[k]==='bonus') delete b[k]; }); // nothing that stops the ball or adds drops
   hideHome(); SFX.go();
-  const freeSlot=()=>{ const f=[3,2,4,1,5,0,6].find(k=>!specials[0][k]); return L[0].slots[f]; };
-  const ctr=el=>{ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; };
-  const fin=next==='daily'?{t:"You're ready for today's daily",x:'Three drops on the same boards as everyone today. They add up to your score.',b:"Let's go"}
+  const fin=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your three drops on the same boards as everyone today, or practice more in Single player first.',b:'Play the daily',b2:'Practice more'}
     :next==='practice'?{t:"You're ready",x:'Three drops make a game. Play as many games as you like.',b:"Let's go"}
     :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
   DCCoach.run({game:'dropface',replay:next==='replay',frame:()=>$('scroller'),topGap:134,onStep:()=>SFX.stepOk(),steps:[
     {title:'Pick a slot',text:'Tap where you think the ball will land on level 1.',
-      target:()=>L[0].sec.querySelector('.slots'),hint:{type:'tap',at:()=>ctr(freeSlot())},check:()=>picks[0]!==null},
+      target:()=>{ const a=L[0].slots[0].getBoundingClientRect(), b=L[0].slots[L[0].slots.length-1].getBoundingClientRect(); return new DOMRect(a.left,a.top,b.right-a.left,a.height); },check:()=>picks[0]!==null},
     {title:'Pick one on every level',text:'All 10 levels need a pick. Tap Random to fill them for you.',
       target:()=>$('trayRand'),dim:false,check:()=>picks.every(p=>p!==null)},
     {title:'Tap Drop',text:'The ball starts from a hidden spot and falls through every level.',place:'above',
       target:()=>$('drop'),check:()=>counting||busy},
     {title:'Watch where it lands',text:'Your pick scores 100, the slots beside it 25, the rest 10. Specials shake things up.',place:'bottom',
       tuckAfter:3500,check:()=>done&&!busy},
-    {title:fin.t,text:fin.x,button:fin.b,final:true,enter(){ this.text=`You scored ${tutScore.toLocaleString()} on that drop. `+fin.x; SFX.done(); }},
-  ],onFinish(){
+    {title:fin.t,text:fin.x,button:fin.b,button2:fin.b2,final:true,enter(){ this.text=`You scored ${tutScore.toLocaleString()} on that drop. `+fin.x; SFX.done(); }},
+  ],onFinish(res){
+    if(res==='alt') next='practice'; // daily first-timer chose to practice more
     const cancelled=tutCancel; tut=false; tutCancel=false; document.body.classList.remove('dftut');
     lastPicks.practice=prevLast; day=prevPrac; resetBoards(); // back to the practice round from before, untouched
     if(cancelled||(next==='replay'&&(wasHome||prevMode==='daily'))||next==='daily') startDaily();
