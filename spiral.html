@@ -716,6 +716,10 @@ body.is-playing .mutebtn{display:none} /* sound settings live in the home header
   #over .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
   #over .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 }
+/* desktop: full pages (How to play, leaderboard, settings, summary) fill the phone frame, so nothing shows around them */
+@media (min-width:600px) and (min-aspect-ratio:4/5){
+  #help.sumv,#lbm.sumv,#settings.sumv,#over.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:16px;box-shadow:none}
+}
 @media (prefers-reduced-motion: reduce){.sumv[open] .sticks span.on{animation:none}}
 /* glass panel hand dock: blurred rounded tray over a purple glow, square slots */
 .app.dockglass.playing::before{content:"";position:fixed;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;height:300px;
