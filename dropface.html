@@ -1906,7 +1906,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   specials.forEach(b=>{ for(const k in b) if(b[k]==='aim'||b[k]==='bonus') delete b[k]; }); // nothing that stops the ball or adds drops
   hideHome(); SFX.go();
   const fin=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge three drops, or practice more in single player first.',b:$('hDaily').querySelector('svg').outerHTML+'<span>Daily challenge</span>',b2:$('hSolo').innerHTML,bc:'hbtn white daily',bc2:'hbtn mint'}
-    :next==='practice'?{t:"You're ready",x:'Three drops make a game. Play as many games as you like.',b:"Let's go"}
+    :next==='practice'?{t:"You're ready",x:'Three drops make a game. Play as many games as you like.',b:$('hSolo').innerHTML,bc:'hbtn mint'}
     :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
   DCCoach.run({game:'dropface',replay:next==='replay',frame:()=>$('scroller'),match:()=>$('daybar'),topGap:134,onStep:()=>SFX.stepOk(),steps:[
     {title:'Pick a slot',text:'Tap where you think the ball will land on level 1.',
