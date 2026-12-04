@@ -2728,8 +2728,8 @@ $('#handRandom').addEventListener('click',()=>{ // dice: pick a random 5 (the pl
 function playMode(p){ // Daily = today's seeded hand, Arcade mode = unlimited practice runs
   if(!(S.mode==='idle'||S.mode==='over'))return; SFX.ensure(); SFX.click();
   if(!p&&dailyLocked())return;
-  const go=first=>openHand(()=>{practice=p||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()},first);
-  if(window.DCCoach&&!DCCoach.seen('gambit')&&!PREVIEW&&!LAB){runTutorial(p?'practice':'daily',()=>go(true));return} // first time here: the guided round first, then what they picked
+  const goFor=pp=>first=>openHand(()=>{practice=pp||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()},first), go=goFor(p);
+  if(window.DCCoach&&!DCCoach.seen('gambit')&&!PREVIEW&&!LAB){runTutorial(p?'practice':'daily',alt=>goFor(alt?true:p)(true));return} // alt: a daily first-timer chose single player // first time here: the guided round first, then what they picked
   go(false);
 }
 /* ---------- guided first round (shared DCCoach): a real practice board with no score, four steps, then on to Daily or Practice ---------- */
@@ -2749,7 +2749,7 @@ function runTutorial(next,then){ // next: 'daily' | 'practice' | 'replay'
   S.mode='play'; hud={}; setBar(); updateHUD(); SFX.go();
   let k0=0,tutPu=null;
   const lineRect=()=>{const r=cv.getBoundingClientRect(),y=lineY();return{left:r.left+6,top:r.top+y-3,width:W-12,height:6}};
-  const nextTxt=next==='daily'?{t:"You're ready for today's daily",x:'One run, the same for everyone today. Pick 5 power cards and go.',b:'Pick my hand'}
+  const nextTxt=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge run, or practice more in single player first.',b:'Daily challenge',b2:'Single player',bc:'drop go2 white daily',bc2:'drop go2'}
     :next==='practice'?{t:"You're ready",x:'Practice as long as you like. Pick 5 power cards and go.',b:'Pick my hand'}
     :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
   DCCoach.run({game:'gambit',replay:next==='replay',frame:()=>cv,onStep:()=>SFX.stepOk(),steps:[
@@ -2772,12 +2772,12 @@ text:'Tap another card while one is still running. Their effects stack, up to 5 
       check(){if((S.bank[tutKey]||0)>0)return true;if(!S.objs.some(o=>o.tut&&o.kind==='pu'))tutTile();return false}},
     {title:'Hold the line',text:"Break every stone before it crosses the line. In a real game that costs health.",
       enter(){tutStone(W*.25);tutStone(W*.55,-150*scale());tutStone(W*.8,-290*scale())},target:lineRect,dim:false,check:()=>!S.objs.some(o=>o.tut)}, // no dimming: the hand stays usable here
-    {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,final:true,enter(){SFX.done()}},
-  ],onFinish(){
+    {title:nextTxt.t,text:nextTxt.x,button:nextTxt.b,button2:nextTxt.b2,buttonClass:nextTxt.bc,button2Class:nextTxt.bc2,final:true,enter(){ this.text=`You scored <b style="color:#fff;font-weight:700">${(S.score||0).toLocaleString()}</b>. `+nextTxt.x; SFX.done(); }},
+  ],onFinish(res){
     const cancelled=tutCancel; tutCancel=false;
     if(S.tut){S.tut=false;endRun()}
     BOARD=prevBoard; buildBoard(); practice=prevPractice; hud={}; setBar(); updateHUD();
-    if(!cancelled&&then)then();
+    if(!cancelled&&then)then(res==='alt');
   }});
 }
 goBtn.addEventListener('click',()=>playMode(false));

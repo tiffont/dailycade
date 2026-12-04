@@ -57,7 +57,7 @@
   .dccoach .dcc-ok svg{width:14px;height:14px}
   .dccoach .dcc-ti{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:12px;margin-bottom:8px}.dccoach .dcc-ti h3{flex:1;min-width:0;margin:0}.dccoach .dcc-ic{flex:none;display:flex}.dccoach .dcc-ic svg{width:46px;height:46px;margin:0 -4px} /* as tall as two lines of the title (18px x 1.3); the glyph has its own inner padding */ /* a step icon left of the title (replaces the done check) */
   .dccoach .dcc-go{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap}
-  .dccoach .dcc-go.game{flex-direction:column;flex-wrap:nowrap;gap:16px;width:100%;margin-top:4px}.dccoach .dcc-go.game button{margin:0} /* 16px between the buttons */ /* the game's own big buttons, stacked */
+  .dccoach .dcc-go.game{flex-direction:column;flex-wrap:nowrap;gap:16px;width:100%;margin-top:4px}.dccoach .dcc-go.game button{margin:0!important} /* 16px between the buttons */ /* the game's own big buttons, stacked */
   .dccoach .dcc-go:not(.game) button{flex:none;height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:none;color:#fff;font-size:12px;font-weight:700;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer} /* same pill as Skip, in white */
   .dccoach .dcc-go:not(.game) button:hover{border-color:rgba(255,255,255,.7)}
   .dccoach .dcc-go:not(.game) .dcc-alt{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75)} /* the second choice, quieter */
