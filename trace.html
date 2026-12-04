@@ -7,7 +7,7 @@
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="dc-db.js"></script>
+<script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -385,6 +385,9 @@ body:not(.is-playing) .scrim.b{display:none}
 #droprow .coin{margin:0 0 4px;font-family:var(--font-wide);font-stretch:125%;font-weight:900;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
 .drop.go2{flex:none;width:100%;justify-content:center;padding:0 16px;border-radius:6px;font-size:1.05rem;animation:none}
 .drop.go2::before{display:none}
+.dcc-go .drop.go2{position:relative} /* the tutorial's closing buttons carry the home-page icons (globe / person) */
+.dcc-go .drop.go2 svg{position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px}
+.dcc-go .drop.go2.daily svg{left:15px}
 .drop.go2:disabled{justify-content:center;opacity:1;background:#2a2a2a;color:#8a8a8a;box-shadow:0 4px 0 #1a1a1a;border-color:transparent;animation:none}
 /* Daily Challenge: white with a slowly turning multicolour border until it's played */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -1003,6 +1006,7 @@ html,body{touch-action:manipulation}
     </div>
     <div class="hwatch"><i>Grades</i><ul class="slist" id="helpGrades"></ul></div>
     <button class="drop go2 white" data-close>Got it</button>
+    <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
     <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
   </div>
 </dialog>
@@ -1096,6 +1100,8 @@ const SFX=(()=>{
     land(){tone(170+Math.random()*120,.025,'triangle',.03)},
     miss(){tone(110,.4,'sawtooth',.12,.5)},
     over(){tone(523,.18,'triangle',.1);setTimeout(()=>tone(784,.3,'triangle',.1),140)},
+    stepOk(){tone(784,.12,'sine',.1);setTimeout(()=>tone(1175,.2,'sine',.09),90)}, // a guided-round step done
+    done(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.1),i*90));setTimeout(()=>tone(1568,.4,'triangle',.08),380)},
   };
 })();
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -1260,8 +1266,8 @@ function updateHUD(){
   const ttl=pr?'Practice Mode':'Daily Game <span>No. '+DAY_NO+'</span>';
   if(hud.ttl!==ttl){hud.ttl=ttl;$('#modeTitle').innerHTML=ttl}
   setText('mScore',fmtN(S.score));
-  setText('mBest',fmtN(Math.max(S.practice?abest:best,S.score)));
-  setText('mN',Math.min(10,S.idx+1)+'/10');
+  setText('mBest',fmtN(S.tut?abest:Math.max(S.practice?abest:best,S.score))); // the guided round never counts toward the high score
+  setText('mN',S.tut?Math.min(S.run.length,S.idx+1)+'/'+S.run.length:Math.min(10,S.idx+1)+'/10');
   const key=S.results.map(r=>r?cutColor(r):'').join()+'|'+S.idx+'|'+S.mode;
   if(hud.cells!==key){hud.cells=key;const box=$('#mHp');if(box.children.length!==10)box.innerHTML='<span></span>'.repeat(10);
     [...box.children].forEach((e,i)=>{const r=S.results[i];e.className=r?'':(i===S.idx&&S.mode!=='over'?'now':'');e.style.background=r?cutColor(r):''})}
@@ -1356,13 +1362,13 @@ async function renderLB(){
 
 /* ---------- modes ---------- */
 const goBtn=$('#go'), droprow=$('#droprow');
-const playing=()=>['count','play','gap','pause','ending'].includes(S.mode); // 'ending': the game screen stays up until the summary is closed
+const playing=()=>['count','play','gap','pause','ending','tutwait'].includes(S.mode); // 'ending': the game screen stays up until the summary is closed
 function setBar(){
   const m=S.mode, app=document.querySelector('.app'), pl=playing();
   droprow.hidden=pl;
   const pb=$('#pauseBtn'); pb.hidden=!practice; pb.disabled=!(m==='play'||m==='gap'||m==='pause');
   $('#paused').hidden=m!=='pause';
-  $('#hudPause').hidden=!(S.practice&&(m==='play'||m==='gap'||m==='count')); // only single player can pause; the daily only pauses itself when the page goes to the background
+  $('#hudPause').hidden=!(S.practice&&!S.tut&&(m==='play'||m==='gap'||m==='count')); // only single player can pause; the daily only pauses itself when the page goes to the background
   app.classList.toggle('ispaused',m==='pause');
   $('#exitBtn').hidden=!S.practice; $('#pauseNote').hidden=!S.practice;
   if(app.classList.contains('playing')!==pl){app.classList.toggle('playing',pl); if(pl)try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}}
@@ -1395,18 +1401,20 @@ function start(){
 function stageBox(){const top=Math.min(150,H*.17),bot=H*.71;return {cx:W/2,cy:(top+bot)/2,R:Math.max(60,Math.min(W*.4,(bot-top)/2*.9))}}
 function nextShape(){
   left=[]; // the last shape's leftovers go when the next shape starts
+  if(S.tut&&S.idx>=S.run.length){S.mode='tutwait';S.cur=null;updateHUD();return} // guided round: nothing after its last shape
   if(S.idx>=10){gameOver();return}
   const it=S.run[S.idx],box=stageBox(),sh=buildShape(it,box.R,S.cs);
   const pxs=box.R*(1.55+.09*S.idx)*TF.speed, par=sh.L/pxs, limit=Math.max(4,par*2.6+1.6)/Math.max(.3,TF.speed);
   S.cur=Object.assign({},it,sh,{t:0,clock:0,head:0,par,limit,on:false,lost:false,done:false,recent:[],rot:it.rot0,kept:0,fell:0,lastBlip:0});
   S.mode='play';stroke=null;S.tickT=0;
-  if(S.idx===0)callout('Start at the glowing dot','','');
-  if(STAGE[S.idx])callout(STAGE[S.idx],'','');
+  if(S.idx===0&&!S.tut)callout('Start at the glowing dot','','');
+  if(STAGE[S.idx]&&!S.tut)callout(STAGE[S.idx],'','');
   updateHUD();
 }
 // pause: single player any time; the daily pauses itself when the page goes to the background, and from the HUD (Resume only)
 function pause(auto){
   if(!(S.mode==='play'||S.mode==='gap'||S.mode==='count'))return;
+  if(!auto&&S.tut)return; // no pausing the guided round by hand
   if(!auto&&!S.practice)return; // the daily can't be paused by hand
   S.prev=S.mode; S.mode='pause'; stroke=null; if(S.cur)S.cur.on=false; setBar();
 }
@@ -1738,13 +1746,13 @@ function frame(now){
   if(S.mode==='gap'){S.gapT-=dt;if(S.gapT<=0){S.idx++;S.cur=null;nextShape()}}
   if(S.mode==='idle'||S.mode==='over')ambientStep(dt,now);
   if(c&&!c.done&&(S.mode==='play'||S.mode==='pause')){
-    if(S.mode==='play'){c.t+=dt;if(c.started||c.t>=INTRO+2.5)c.clock+=dt;c.rot+=c.spin*dt*TF.speed;c.nudge=Math.max(0,(c.nudge||0)-dt*2.5)}
+    if(S.mode==='play'){c.t+=dt;if(!c.hold&&(c.started||c.t>=INTRO+2.5))c.clock+=dt;c.rot+=c.spin*dt*TF.speed;c.nudge=Math.max(0,(c.nudge||0)-dt*2.5)}
     const world=k=>toWorld(c,k.x!=null?[k.x,k.y]:k);
     // the path you've already covered, faintly, so you can see where you've been
     if(c.head>0){cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=S.cs*.5;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
       for(let s=0;s<=c.head;s+=c.step*2){const w=world(c.at(s));s?cx.lineTo(w[0],w[1]):cx.moveTo(w[0],w[1])}cx.stroke()}
     drawPathCubes(c,1,S.cs,world);
-    if(c.t>=INTRO){drawHead(c,now,world,S.cs);drawTimer(c,danger)}
+    if(c.t>=INTRO){drawHead(c,now,world,S.cs);if(!c.hold)drawTimer(c,danger)} // guided round: the first shape has no clock
     if(S.mode==='play'&&c.t>=INTRO&&c.clock>=c.limit)finish(true);
   }
   if(S.mode!=='pause'){
@@ -1779,13 +1787,47 @@ function playMode(p){
   if(!(S.mode==='idle'||S.mode==='over'))return; SFX.ensure(); SFX.click();
   if(!p&&dailyLocked())return;
   try{$('#over').close()}catch(e){}
+  if(window.DCCoach&&!DCCoach.seen('trace')&&!PREVIEW){runTutorial(p?'practice':'daily');return} // first time here: the guided round first, then what they picked
   practice=p||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start();
 }
+/* ---------- guided first round (shared DCCoach): three shapes on a practice board, nothing saved, then on to Daily or Single player ---------- */
+const GLOBE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+const PERSON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></svg>';
+let tutCancel=false;
+function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
+  try{$('#help').close()}catch(e){} try{$('#over').close()}catch(e){}
+  const prevPractice=practice; practice=true; if(S.mode!=='idle')endRun(); tutCancel=false;
+  const r=makeRun('trace:tut');
+  S=fresh(); S.practice=true; S.tut=true; S.cs=Math.max(5,Math.min(9,Math.round(Math.min(W,H*.6)/56)));
+  S.run=[Object.assign({},r[0],{hold:1,spin:0}),Object.assign({},r[2],{spin:0}),Object.assign({},r[4],{spin:.22})]; // no clock, a clock, then one that turns
+  falling=[];sparks=[];trail=[];pile=[];left=[];ghost=[];pileA=1;paintPile();hud={};countN=-1;amb=null;ambFall=[];
+  nextShape(); S.cur.hold=1; setBar(); updateHUD();
+  const cvAt=p=>{const b=cv.getBoundingClientRect();return{x:b.left+p[0],y:b.top+p[1]}};
+  const timerRect=()=>{const b=cv.getBoundingClientRect(),w=Math.min(W-64,300),y=Math.min(118,H*.13);return new DOMRect(b.left+(W-w)/2,b.top+y-4,w,12)};
+  const doneN=n=>()=>!!S.results[n-1];
+  const fin=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten shapes, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
+    :next==='practice'?{t:"You're ready",x:'Ten shapes a game. Play as many games as you like.',b:"Let's go"}
+    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+  DCCoach.run({game:'trace',replay:next==='replay',frame:()=>cv,onStep:()=>SFX.stepOk(),steps:[
+    {title:'Start at the glowing dot',text:'Touch it and trace along the line of cubes. The closer you stay to each cube, the more points.',place:'bottom',
+      hint:{type:'tap',at:()=>{const c=S.cur;return c?cvAt(toWorld(c,c.at(0))):cvAt([W/2,H/2])}},check:doneN(1)},
+    {title:'Be quick',text:'Finish before the white mark on the timer for up to 30 more points.',place:'bottom',
+      target:()=>S.cur&&S.cur.t>=INTRO?timerRect():null,dim:false,check:doneN(2)},
+    {title:'Shapes start to turn',text:'Later shapes turn while you trace. Only cubes you trace well break off and fall.',place:'bottom',check:doneN(3)},
+    {title:fin.t,text:fin.x,button:fin.b,button2:fin.b2,buttonClass:fin.bc,button2Class:fin.bc2,final:true,enter(){SFX.done()}},
+  ],onFinish(res){
+    const cancelled=tutCancel; tutCancel=false;
+    S.tut=false; endRun(); practice=prevPractice; hud={}; setBar(); updateHUD();
+    if(cancelled||next==='replay')return;
+    playMode(res==='alt'?true:next==='practice');
+  }});
+}
+$('#helpTut').addEventListener('click',()=>{SFX.ensure();SFX.click();if(!(S.mode==='idle'||S.mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay')}); // replay the guided round from How to play
 goBtn.addEventListener('click',()=>playMode(false));
 $('#arcadeBtn').addEventListener('click',()=>playMode(true));
 $('#pauseBtn').addEventListener('click',()=>{SFX.click(); S.mode==='pause'?resume():pause()});
 $('#resumeBtn').addEventListener('click',()=>{SFX.click(); resume()});
-$('#exitBtn').addEventListener('click',()=>{SFX.click(); if(S.mode==='pause'&&S.practice){endRun();setBar();updateHUD()}}); // quit: the run is thrown away
+$('#exitBtn').addEventListener('click',()=>{SFX.click(); if(S.mode==='pause'&&S.tut){tutCancel=true;DCCoach.stop();return} if(S.mode==='pause'&&S.practice){endRun();setBar();updateHUD()}}); // quit: the run is thrown away
 $('#hudPause').addEventListener('click',()=>{SFX.ensure();SFX.click();pause(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pause(true)});
 addEventListener('pagehide',()=>pause(true));
@@ -1819,7 +1861,7 @@ function paintHelp(){
   rows.push(`<li style="--c:${MISS_C}"><span class="sic2">×</span><span class="sl">Time's up<small>Whatever you didn’t trace stays on the board</small></span><b>0%</b></li>`);
   $('#helpGrades').innerHTML=rows.join('');
 }
-const openHelp=()=>{paintHelp();try{$('#help').showModal()}catch(e){}};
+const openHelp=()=>{paintHelp();$('#helpTut').hidden=!(S.mode==='idle'||S.mode==='over');try{$('#help').showModal()}catch(e){}};
 $('#helpBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();openHelp()});
 $('#idleHelp').addEventListener('click',openHelp);
 /* phone sheets slide back down when they close (any way they close: the X, Escape, picking an option) */
