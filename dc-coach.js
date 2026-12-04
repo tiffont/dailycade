@@ -15,6 +15,7 @@
        hint:{type:'swipe'|'curve',from(){return{x,y}},to(){return{x,y}},bend:60} | {type:'tap',at(){return{x,y}}},  // optional ghost finger (page coords); curve bends sideways by bend px
        button:'Play',                     // optional: a button that finishes the step (final step)
        final:true,                        // optional: the closing step, shown with the done check
+       buttonClass:'', button2Class:'',   // optional: use the game's own button classes (stacked, full width) instead of the pills; button/button2 may be HTML
        icon:'<svg…>',                     // optional: an icon left of the title (on the final step it replaces the check)
        tuckAfter:2500,                    // optional: this step tucks away sooner (ms)
      }],
@@ -53,11 +54,12 @@
   .dccoach .dcc-ok{display:grid;place-items:center;width:24px;height:24px;margin:0 0 8px;border-radius:50%;background:#9deba8;color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)} /* done: a check above the title */
   @keyframes dccPop{from{transform:scale(.4);opacity:0}}
   .dccoach .dcc-ok svg{width:14px;height:14px}
-  .dccoach .dcc-ti{display:flex;align-items:flex-start;gap:10px}.dccoach .dcc-ti h3{flex:1;min-width:0;margin:0}.dccoach .dcc-ic{flex:none;display:flex;margin-top:-1px}.dccoach .dcc-ic svg{width:26px;height:26px} /* a step icon left of the title (replaces the done check) */
+  .dccoach .dcc-ti{display:flex;align-items:flex-start;gap:12px}.dccoach .dcc-ti h3{flex:1;min-width:0;margin:0}.dccoach .dcc-ic{flex:none;display:flex}.dccoach .dcc-ic svg{width:46px;height:46px;margin:0 -4px 0 -4px} /* as tall as two lines of the title (18px x 1.3); the glyph has its own inner padding */ /* a step icon left of the title (replaces the done check) */
   .dccoach .dcc-go{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap}
-  .dccoach .dcc-go button{flex:none;height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:none;color:#fff;font-size:12px;font-weight:700;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer} /* same pill as Skip, in white */
-  .dccoach .dcc-go button:hover{border-color:rgba(255,255,255,.7)}
-  .dccoach .dcc-go .dcc-alt{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75)} /* the second choice, quieter */
+  .dccoach .dcc-go.game{flex-direction:column;flex-wrap:nowrap;gap:6px;width:100%;margin-top:4px} /* the game's own big buttons, stacked */
+  .dccoach .dcc-go:not(.game) button{flex:none;height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:none;color:#fff;font-size:12px;font-weight:700;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer} /* same pill as Skip, in white */
+  .dccoach .dcc-go:not(.game) button:hover{border-color:rgba(255,255,255,.7)}
+  .dccoach .dcc-go:not(.game) .dcc-alt{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75)} /* the second choice, quieter */
   .dccoach .dcc-ring{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #9deba8,0 0 0 9999px rgba(0,0,0,.35);animation:dccPulse 1.4s ease-in-out infinite;transition:all .2s}
   @keyframes dccPulse{50%{box-shadow:0 0 0 6px rgba(157,235,168,.55),0 0 0 9999px rgba(0,0,0,.35)}}
   .dccoach .dcc-ring.nodim{box-shadow:0 0 0 3px #9deba8;animation-name:dccPulse2} /* highlight only: everything else stays usable-looking */
@@ -124,10 +126,10 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||(s.final&&!s.icon)?OK:''}${s.final?'':`<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span>`}${s.icon?`<div class="dcc-ti"><span class="dcc-ic">${s.icon}</span><h3>${s.title}</h3></div>`:`<h3>${s.title}</h3>`}${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button>${s.button2?`<button class="dcc-alt" type="button">${s.button2}</button>`:''}</div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||(s.final&&!s.icon)?OK:''}${s.final?'':`<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span>`}${s.icon?`<div class="dcc-ti"><span class="dcc-ic">${s.icon}</span><h3>${s.title}</h3></div>`:`<h3>${s.title}</h3>`}${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go${s.buttonClass?' game':''}"><button class="dcc-main ${s.buttonClass||''}" type="button">${s.button}</button>${s.button2?`<button class="dcc-alt ${s.button2Class||''}" type="button">${s.button2}</button>`:''}</div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const alt=cb.querySelector('.dcc-alt');if(alt)alt.onclick=()=>finish('alt');
-      const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
+      const go=cb.querySelector('.dcc-main');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
     const L=(x,y)=>{const r=root.getBoundingClientRect(),k=(r.width/(root.offsetWidth||r.width))||1;return{x:(x-r.left)/k,y:(y-r.top)/k,k}};
     const fit=()=>{ // keep the bubble inside the game's own frame (on desktop the game is a narrow column)
