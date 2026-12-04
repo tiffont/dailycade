@@ -20,7 +20,7 @@
      frame(){return Element},             // optional: the game's frame, so the bubble stays inside it
      topGap:92,                           // optional: room above the bubble for the game's own score bar
      tuckAfter:5000,                      // optional: ms before a tip tucks into a round button at the side (tap it to open)
-     eyebrow:'How to play',               // optional: the small line above every title
+     eyebrow:'How to play',               // optional: the small line above every title (not on the final step)
      onStep(i){},                         // optional: a step was just done (play a small sound)
      replay:false,                        // true when started from How to play
      onFinish(result){}                   // result: 'done' or 'skip'
@@ -121,7 +121,7 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||s.final?OK:''}<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span><h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||s.final?OK:''}${s.final?'':`<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span>`}<h3>${s.title}</h3>${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go"><button type="button">${s.button}</button></div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const go=cb.querySelector('.dcc-go button');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
