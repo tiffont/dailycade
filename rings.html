@@ -2137,14 +2137,14 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   const ballAt=(dx=0,dy=0)=>{const r=cv.getBoundingClientRect(),[bx,by,bz]=Alley.pos(W.ball),b=R3.proj(bx,bz,by);return{x:r.left+b[0]+dx,y:r.top+b[1]+dy}};
   const rolled=n=>()=>!!G&&G.pts.length>=n;let at0=null;
   DCCoach.run({game:'rings',replay:next==='replay',frame:()=>cv,onStep:()=>tutSfx(0),steps:[
-    {title:'Pull back and swing',text:'Hold the ball, pull it back toward you, then swing it up and let go. The faster the swing, the higher up the board it lands.',place:'mid',
+    {title:'Pull back and swing',text:'Hold the ball, pull it back toward you, then swing it up and let go. The faster the swing, the higher up the board it lands.',
       hint:{type:'swipe',from:()=>ballAt(0,40),to:()=>ballAt(0,-220)},check:rolled(1)},
-    {title:'Pick your spot',text:'Hold the ball and slide it left, right, forward or back to line up your next throw.',place:'mid',
+    {title:'Pick your spot',text:'Hold the ball and slide it left, right, forward or back to line up your next throw.',
       enter(){at0=null},hint:{type:'swipe',from:()=>ballAt(-50,0),to:()=>ballAt(50,0)},
       check:()=>{if(!G)return false;if(G.pts.length>=2)return true;if(mode!=='aim'&&mode!=='drag')return false;if(!at0)at0=[standX,standY];return Math.hypot(standX-at0[0],standY-at0[1])>.08}},
-    {title:'Curve for the corners',text:'Bend your swipe and the ball hooks that way. The two 100 pockets sit in the top corners: curve it out wide and long.',place:'mid',
+    {title:'Curve for the corners',text:'Bend your swipe and the ball hooks that way. The two 100 pockets sit in the top corners: curve it out wide and long.',
       hint:{type:'curve',from:()=>ballAt(-20,40),to:()=>ballAt(30,-220),bend:60},check:rolled(2)},
-    {title:'Drop it in a ring',text:'A ball scores the hole it falls into. Land inside a ring and it rolls down to that ring\'s hole.',place:'mid',check:rolled(3)},
+    {title:'Drop it in a ring',text:'A ball scores the hole it falls into. Land inside a ring and it rolls down to that ring\'s hole.',check:rolled(3)},
     finStep(tutFin(next)),
   ],onFinish(res){
     const cancelled=tutCancel;tutCancel=false;
