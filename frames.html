@@ -1634,7 +1634,8 @@ const R3 = (() => {
     drawLED(t);
   }
   /* the whole backboard is an LED screen: a grid of dots, dim at rest, that plays a short show for a strike or a spare */
-  const FONT = { S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'], T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  const FONT = { G: ['01111', '10000', '10000', '10011', '10001', '10001', '01111'], U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+    S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'], T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
     R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'], I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
     K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'], E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
     P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'], A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'] };
@@ -1941,7 +1942,9 @@ function sfxPerfect(){if(!live())return;const t=AC.currentTime+.05;
   [392,523.25,659.25,783.99,0,659.25,783.99,1046.5].forEach((f,i)=>{if(f)blip(t+i*.11,.95,f,'square',i===7?.5:.16)});
   [523.25,659.25,783.99,1046.5,1568].forEach(f=>blip(t+.95,.8,f,'triangle',1.6,.8));
   for(let i=0;i<14;i++)blip(t+1.2+i*.1+Math.random()*.04,.5,[1568,1760,2093,2349,2637][i%5],'square',.08)}
-function sfxResult(kind){if(!live()||!kind)return;const t=AC.currentTime+.08,notes=kind==='strike'?[523.25,659.25,783.99,1046.5]:[659.25,987.77];
+function sfxResult(kind){if(!live()||!kind)return;const t=AC.currentTime+.08;
+  if(kind==='gutter'){[392,293.66,196].forEach((f,i)=>blip(t+i*.12,.6,f,'triangle',.22));return} // a sad little slide down
+  const notes=kind==='strike'?[523.25,659.25,783.99,1046.5]:[659.25,987.77];
   notes.forEach((f,i)=>blip(t+i*.075,.9,f,'square',kind==='strike'?.22:.28))}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
@@ -2247,8 +2250,8 @@ function finishRoll(){
     else if(G.streak===2)stageBanner({t:'Double',s:'Two strikes in a row',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x});
     else if(G.streak>3)stageBanner({t:G.streak+' in a row',s:'Keep it going',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x})}
   else if(leftAll){R3.led('SPARE',[110,139,255],2.4);G.streak=0;G.spares++}
-  else G.streak=0;
-  if(!(leftAll&&full&&(G.streak===3||G.strikes===12&&G.streak===12)))sfxResult(leftAll&&full?'strike':leftAll?'spare':null);
+  else{G.streak=0;if(W.ball&&W.ball.gutter){R3.led('GUTTER',[255,110,110],2.2);G.gutters=(G.gutters||0)+1}} // a gutter ball gets its own sign
+  if(!(leftAll&&full&&(G.streak===3||G.strikes===12&&G.streak===12)))sfxResult(leftAll&&full?'strike':leftAll?'spare':W.ball&&W.ball.gutter?'gutter':null);
   let nextMask=FULL,over=false;
   if(G.frame<9){if(G.ball===0&&!leftAll){G.ball=1;nextMask=after}else{G.frame++;G.ball=0}}
   else{const r=G.rolls.slice(frames(G.rolls).frames.slice(0,9).reduce((a,f)=>a+f.rolls.length,0));
