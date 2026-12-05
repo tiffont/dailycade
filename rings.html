@@ -6,7 +6,7 @@
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="dc-db.js"></script>
+<script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -382,6 +382,9 @@ body:not(.is-playing) .scrim.b{display:none}
 #droprow .coin{margin:0 0 4px;font-family:var(--font-wide);font-stretch:125%;font-weight:900;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
 .drop.go2{flex:none;width:100%;justify-content:center;padding:0 16px;border-radius:6px;font-size:1.05rem;animation:none}
 .drop.go2::before{display:none}
+.dcc-go .drop.go2{position:relative} /* the tutorial's closing buttons carry the home-page icons (globe / person) */
+.dcc-go .drop.go2 svg{position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px}
+.dcc-go .drop.go2.daily svg{left:15px}
 .drop.go2:disabled{justify-content:center;opacity:1;background:#2a2a2a;color:#8a8a8a;box-shadow:0 4px 0 #1a1a1a;border-color:transparent;animation:none}
 /* Daily Challenge: white with a slowly turning multicolour border until it's played */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -1124,6 +1127,7 @@ body.cele-on .dock{visibility:hidden}
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Ten balls a game. Three 50s or better in a row is a hat trick. A perfect game, every ball in a 100, is 1,000.</span></p>
     </div>
     <button class="drop go2 white" data-close>Got it</button>
+    <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
     <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
   </div>
 </dialog>
@@ -1766,7 +1770,7 @@ function updateHUD(){
   if(!G)return;
   const sc=total(G);
   setText('mScore',fmtN(sc));
-  setText('mBest',fmtN(Math.max(G.practice?abest:best,sc)));
+  setText('mBest',fmtN(G.tut?abest:Math.max(G.practice?abest:best,sc))); // the guided round never counts toward the high score
   const n=G.pts.length,cur=(mode==='result'||mode==='ending'||G.over)?n:n+1;
   const key=G.pts.join(',')+'|'+mode;
   if(hud.cells!==key){hud.cells=key;const box=$('#mHp');if(box.children.length!==BALLS)box.innerHTML='<span></span>'.repeat(BALLS);
@@ -1889,7 +1893,8 @@ function finishRoll(){
   else{mode='result';clearTimeout(autoT);autoT=setTimeout(act,big?2500:1100);saveProg()}
   hud={};setBar();updateHUD();
 }
-function act(){clearTimeout(autoT);if(mode!=='result')return;endCelebrate();countEl.replaceChildren();mode='reset';panT=0;panFrom=Object.assign({},pose);rest();setBar()}
+function act(){clearTimeout(autoT);if(mode!=='result'||(G&&G.tut&&G.pts.length>=TUT_N))return; // guided round: it stops after its last ball
+  endCelebrate();countEl.replaceChildren();mode='reset';panT=0;panFrom=Object.assign({},pose);rest();setBar()}
 
 /* ---------- camera: behind the ball for the throw, rides up the lane with it, holds on the board ---------- */
 const cam=R3.cam;
@@ -1969,7 +1974,7 @@ function setBar(){
   document.body.classList.toggle('is-playing',pl);
   const dNow=dailySumNow();$('#sumIcon').hidden=!(dNow&&(mode==='idle'||mode==='over'));
   board.classList.toggle('aiming',mode==='aim'||mode==='drag');
-  const pr=!!(G&&G.practice);$('#hudPause').hidden=!(pr&&PAUSABLE.includes(mode));
+  const pr=!!(G&&G.practice);$('#hudPause').hidden=!(pr&&PAUSABLE.includes(mode)&&!G.tut);
   $('#paused').hidden=mode!=='pause';app.classList.toggle('ispaused',mode==='pause');
   $('#exitBtn').hidden=!pr;$('#pauseNote').textContent=pr?'Quitting ends this game.':'Your daily challenge is saved after every ball.';
 }
@@ -1982,7 +1987,7 @@ function pause(auto){
 }
 function resume(){if(mode!=='pause')return;mode=prevMode||'aim';prevMode=null;last=performance.now();
   if(mode==='result')autoT=setTimeout(act,900);setBar()}
-function quit(){if(mode!=='pause'||!G||!G.practice)return;rumble(null);endRun();mode='idle';setBar();updateHUD()}
+function quit(){if(mode!=='pause'||!G||!G.practice)return;if(G.tut){tutCancel=true;DCCoach.stop();return}rumble(null);endRun();mode='idle';setBar();updateHUD()}
 function start(){
   if(!practice&&dailyLocked())return;
   unlockAudio();SFX.start();
@@ -2111,8 +2116,45 @@ function playMode(p){
   if(!(mode==='idle'||mode==='over'))return;unlockAudio();SFX.click();
   if(!p&&dailyLocked())return;
   try{$('#over').close()}catch(e){}
+  if(window.DCCoach&&!DCCoach.seen('rings')&&!PREVIEW&&!(!p&&loadProg())){runTutorial(p?'practice':'daily');return} // first time here: the guided round first, then what they picked
   practice=p;if(mode!=='idle')endRun();start();
 }
+const GLOBE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+const PERSON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></svg>';
+const tutFin=next=>next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten balls, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
+  :next==='practice'?{t:"You're ready",x:'Ten balls a game. Play as many games as you like.',b:PERSON_SVG+'<span>Single player</span>',bc:'drop go2'}
+  :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+const finStep=f=>({title:f.t,text:f.x,button:f.b,button2:f.b2,buttonClass:f.bc,button2Class:f.bc2,final:true,enter(){tutSfx(1)}});
+/* ---------- guided first round (shared DCCoach): three balls, nothing saved ---------- */
+const TUT_N=3;let tutCancel=false;
+const tutSfx=done=>done?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.1),i*90)):(tone(784,.12,'sine',.1),setTimeout(()=>tone(1175,.2,'sine',.09),90));
+function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
+  try{$('#help').close()}catch(e){} try{$('#over').close()}catch(e){}
+  if(!(mode==='idle'||mode==='over'))return;
+  const prevPractice=practice;practice=true;if(mode!=='idle')endRun();tutCancel=false;
+  unlockAudio();SFX.start();
+  G=freshGame();G.practice=true;G.tut=true;
+  rest();pose=Object.assign({},pose);mode='aim';hud={};countEl.replaceChildren();setBar();updateHUD();
+  const ballAt=(dx=0,dy=0)=>{const r=cv.getBoundingClientRect(),[bx,by,bz]=Alley.pos(W.ball),b=R3.proj(bx,bz,by);return{x:r.left+b[0]+dx,y:r.top+b[1]+dy}};
+  const rolled=n=>()=>!!G&&G.pts.length>=n;let at0=null;
+  DCCoach.run({game:'rings',replay:next==='replay',frame:()=>cv,onStep:()=>tutSfx(0),steps:[
+    {title:'Pull back and swing',text:'Hold the ball, pull it back toward you, then swing it up and let go. The faster the swing, the higher up the board it lands.',place:'mid',
+      hint:{type:'swipe',from:()=>ballAt(0,40),to:()=>ballAt(0,-220)},check:rolled(1)},
+    {title:'Pick your spot',text:'Hold the ball and slide it left, right, forward or back to line up your next throw.',place:'mid',
+      enter(){at0=null},hint:{type:'swipe',from:()=>ballAt(-50,0),to:()=>ballAt(50,0)},
+      check:()=>{if(!G)return false;if(G.pts.length>=2)return true;if(mode!=='aim'&&mode!=='drag')return false;if(!at0)at0=[standX,standY];return Math.hypot(standX-at0[0],standY-at0[1])>.08}},
+    {title:'Curve for the corners',text:'Bend your swipe and the ball hooks that way. The two 100 pockets sit in the top corners: curve it out wide and long.',place:'mid',
+      hint:{type:'curve',from:()=>ballAt(-20,40),to:()=>ballAt(30,-220),bend:60},check:rolled(2)},
+    {title:'Drop it in a ring',text:'A ball scores the hole it falls into. Land inside a ring and it rolls down to that ring\'s hole.',place:'mid',check:rolled(3)},
+    finStep(tutFin(next)),
+  ],onFinish(res){
+    const cancelled=tutCancel;tutCancel=false;
+    if(G)G.tut=false;clearTimeout(autoT);rumble(null);endRun();mode='idle';practice=prevPractice;rest();setBar();updateHUD();
+    if(cancelled||next==='replay')return;
+    playMode(res==='alt'?true:next==='practice');
+  }});
+}
+$('#helpTut').addEventListener('click',()=>{unlockAudio();SFX.click();if(!(mode==='idle'||mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay')}); // replay the guided round from How to play
 goBtn.addEventListener('click',()=>playMode(false));
 $('#arcadeBtn').addEventListener('click',()=>playMode(true));
 $('#practiceBtn').addEventListener('click',()=>{unlockAudio();SFX.click();try{$('#over').close()}catch(e){}mode='over';practice=true;endRun();start()});
@@ -2130,7 +2172,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>pause(true));
 $('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
-$('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();try{$('#help').showModal()}catch(e){}});
+$('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}});
 $('#helpFb').addEventListener('click',()=>{if(window.DCFeedback)DCFeedback.open({game:'rings',dark:true})});
 (()=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
   for(const d of document.querySelectorAll('dialog.modal')){const real=HTMLDialogElement.prototype.close.bind(d);
