@@ -2701,10 +2701,10 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   const thrown=n=>()=>!!G&&G.throws.length>=n;
   DCCoach.run({game:'spiral',replay:next==='replay',frame:()=>cv,onStep:()=>tutSfx(0),steps:[
     {title:'Flick up to throw',text:'Touch anywhere, swipe up the screen and let go. The faster the flick, the harder the throw.',
-      hint:{type:'swipe',from:()=>ballAt(0,10),to:()=>ballAt(0,-250)},check:thrown(1)},
+      hint:{when:()=>mode==='aim',type:'swipe',from:()=>ballAt(0,10),to:()=>ballAt(0,-250)},check:thrown(1)},
     {title:'Height and distance',text:'A longer swipe lofts the ball higher; a short, quick one throws it flat. Land it on the target.',check:thrown(2)},
     {title:'Bend to curve',text:'Bend your swipe left or right and the ball curves that way in the air.',
-      hint:{type:'curve',from:()=>ballAt(20,10),to:()=>ballAt(-10,-250),bend:-60},check:thrown(3)},
+      hint:{when:()=>mode==='aim',type:'curve',from:()=>ballAt(20,10),to:()=>ballAt(-10,-250),bend:-60},check:thrown(3)},
     finStep(tutFin(next)),
   ],onFinish(res){
     const cancelled=tutCancel;tutCancel=false;
