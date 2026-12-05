@@ -6,7 +6,7 @@
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="dc-db.js"></script>
+<script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -394,6 +394,9 @@ body:not(.is-playing) .scrim.b{display:none}
 #droprow .coin{margin:0 0 4px;font-family:var(--font-wide);font-stretch:125%;font-weight:900;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
 .drop.go2{flex:none;width:100%;justify-content:center;padding:0 16px;border-radius:6px;font-size:1.05rem;animation:none}
 .drop.go2::before{display:none}
+.dcc-go .drop.go2{position:relative} /* the tutorial's closing buttons carry the home-page icons (globe / person) */
+.dcc-go .drop.go2 svg{position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px}
+.dcc-go .drop.go2.daily svg{left:15px}
 .drop.go2:disabled{justify-content:center;opacity:1;background:#2a2a2a;color:#8a8a8a;box-shadow:0 4px 0 #1a1a1a;border-color:transparent;animation:none}
 /* Daily Challenge: white with a slowly turning multicolour border until it's played */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -1208,6 +1211,7 @@ body.cele-on .dock{visibility:hidden}
     </div>
 
     <button class="drop go2 white" data-close>Got it</button>
+    <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
     <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
   </div>
 </dialog>
@@ -2064,7 +2068,7 @@ function updateHUD(){
   if(hud.ttl!==ttl){hud.ttl=ttl;$('#modeTitle').innerHTML=ttl}
   if(!G)return;
   setText('mScore',fmtN(G.score));
-  setText('mBest',fmtN(Math.max(G.practice?abest:best,G.score)));
+  setText('mBest',fmtN(G.tut?abest:Math.max(G.practice?abest:best,G.score))); // the guided round never counts toward the high score
   const i=Math.min(9,mode==='result'||mode==='ending'?G.i-1:G.i);
   const key=G.throws.map(cellClass).join(',')+'|'+i;
   if(hud.cells!==key){hud.cells=key;const box=$('#mHp');if(box.children.length!==10)box.innerHTML='<span></span>'.repeat(10);
@@ -2194,6 +2198,7 @@ function finishThrow(){
   else G.streak=0;
   G.i++;
   const next=()=>{
+    if(G.tut&&G.i>=TUT_N){mode='result';hud={};setBar();updateHUD();return} // guided round: it stops after its last throw
     if(G.i>=10){G.over=true;mode='ending';const perf=G.bulls===10;if(perf)setTimeout(()=>celebrate(G.score),600);setTimeout(gameOver,perf?4600:1400)}
     else{mode='result';clearTimeout(autoT);autoT=setTimeout(act,1000)}
     hud={};setBar();updateHUD()};
@@ -2233,7 +2238,7 @@ function replayStep(dt){
   if(r.w.t-r.t0>r.tJ+RP_TAIL)endReplay();
 }
 // on to the next target: the camera pulls back to the line and the new target fades in
-function act(){clearTimeout(autoT);if(mode!=='result')return;countEl.replaceChildren();
+function act(){clearTimeout(autoT);if(mode!=='result'||(G&&G.tut&&G.i>=TUT_N))return;countEl.replaceChildren();
   prevW=W;setTarget(G.i);mode='pan';panT=0;panFrom=Object.assign({},pose);setBar();
 }
 let prevW=null;
@@ -2357,7 +2362,7 @@ function setBar(){
   document.body.classList.toggle('is-playing',pl);
   const dNow=dailySumNow();$('#sumIcon').hidden=!(dNow&&(mode==='idle'||mode==='over'));
   board.classList.toggle('aiming',mode==='aim'||mode==='drag');
-  const pr=!!(G&&G.practice);{const pb=$('#hudPause');pb.hidden=!(pr&&playing());pb.disabled=!PAUSABLE.includes(mode)||mode==='pause';pb.setAttribute('aria-disabled',String(pb.disabled))}
+  const pr=!!(G&&G.practice);{const pb=$('#hudPause');pb.hidden=!(pr&&playing()&&!G.tut);pb.disabled=!PAUSABLE.includes(mode)||mode==='pause';pb.setAttribute('aria-disabled',String(pb.disabled))}
   $('#paused').hidden=mode!=='pause';app.classList.toggle('ispaused',mode==='pause');
   $('#exitBtn').hidden=!pr;$('#pauseNote').textContent=pr?'Quitting ends this game.':'Your daily challenge is saved after every throw.';
 }
@@ -2370,7 +2375,7 @@ function pause(auto){
 }
 function resume(){if(mode!=='pause')return;mode=prevMode||'aim';prevMode=null;last=performance.now();
   if(mode==='result')autoT=setTimeout(act,900);setBar()}
-function quit(){if(mode!=='pause'||!G||!G.practice)return;flight(null);endRun();mode='idle';setBar();updateHUD()}
+function quit(){if(mode!=='pause'||!G||!G.practice)return;if(G.tut){tutCancel=true;DCCoach.stop();return}flight(null);endRun();mode='idle';setBar();updateHUD()}
 function start(quiet){
   if(!practice&&dailyLocked())return;
   unlockAudio();SFX.start();
@@ -2674,8 +2679,43 @@ function playMode(p){
   if(!(mode==='idle'||mode==='over'))return;unlockAudio();SFX.click();
   if(!p&&dailyLocked())return;
   try{$('#over').close()}catch(e){}
+  if(window.DCCoach&&!DCCoach.seen('spiral')&&!PREVIEW&&!(!p&&loadProg())){runTutorial(p?'practice':'daily');return} // first time here: the guided round first, then what they picked
   practice=p;if(mode!=='idle')endRun();startWithPick();
 }
+const GLOBE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+const PERSON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></svg>';
+const tutFin=next=>next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten throws, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
+  :next==='practice'?{t:"You're ready",x:'Ten throws a game. Play as many games as you like.',b:PERSON_SVG+'<span>Single player</span>',bc:'drop go2'}
+  :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+const finStep=f=>({title:f.t,text:f.x,button:f.b,button2:f.b2,buttonClass:f.bc,button2Class:f.bc2,final:true,enter(){tutSfx(1)}});
+/* ---------- guided first round (shared DCCoach): three throws with the classic ball, nothing saved ---------- */
+const TUT_N=3;let tutCancel=false;
+const tutSfx=done=>done?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.1),i*90)):(tone(784,.12,'sine',.1),setTimeout(()=>tone(1175,.2,'sine',.09),90));
+function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
+  try{$('#help').close()}catch(e){} try{$('#over').close()}catch(e){}
+  if(!(mode==='idle'||mode==='over'))return;
+  const prevPractice=practice;practice=true;if(mode!=='idle')endRun();tutCancel=false;
+  unlockAudio();SFX.start();R3.setBall('classic');
+  G=freshGame(Math.random()*1e9|0);G.practice=true;G.tut=true;
+  COURSE=tunedCourse(G.seed);clock=0;setTarget(G.i);W.fade=1;prevW=null;trail=null;rebuildDebris();homeHand();
+  mode='aim';hud={};countEl.replaceChildren();setBar();updateHUD();
+  const ballAt=(dx=0,dy=0)=>{const r=cv.getBoundingClientRect(),b=R3.proj(hand.x,hand.y,hand.z);return{x:r.left+b[0]+dx,y:r.top+b[1]+dy}};
+  const thrown=n=>()=>!!G&&G.throws.length>=n;
+  DCCoach.run({game:'spiral',replay:next==='replay',frame:()=>cv,onStep:()=>tutSfx(0),steps:[
+    {title:'Flick up to throw',text:'Touch anywhere, swipe up the screen and let go. The faster the flick, the harder the throw.',
+      hint:{type:'swipe',from:()=>ballAt(0,10),to:()=>ballAt(0,-250)},check:thrown(1)},
+    {title:'Height and distance',text:'A longer swipe lofts the ball higher; a short, quick one throws it flat. Land it on the target.',check:thrown(2)},
+    {title:'Bend to curve',text:'Bend your swipe left or right and the ball curves that way in the air.',
+      hint:{type:'curve',from:()=>ballAt(20,10),to:()=>ballAt(-10,-250),bend:-60},check:thrown(3)},
+    finStep(tutFin(next)),
+  ],onFinish(res){
+    const cancelled=tutCancel;tutCancel=false;
+    if(G)G.tut=false;clearTimeout(autoT);flight(null);endRun();mode='idle';practice=prevPractice;setBar();updateHUD();
+    if(cancelled||next==='replay')return;
+    playMode(res==='alt'?true:next==='practice');
+  }});
+}
+$('#helpTut').addEventListener('click',()=>{unlockAudio();SFX.click();if(!(mode==='idle'||mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay')}); // replay the guided round from How to play
 goBtn.addEventListener('click',()=>playMode(false));
 $('#arcadeBtn').addEventListener('click',()=>playMode(true));
 $('#practiceBtn').addEventListener('click',()=>{unlockAudio();SFX.click();try{$('#over').close()}catch(e){}mode='over';practice=true;endRun();startWithPick()});
@@ -2693,7 +2733,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>pause(true));
 $('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
-const openHelp=()=>{try{$('#help').showModal()}catch(e){}};
+const openHelp=()=>{$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}};
 $('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openHelp()});
 /* phone sheets slide back down when they close */
 (()=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
