@@ -1926,7 +1926,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
     {title:fin.t,text:fin.x,button:fin.b,button2:fin.b2,buttonClass:fin.bc,button2Class:fin.bc2,final:true,enter(){ SFX.done(); }},
   ],onFinish(res){
     if(res==='alt') next='practice'; // daily first-timer chose to practice more
-    const cancelled=tutCancel; tut=false; tutCancel=false; document.body.classList.remove('dftut');
+    const cancelled=tutCancel||res==='close'; tut=false; tutCancel=false; document.body.classList.remove('dftut'); // the X on the last card: back to the home screen
     lastPicks.practice=prevLast; day=prevPrac; resetBoards(); // back to the practice round from before, untouched
     if(cancelled||(next==='replay'&&(wasHome||prevMode==='daily'))||next==='daily') startDaily();
     else if(day.used>=PER_DAY&&!day.pending) newPractice(); else startPractice();

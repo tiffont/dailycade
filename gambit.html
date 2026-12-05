@@ -2788,7 +2788,7 @@ text:'Tap another card while one is still running. Their effects stack, up to 5 
     const cancelled=tutCancel; tutCancel=false;
     if(S.tut){S.tut=false;endRun()}
     BOARD=prevBoard; buildBoard(); practice=prevPractice; hud={}; setBar(); updateHUD();
-    if(!cancelled&&then)then(res==='alt');
+    if(!cancelled&&res!=='close'&&then)then(res==='alt'); // the X on the last card: stay on the home screen
   }});
 }
 goBtn.addEventListener('click',()=>playMode(false));

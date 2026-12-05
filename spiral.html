@@ -2709,7 +2709,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   ],onFinish(res){
     const cancelled=tutCancel;tutCancel=false;
     if(G)G.tut=false;clearTimeout(autoT);flight(null);endRun();mode='idle';practice=prevPractice;setBar();updateHUD();
-    if(cancelled||next==='replay')return;
+    if(cancelled||res==='close'||next==='replay')return; // the X on the last card: stay on the game's home
     playMode(res==='alt'?true:next==='practice');
   }});
 }

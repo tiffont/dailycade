@@ -26,7 +26,7 @@
      eyebrow:'How to play',               // optional: the small line above every title (not on the final step)
      onStep(i){},                         // optional: a step was just done (play a small sound)
      replay:false,                        // true when started from How to play
-     onFinish(result){}                   // result: 'done', 'skip', or 'alt' (the final step's button2)
+     onFinish(result){}                   // result: 'done', 'skip', 'alt' (the final step's button2) or 'close' (its X: back to the game's home)
    });
    DCCoach.seen(game) / DCCoach.markSeen(game) / DCCoach.active()
 */
@@ -52,6 +52,8 @@
   .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-family:var(--font-wide,"Archivo","Archivo Black",system-ui,sans-serif);font-stretch:125%;font-size:18px;line-height:1.3;font-weight:800;letter-spacing:0} /* the game's wide Archivo */
   .dccoach p{margin:4px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.72)}
+  .dccoach .dcc-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer;pointer-events:auto}
+  .dccoach .dcc-x:hover{background:rgba(255,255,255,.18);color:#fff}.dccoach .dcc-x svg{width:16px;height:16px}
   .dccoach .dcc-ok{display:grid;place-items:center;width:24px;height:24px;margin:0 0 8px;border-radius:50%;background:#9deba8;color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)} /* done: a check above the title */
   @keyframes dccPop{from{transform:scale(.4);opacity:0}}
   .dccoach .dcc-ok svg{width:14px;height:14px}
@@ -127,9 +129,10 @@
     const paint=(okNow)=>{const s=steps[i];
       cb.className='dcc-b '+(s.place||'top')+(s.final?' final':'')+(mini?' mini':'');
       const dots=`<div class="dcc-dots">${steps.map((_,k)=>`<i class="${k<i||(k===i&&okNow)?'on':k===i?'now':''}"></i>`).join('')}</div>`;
-      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${okNow||(s.final&&!s.icon)?OK:''}${s.final?'':`<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span>`}${s.icon?`<div class="dcc-ti"><span class="dcc-ic">${s.icon}</span><h3>${s.title}</h3></div>`:`<h3>${s.title}</h3>`}${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go${s.buttonClass?' game':''}"><button class="dcc-main ${s.buttonClass||''}" type="button">${s.button}</button>${s.button2?`<button class="dcc-alt ${s.button2Class||''}" type="button">${s.button2}</button>`:''}</div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
+      cb.innerHTML=`<span class="dcc-mi">${ICONS.tip}</span>${s.final&&s.button2?'<button class="dcc-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}${okNow||(s.final&&!s.icon)?OK:''}${s.final?'':`<span class="dcc-eb">${cfg.eyebrow||'How to play'}</span>`}${s.icon?`<div class="dcc-ti"><span class="dcc-ic">${s.icon}</span><h3>${s.title}</h3></div>`:`<h3>${s.title}</h3>`}${s.text?`<p>${s.text}</p>`:''}<div class="dcc-f">${s.button?'':dots}${s.button?`<div class="dcc-go${s.buttonClass?' game':''}"><button class="dcc-main ${s.buttonClass||''}" type="button">${s.button}</button>${s.button2?`<button class="dcc-alt ${s.button2Class||''}" type="button">${s.button2}</button>`:''}</div>`:'<button class="dcc-skip" type="button">Skip tutorial</button>'}</div>`;
       const sk=cb.querySelector('.dcc-skip');if(sk)sk.onclick=()=>finish('skip');
       const alt=cb.querySelector('.dcc-alt');if(alt)alt.onclick=()=>finish('alt');
+      const cx=cb.querySelector('.dcc-x');if(cx)cx.onclick=()=>finish('close'); // the X on a two-choice ending: back to the game's home
       const go=cb.querySelector('.dcc-main');if(go){go.onclick=()=>next();setTimeout(()=>{try{go.focus()}catch(e){}},50)}};
     // page coordinates to the overlay's own (a game may transform or scale the page, which moves 'fixed' things)
     const L=(x,y)=>{const r=root.getBoundingClientRect(),k=(r.width/(root.offsetWidth||r.width))||1;return{x:(x-r.left)/k,y:(y-r.top)/k,k}};
