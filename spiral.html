@@ -2742,7 +2742,7 @@ $('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openHelp()
     d.addEventListener('cancel',e=>{if(sheet.matches&&!still.matches){e.preventDefault();d.close()}});
   }})();
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='ballm')d.close()})); // tapping outside closes a sheet, except Choose your ball, which only Play closes
 
 new ResizeObserver(resize).observe(board);
 resize();paintSound();setBar();updateHUD();
