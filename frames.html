@@ -2250,8 +2250,8 @@ function finishRoll(){
     else if(G.streak===2)stageBanner({t:'Double',s:'Two strikes in a row',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x});
     else if(G.streak>3)stageBanner({t:G.streak+' in a row',s:'Keep it going',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x})}
   else if(leftAll){R3.led('SPARE',[110,139,255],2.4);G.streak=0;G.spares++}
-  else{G.streak=0;if(W.ball&&W.ball.gutter){R3.led('GUTTER',[255,110,110],2.2);G.gutters=(G.gutters||0)+1}} // a gutter ball gets its own sign
-  if(!(leftAll&&full&&(G.streak===3||G.strikes===12&&G.streak===12)))sfxResult(leftAll&&full?'strike':leftAll?'spare':W.ball&&W.ball.gutter?'gutter':null);
+  else{G.streak=0;if(k===0&&W.ball&&W.ball.gutter){R3.led('GUTTER',[255,110,110],2.2);G.gutters=(G.gutters||0)+1}} // a gutter ball gets its own sign
+  if(!(leftAll&&full&&(G.streak===3||G.strikes===12&&G.streak===12)))sfxResult(leftAll&&full?'strike':leftAll?'spare':k===0&&W.ball&&W.ball.gutter?'gutter':null); // gutter only when no pin fell
   let nextMask=FULL,over=false;
   if(G.frame<9){if(G.ball===0&&!leftAll){G.ball=1;nextMask=after}else{G.frame++;G.ball=0}}
   else{const r=G.rolls.slice(frames(G.rolls).frames.slice(0,9).reduce((a,f)=>a+f.rolls.length,0));
