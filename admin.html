@@ -297,6 +297,8 @@ body.ovmode .dock{display:none!important}
 
 /* ================= dark mode ================= */
 .chart .gl{stroke:#ececea}.chart .z{fill:#e4e4e1}
+.chart .pline{stroke:#0d0d0d;stroke-width:2;stroke-linejoin:round}.chart .pdot{fill:#0d0d0d;stroke:#fff;stroke-width:2}.chart .plab{font-size:11px;font-weight:800;fill:#0d0d0d;font-family:var(--sans);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.legend i.pkey{width:14px;height:3px;border-radius:2px;background:#0d0d0d;vertical-align:3px}
 .theme{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
 .theme:hover{color:var(--ink)}
 .theme svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -327,6 +329,7 @@ html[data-theme="dark"] .login input,html[data-theme="dark"] #wIn{background:#1f
 html[data-theme="dark"] .knob input[type=range]{accent-color:#f2f2f0}
 html[data-theme="dark"] .msg.ok{color:#8be39a}
 html[data-theme="dark"] .chart .gl{stroke:#262626}html[data-theme="dark"] .chart .z{fill:#2a2a2a}html[data-theme="dark"] .chart .tot{fill:#d6d6d2}html[data-theme="dark"] .chart .lab{fill:#8a8a86}
+html[data-theme="dark"] .chart .pline{stroke:#f2f2f0}html[data-theme="dark"] .chart .pdot{fill:#f2f2f0;stroke:#141414}html[data-theme="dark"] .chart .plab{fill:#f2f2f0;stroke:#141414}html[data-theme="dark"] .legend i.pkey{background:#f2f2f0}
 html[data-theme="dark"] .ovfb,html[data-theme="dark"] .ovrow{border-color:var(--line)}
 html[data-theme="dark"] .nv .badge{color:#14062e}
 
@@ -368,7 +371,7 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
   <section id="ovCard" hidden aria-label="Overview">
     <div class="kpis" id="ovKpis"></div>
     <div class="ovgrid">
-      <div class="card wide"><h2>Players by day <span class="note">Last 14 days</span></h2><div class="chart" id="ovChart"></div><div class="legend" id="ovLegend"></div></div>
+      <div class="card wide"><h2>Games played by day <span class="note">Last 14 days · line shows unique players</span></h2><div class="chart" id="ovChart"></div><div class="legend" id="ovLegend"></div></div>
       <div class="card"><h2>Usage <button class="lnk" type="button" data-go="usage">Details</button></h2><div id="ovUsage"><p class="empty">Checking…</p></div></div>
       <div class="card"><h2>Today's dailies <button class="lnk" type="button" data-go="leaderboards">Leaderboards</button></h2><div id="ovToday"><p class="empty">Loading…</p></div></div>
       <div class="card"><h2>Latest feedback <button class="lnk" type="button" data-go="feedback">See all</button></h2><div id="ovFb"><p class="empty">Loading…</p></div></div>
@@ -1041,7 +1044,7 @@ function paintUsage(){queueOv();
   if(usLevel!==worst){usLevel=worst;paintTabs()}
 }
 async function loadSt(){if(!window.DCSB)return;$('stNote').textContent='Loading…';
-  try{const r=await DCSB.rpc('stats_summary',{p_days:30});if(r.error)throw r.error;stRows=r.data||[];paintSt()}catch(e){$('stNote').textContent="Couldn't load stats: "+(e.message||e)}
+  try{DCSB.rpc('players_by_day',{p_days:14}).then(r=>{if(!r.error){pbd=r.data||{};queueOv()}}).catch(()=>{});const r=await DCSB.rpc('stats_summary',{p_days:30});if(r.error)throw r.error;stRows=r.data||[];paintSt()}catch(e){$('stNote').textContent="Couldn't load stats: "+(e.message||e)}
   clearTimeout(stT);stT=setTimeout(()=>{if(stOn&&document.visibilityState==='visible')loadSt()},60000)}
 function paintSt(){queueOv();$('stNote').textContent='Last 30 days';
   const ch=$('stGames');ch.replaceChildren();for(const [k,l] of [['all','All games'],['gambit','Gambit'],['dropface','Dropface'],['slice','Slice'],['trace','Trace'],['spiral','Spiral'],['frames','Frames'],['rings','Rings']]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(k===stGame));b.onclick=()=>{stGame=k;paintSt()};ch.append(b)}
@@ -1136,6 +1139,7 @@ function paintFb(){queueOv();
 function queueOv(){if(!ovOn||ovQ)return;ovQ=requestAnimationFrame(()=>{ovQ=0;paintOv()})}
 function markFbSeen(){fbSeen=Date.now();try{localStorage.setItem('dc.admin.fbSeen',String(fbSeen))}catch(e){}if(fbNew){fbNew=0;paintTabs()}}
 function openOv(){watchFb();watchLb();loadSt();if(!usData)loadUsage();paintOv()}
+let pbd={};
 const GHEX={gambit:'#9de6a3',dropface:'#b48cff',slice:'#ff8ad8',trace:'#f2c14e',spiral:'#5fc9f3',frames:'#ff9f5a',rings:'#3fd4c0'};
 const nyDay=(d=new Date())=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
@@ -1153,12 +1157,12 @@ function paintOv(){if(!ovOn)return;
     k('Dailies finished today',stRows.length?fmtN(sum('finish_daily',td,td)):'–',stRows.length?fmtN(sum('start_daily',td,td))+' started':''),
     k('Challenges sent',stRows.length?fmtN(sum('challenge_shared',wkAgo,td)):'–',stRows.length?'Last 7 days · '+fmtN(sum('challenge_opened',wkAgo,td))+' opened':''),
     k('Feedback notes',fmtN(wkNotes),'Last 7 days'+(quick.length?' · '+Math.round(ups/quick.length*100)+'% 👍':'')));
-  // players by day, stacked by game
+  // games played by day, stacked by game, with unique players as a line
   const days=[];for(let i=13;i>=0;i--)days.push(nyDay(new Date(Date.now()-i*864e5)));
   const per=days.map(d=>{const o={};for(const g of Object.keys(GHEX))o[g]=stRows.filter(r=>r.day===d&&r.game===g).reduce((a,r)=>a+Number(r.players||0),0);return o});
-  const tot=per.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),max=Math.max(1,...tot);
+  const tot=per.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),pl=days.map(d=>Number(pbd[d]||0)),max=Math.max(1,...tot,...pl);
   const W=700,H=220,pb=26,pt=18,bw=W/days.length,ch=H-pb-pt;
-  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Players by day, last 14 days">';
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Games played and unique players by day, last 14 days">';
   for(let i=0;i<4;i++){const y=pt+ch*i/3;svg+='<line class="gl" x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke-width="1"/>'}
   days.forEach((d,i)=>{let y=pt+ch;const x=i*bw+bw*.18,w=bw*.64;
     for(const g of Object.keys(GHEX)){const h=per[i][g]/max*ch;if(h>0){y-=h;svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+GHEX[g]+'"/>'}}
@@ -1166,8 +1170,11 @@ function paintOv(){if(!ovOn)return;
     else svg+='<text class="tot" x="'+(x+w/2)+'" y="'+(y-5)+'" text-anchor="middle">'+tot[i]+'</text>';
     const [yy,mm,dd]=d.split('-').map(Number),dt=new Date(yy,mm-1,dd);
     svg+='<text class="lab" x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+(i===13?'Today':dt.toLocaleDateString('en-US',{weekday:'short'}).slice(0,2)+' '+dd)+'</text>'});
+  if(pl.some(Boolean)){const pts=pl.map((p,i)=>[i*bw+bw/2,pt+ch-p/max*ch]);
+    svg+='<polyline class="pline" fill="none" points="'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'"/>';
+    pts.forEach((q,i)=>{svg+='<circle class="pdot" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4"/>';if(pl[i])svg+='<text class="plab" x="'+q[0].toFixed(1)+'" y="'+(q[1]+(pl[i]===tot[i]?16:-8)).toFixed(1)+'" text-anchor="middle">'+pl[i]+'</text>'})}
   svg+='</svg>';$('ovChart').innerHTML=stRows.length||tot.some(Boolean)?svg:'<p class="empty">Loading…</p>';
-  $('ovLegend').innerHTML=Object.keys(GHEX).map(g=>'<span><i style="background:'+GHEX[g]+'"></i>'+GAMES[g].name+'</span>').join('');
+  $('ovLegend').innerHTML=Object.keys(GHEX).map(g=>'<span><i style="background:'+GHEX[g]+'"></i>'+GAMES[g].name+'</span>').join('')+'<span><i class="pkey"></i>Unique players</span>';
   // usage meters (just the ones Dailycade can measure)
   const ub=$('ovUsage');ub.replaceChildren();
   if(usData){for(const sv of SERVICES())for(const r of sv.rows){if(r.check)continue;const v=Number(r.v||0),p=r.max?v/r.max:0,l=lvlOf(p);
