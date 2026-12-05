@@ -2386,8 +2386,7 @@ function start(quiet){
   COURSE=tunedCourse(G.seed);clock=0;setTarget(G.i);W.fade=1;prevW=null;trail=null;rebuildDebris();
   homeHand();
   mode='aim';hud={};countEl.replaceChildren();
-  // the one notice at the start: how to throw (after the ball is picked)
-  if(!quiet)setTimeout(()=>{if(mode==='aim'||mode==='drag')stageBanner({t:'Swipe to throw',s:'Flick faster for distance, longer for height, and curve to bend. Keep it smooth for a perfect spiral.',plain:true,i:BAN_ICON.howto})},400);
+  // no how-to-throw notice: the guided round teaches it
   setBar();updateHUD();
 }
 let tipShown=true;
@@ -2669,8 +2668,7 @@ function pickLoop(now){
 function chooseBall(cb){if(!ballOn(ballId))ballId='classic';if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
   try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
-function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{if(G!==g)return;
-  if(mode==='aim'||mode==='drag')stageBanner({t:'Swipe to throw',s:'Flick faster for distance, longer for height, and curve to bend. Keep it smooth for a perfect spiral.',plain:true,i:BAN_ICON.howto})})},450)}
+function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{})},450)}
 $('#ballGo').addEventListener('click',()=>{SFX.click();pickOk=true;$('#ballm').close()});
 // only Play closes it: if the browser closes it any other way (Esc, the back gesture), it comes straight back
 $('#ballm').addEventListener('close',()=>{const d=$('#ballm');if(!pickOk&&pickCb){try{d.showModal()}catch(e){}return}
