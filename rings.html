@@ -1996,9 +1996,8 @@ function start(){
   const prog=!practice&&loadProg();
   G=prog?prog.G:freshGame();G.practice=practice;
   rest();pose=Object.assign({},pose);mode='aim';hud={};countEl.replaceChildren();
-  // a new game opens with how to throw; a daily picked up partway says which ball you're on
-  stageBanner(prog?{t:'Ball '+(G.pts.length+1)+' of '+BALLS,s:'Picking up where you left off',ms:2400}
-    :{t:'How to throw',s:'Hold the ball and pull it back, then swing up and let go. Bend the swipe to curve.',i:BAN_ICON.help,ms:5000});
+  // a daily picked up partway says which ball you're on; no how-to-throw notice (the guided round teaches it)
+  if(prog)stageBanner({t:'Ball '+(G.pts.length+1)+' of '+BALLS,s:'Picking up where you left off',ms:2400});
   setBar();updateHUD();
 }
 function endRun(){endCelebrate();G=null;countEl.replaceChildren();$('#sban').classList.remove('show');hud={};homeW=null;homeT=.6}
