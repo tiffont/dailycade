@@ -1022,7 +1022,7 @@ const SERVICES=()=>{const d=usData||{};return[
   {name:'Supabase',what:'Database, sign-ins and live leaderboards',plan:'Free plan',up:'Pro, from $25/month',upUrl:'https://supabase.com/dashboard/org/_/billing',
    dash:'https://supabase.com/dashboard/project/qtcxlnchxztinnzbuwmd/settings/billing/usage',rows:[
     {l:'Database size',v:d.db_bytes,max:500*MB,fmt:v=>(v/MB).toFixed(1)+' MB',maxTxt:'500 MB'},
-    {l:'Monthly active players',v:d.mau,max:50000,fmt:v=>fmtN(v),maxTxt:'50,000',sub:d.players_today!=null?fmtN(d.players_today)+' played today':''},
+    {l:'Monthly active users (anyone who opened the site)',v:d.mau,max:50000,fmt:v=>fmtN(v),maxTxt:'50,000',sub:d.players_today!=null?fmtN(d.players_today)+' played today':''},
     {l:'Data sent out',check:'5 GB a month'},
     {l:'People connected at once',check:'200 at a time'}]},
   {name:'Vercel',what:'Hosting, share cards and analytics',plan:'Hobby (free)',up:'Pro, $20/month',upUrl:'https://vercel.com/tiffonts-projects/~/settings/billing',
@@ -1195,7 +1195,7 @@ function paintOv(){if(!ovOn)return;
   const k=(l,v,sm)=>{const d=el('div','kpi');d.append(el('span',null,l),el('b',null,v),el('small',null,sm||''));return d};
   const u=usData||{};
   $('ovKpis').replaceChildren(
-    k('Players today',u.players_today!=null?fmtN(u.players_today):'–',u.mau!=null?fmtN(u.mau)+' this month':''),
+    k('Players today',u.players_today!=null?fmtN(u.players_today):'–',u.players_30d!=null?fmtN(u.players_30d)+' in the last 30 days':''), // people who played a game, not just opened the site
     k('Dailies finished today',stRows.length?fmtN(sum('finish_daily',td,td)):'–',stRows.length?fmtN(sum('start_daily',td,td))+' started':''),
     k('Challenges sent',stRows.length?fmtN(sum('challenge_shared',wkAgo,td)):'–',stRows.length?'Last 7 days · '+fmtN(sum('challenge_opened',wkAgo,td))+' opened':''),
     k('Feedback notes',fmtN(wkNotes),'Last 7 days'+(quick.length?' · '+Math.round(ups/quick.length*100)+'% 👍':'')));
