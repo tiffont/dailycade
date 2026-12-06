@@ -348,6 +348,26 @@ html[data-theme="dark"] .side>.theme .sw{background:#9deba8}
 .side>.theme+.sidefoot{margin-top:6px}
 html[data-theme="dark"] .side>.theme .moon{display:block}
 @media (max-width:900px){.side>.theme{order:2;margin:0 0 0 auto;width:auto;padding:6px 8px}.side>.theme span{display:none}.side>.theme+.sidefoot{margin-left:10px}}
+
+/* overview: the road to 100,000 players */
+.goal .gmoney{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.goal .gmoney b{font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#1f8a4c}
+.goal .gmoney span{color:var(--muted);font-size:14px}
+.goal .gbar{position:relative;height:14px;border-radius:7px;background:rgba(0,0,0,.07);margin:0 0 30px}
+.goal .gbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#9deba8,#1f8a4c)}
+.goal .gbar em{position:absolute;top:-3px;bottom:-3px;width:1px;background:rgba(0,0,0,.18)}
+.goal .gbar em:last-of-type{transform:translateX(-1px)}
+.goal .gbar em span{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+.goal .gbar em:last-of-type span{left:auto;right:0;transform:none}
+.goal .grows>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(0,0,0,.07);font-size:14px}
+.goal .grows>div span{color:var(--muted)}
+.goal .grows b{font-variant-numeric:tabular-nums;text-align:right}
+.goal .grows small{font-weight:500;color:var(--muted)}
+.goal .gconv input{width:58px;margin:0 2px 0 4px;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:6px;font:inherit;background:transparent;color:inherit;text-align:right}
+.goal .gfee{margin:8px 0 0;font-size:12px}
+html[data-theme="dark"] .goal .gmoney b{color:#9deba8}
+html[data-theme="dark"] .goal .gbar{background:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gbar em{background:rgba(255,255,255,.2)}
+html[data-theme="dark"] .goal .grows>div{border-color:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gconv input{border-color:rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -374,7 +394,7 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
     <div class="kpis" id="ovKpis"></div>
     <div class="ovgrid">
       <div class="card wide"><h2>Activity by day <select id="ovMetric" class="msel" aria-label="What to show"><option value="games">Games played</option><option value="players">Unique players</option></select><span class="note">Last 14 days</span></h2><div class="chart" id="ovChart"></div><div class="legend" id="ovLegend"></div></div>
-      <div class="card"><h2>Usage <button class="lnk" type="button" data-go="usage">Details</button></h2><div id="ovUsage"><p class="empty">Checking…</p></div></div>
+      <div class="card goal"><h2>Road to 100,000 players <span class="note">Last 30 days</span></h2><div id="ovGoal"><p class="empty">Checking…</p></div></div>
       <div class="card"><h2>Today's dailies <button class="lnk" type="button" data-go="leaderboards">Leaderboards</button></h2><div id="ovToday"><p class="empty">Loading…</p></div></div>
       <div class="card"><h2>Latest feedback <button class="lnk" type="button" data-go="feedback">See all</button></h2><div id="ovFb"><p class="empty">Loading…</p></div></div>
       <div class="card"><h2>Homepage</h2><div id="ovHome"></div></div>
@@ -1147,6 +1167,25 @@ const GHEX={gambit:'#9de6a3',dropface:'#b48cff',slice:'#ff8ad8',trace:'#f2c14e',
 const nyDay=(d=new Date())=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const GOAL=100000,PRICE=1.99;
+let conv=(()=>{try{const v=parseFloat(localStorage.getItem('dc.admin.conv'));return v>0&&v<=100?v:2}catch(e){return 2}})();
+const money=(v,d=2)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function paintGoal(){const gb=$('ovGoal');if(!gb)return;const u=usData||{};
+  if(u.players_30d==null){gb.innerHTML='<p class="empty">Checking…</p>';return}
+  const n=Number(u.players_30d)||0,subs=n*conv/100,mo=subs*PRICE,goalMo=GOAL*conv/100*PRICE;
+  // log scale, so the first hundred players move the bar as much as the last 90,000
+  const pos=v=>v<=1?0:Math.min(1,Math.log10(v)/5),ticks=[10,100,1000,10000,100000];
+  gb.innerHTML='<div class="gmoney"><b id="gMo"></b><span>a month at today\'s players</span></div>'
+    +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' of '+fmtN(GOAL)+' monthly players"><i style="width:'+Math.max(1.5,pos(n)*100)+'%"></i>'
+    +ticks.map(t=>'<em style="left:'+pos(t)*100+'%"><span>'+(t>=1000?t/1000+'k':t)+'</span></em>').join('')+'</div>'
+    +'<div class="grows">'
+    +'<div><span>Monthly players</span><b>'+fmtN(n)+' <small>of '+fmtN(GOAL)+' · '+(n/GOAL*100).toFixed(3)+'%</small></b></div>'
+    +'<div><span>Subscribers at <label class="gconv"><input id="gConv" type="number" min="0.1" max="100" step="0.1" value="'+conv+'" aria-label="Conversion rate">%</label></span><b>'+subs.toLocaleString('en-US',{maximumFractionDigits:2})+' <small>at '+money(PRICE)+' a month</small></b></div>'
+    +'<div><span>At 100,000 players</span><b>'+money(goalMo)+' <small>a month · '+money(goalMo*12,0)+' a year</small></b></div>'
+    +'</div><p class="hint gfee">Before app store and payment fees. Players = people who finished or started a game in the last 30 days.</p>';
+  $('gMo').textContent=money(mo,4);
+  $('gConv').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!(v>0&&v<=100))return;conv=v;try{localStorage.setItem('dc.admin.conv',String(v))}catch(_){};paintGoal()});
+}
 function paintOv(){if(!ovOn)return;
   // KPI tiles
   const td=nyDay(),wkAgo=nyDay(new Date(Date.now()-6*864e5));
@@ -1180,12 +1219,8 @@ function paintOv(){if(!ovOn)return;
   const ready=M==='players'?pl.some(Boolean)||Object.keys(pbd).length>0:stRows.length||tot.some(Boolean);
   $('ovChart').innerHTML=ready?svg:'<p class="empty">Loading…</p>';
   $('ovLegend').innerHTML=M==='players'?'<span><i class="pkey"></i>Unique players: each person counted once a day, however many games they play</span>':Object.keys(GHEX).map(g=>'<span><i style="background:'+GHEX[g]+'"></i>'+GAMES[g].name+'</span>').join('')+'<span>One player playing 3 games counts 3</span>';
-  // usage meters (just the ones Dailycade can measure)
-  const ub=$('ovUsage');ub.replaceChildren();
-  if(usData){for(const sv of SERVICES())for(const r of sv.rows){if(r.check)continue;const v=Number(r.v||0),p=r.max?v/r.max:0,l=lvlOf(p);
-      const row=el('div','ovu');const t=el('div','ut');t.append(el('div',null,sv.name+' · '+r.l),el('span',null,r.v==null?'–':Math.round(p*100)+'%'));
-      const bar=el('div','ubar');const f=el('i',['','warn','bad'][l]);f.style.width=Math.min(100,Math.max(r.v?1.5:0,p*100))+'%';bar.append(f);row.append(t,bar);ub.append(row)}}
-  else ub.append(el('p','empty','Checking…'));
+  // the goal: 100,000 monthly players, a share of them on a $1.99 monthly plan
+  paintGoal();
   // today's dailies
   const tb=$('ovToday');tb.replaceChildren();
   for(const g of Object.keys(LB)){const L=LB[g],rows=(lbData[g]||[]).filter(r=>L.dayOk(r,L.today())).sort((a,b)=>L.day(b)-L.day(a)),top=rows[0];
