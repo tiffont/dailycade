@@ -42,7 +42,8 @@ export async function GET(req) {
   const n = Math.max(0, Math.min(99999, parseInt(url.searchParams.get('n') || '', 10) || 0));
   const ini = (url.searchParams.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
   const hasScore = url.searchParams.has('s');
-  const r = /^[a-z]{2,12}$/.test(url.searchParams.get('r') || '') ? url.searchParams.get('r') : ''; // the challenger's reaction sticker
+  const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zap!', snail: 'Too slow', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
+  const r = REACT[url.searchParams.get('r')] ? url.searchParams.get('r') : ''; // the challenger's reaction sticker, with its words
 
   const file = p => fetch(new URL(p, url)).then(r => r.arrayBuffer());
   const [j300, j500, j600, j700, j800, wide, hand] = await Promise.all([
@@ -85,7 +86,9 @@ export async function GET(req) {
     // the game's color shape, cropped off the right edge like the homepage card
     h('div', { position: 'absolute', left: 650, top: 70, width: 720, height: 720, borderRadius: 9999, background: g.blob }),
     img(handSrc, { position: 'absolute', left: 790, top: 50, width: 420, height: handH }),
-    reactSrc ? img(reactSrc, { position: 'absolute', left: 660, top: 330, width: 240, height: 240, transform: 'rotate(-10deg)' }) : null,
+    reactSrc ? h('div', { position: 'absolute', left: 640, top: 286, width: 280, flexDirection: 'column', alignItems: 'center', transform: 'rotate(-8deg)' },
+      img(reactSrc, { width: 220, height: 220 }),
+      h('div', { marginTop: -18, padding: '10px 26px', borderRadius: 999, background: '#fff', color: '#111', fontSize: 34, fontWeight: 800, letterSpacing: -0.5, boxShadow: '0 6px 18px rgba(0,0,0,.35)' }, REACT[r])) : null,
     left);
 
   const svg = await satori(tree, {

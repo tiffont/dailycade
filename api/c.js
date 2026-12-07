@@ -33,7 +33,7 @@ export function GET(req) {
   if (n) q.set('n', String(n));
   if (ini) q.set('i', ini);
   if (r) q.set('r', r);
-  q.set('v', '3'); // card design version: bump to refresh cached previews
+  q.set('v', '4'); // card design version: bump to refresh cached previews
   const image = `${url.origin}/api/og?${q}`;
   const d = new URLSearchParams({ via: 'challenge' }); // the game shows who challenged you, their score and sticker
   if (r) d.set('r', r);

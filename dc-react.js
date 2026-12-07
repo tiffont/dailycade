@@ -40,7 +40,7 @@
 
   // ---- sending: the picker ----
   function open(btn){
-    const d=dlg('dcr-pick','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button><h3>Add a reaction</h3><p>Your friend sees it with your score.</p>'
+    const d=dlg('dcr-pick','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button><h3>Add a reaction</h3><p>It goes on your challenge card with its words, and plays when your friend opens the link.</p>'
       +'<div class="dcr-g">'+LIST.map(([id,l])=>'<button class="dcr-t" type="button" data-r="'+id+'"><img src="'+src(id)+'" alt="" width="68" height="68">'+l+'</button>').join('')+'</div>'
       +'<button class="dcr-skip" type="button">Send without one</button>');
     const send=r=>{cur=r;d.close();pass=true;try{btn.click()}finally{pass=false}}; // replay the tap: the game shares as usual, with the reaction in the link
