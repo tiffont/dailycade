@@ -1302,6 +1302,7 @@ body.cele-on .dock{visibility:hidden}
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
 <script src="dc-more.js"></script>
+<script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
 (()=>{try{const u=new URL(location.href);if(u.searchParams.get('via')!=='challenge')return;u.searchParams.delete('via');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);
@@ -2546,7 +2547,7 @@ function fillOver(m){
 }
 $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!PREVIEW&&window.DCTrack)DCTrack('spiral','challenge_shared');const b=$('#challengeBtn'),m=shareSum;
   const ini=((window.DCIni&&DCIni.get())||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
-  const link=m?location.origin+'/c/spiral?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):location.origin+'/spiral';
+  const link=(window.DCReact?DCReact.tag:x=>x)(m?location.origin+'/c/spiral?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):location.origin+'/spiral'); // + the reaction they picked
   const msg=(m?'I scored '+fmtN(m.score)+(m.practice?' on Spiral':' on Spiral Daily Challenge No. '+m.day)+' with '+plural(m.bulls||0,'bullseye')+' and '+plural(m.spirals||0,'perfect spiral')+'. Can you beat it?':'Can you beat my Spiral score?')+'\n'+link;
   try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(msg)}catch(e){}

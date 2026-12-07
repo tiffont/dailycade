@@ -1,0 +1,82 @@
+/* Dailycade reactions: pick an animated sticker to send with "Challenge a friend", and show it to the friend who opens the link.
+   - Sending: a tap on #challengeBtn / #sumChallenge first opens the picker; picking (or "Send without one") replays that tap,
+     and the game's own share code runs as before. DCReact.tag(url) adds &r=<id> to a /c/ challenge link.
+   - Receiving: /c/<game>?…&r=<id> forwards to the game with via=challenge&r=&s=&n=&i=; this shows "XYZ challenged you" with the sticker.
+   Stickers live in /react/<id>.svg (animated inside the SVG; link previews draw the first frame). */
+(function(){
+  const LIST=[['fire','Too hot'],['crown','Bow down'],['mic','Mic drop'],['gg','GG'],['eyes','Your move'],['trophy','Beat that'],
+    ['zap','Zap!'],['snail','Too slow'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
+  const LABEL=Object.fromEntries(LIST);
+  const src=id=>'/react/'+id+'.svg';
+  const GAME=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+  const NAMES={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
+  let cur=null, pass=false;
+
+  const css=`
+  .dcr{position:fixed;margin:auto;padding:0;border:0;background:transparent;color:#fff;max-width:none;max-height:none;overflow:visible;font-family:inherit}
+  .dcr::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .dcr .dcr-c{position:relative;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:22px 20px 20px;border-radius:22px;background:rgba(22,22,22,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5)}
+  .dcr h3{margin:0 44px 4px 0;font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:800;font-size:18px;line-height:1.25}
+  .dcr p{margin:0;color:rgba(255,255,255,.62);font-size:15px;line-height:1.4}
+  .dcr .dcr-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer}
+  .dcr .dcr-x svg{width:16px;height:16px}
+  .dcr .dcr-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:18px 0 14px}
+  .dcr .dcr-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.85);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dcr .dcr-t img{width:100%;max-width:68px;aspect-ratio:1;display:block;transition:transform .15s}
+  .dcr .dcr-t:hover img,.dcr .dcr-t:focus-visible img{transform:scale(1.08)}
+  .dcr .dcr-t:active img{transform:scale(.94)}
+  .dcr .dcr-skip{display:block;width:100%;padding:12px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .dcr.dcr-in .dcr-c{text-align:center;padding:26px 22px 22px}
+  .dcr.dcr-in .dcr-big{width:150px;height:150px;display:block;margin:0 auto 14px;animation:dcrPop .5s cubic-bezier(.3,1.6,.5,1) both}
+  .dcr.dcr-in h3{margin:0 0 6px;font-size:20px}
+  .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:44px;line-height:1.05;color:#9deba8;margin:10px 0 4px}
+  .dcr.dcr-in .dcr-go{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
+  @keyframes dcrPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
+  const dlg=(cls,html)=>{style();const d=document.createElement('dialog');d.className='dcr '+cls;d.innerHTML='<div class="dcr-c">'+html+'</div>';
+    d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));document.body.appendChild(d);return d};
+
+  // ---- sending: the picker ----
+  function open(btn){
+    const d=dlg('dcr-pick','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button><h3>Add a reaction</h3><p>Your friend sees it with your score.</p>'
+      +'<div class="dcr-g">'+LIST.map(([id,l])=>'<button class="dcr-t" type="button" data-r="'+id+'"><img src="'+src(id)+'" alt="" width="68" height="68">'+l+'</button>').join('')+'</div>'
+      +'<button class="dcr-skip" type="button">Send without one</button>');
+    const send=r=>{cur=r;d.close();pass=true;try{btn.click()}finally{pass=false}}; // replay the tap: the game shares as usual, with the reaction in the link
+    d.querySelectorAll('.dcr-t').forEach(b=>b.onclick=()=>send(b.dataset.r));
+    d.querySelector('.dcr-skip').onclick=()=>send(null);
+    d.querySelector('.dcr-x').onclick=()=>d.close();
+    try{d.showModal()}catch(e){d.setAttribute('open','')}
+  }
+  document.addEventListener('click',e=>{
+    if(pass)return;const b=e.target.closest&&e.target.closest('#challengeBtn,#sumChallenge');if(!b||b.disabled)return;
+    if(/copied/i.test(b.textContent))return;
+    e.preventDefault();e.stopImmediatePropagation();open(b);
+  },true);
+  const tag=u=>{try{if(!cur||!/\/c\//.test(u))return u;const x=new URL(u,location.href);x.searchParams.set('r',cur);return x.href}catch(e){return u}};
+
+  // ---- receiving: who challenged you, with their sticker ----
+  function arrive(){
+    let u;try{u=new URL(location.href)}catch(e){return}
+    if(u.searchParams.get('via')!=='challenge')return;
+    const r=u.searchParams.get('r'),s=u.searchParams.get('s'),n=u.searchParams.get('n'),i=(u.searchParams.get('i')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
+    ['r','s','n','i'].forEach(k=>u.searchParams.delete(k));try{history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
+    if(!(r&&LABEL[r])&&s==null)return;
+    const score=s!=null?(parseInt(s,10)||0).toLocaleString('en-US'):null, name=NAMES[GAME]||'Dailycade';
+    const show=()=>{
+      const d=dlg('dcr-in','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button>'
+        +(r&&LABEL[r]?'<img class="dcr-big" src="'+src(r)+'" alt="'+LABEL[r]+'">':'')
+        +'<h3>'+(i?i+' challenged you':'You’ve been challenged')+'</h3>'
+        +(r&&LABEL[r]?'<p>“'+LABEL[r]+'”</p>':'')
+        +(score?'<div class="dcr-s">'+score+'</div><p>'+name+(n?' Daily Challenge No. '+(parseInt(n,10)||0):'')+'. Can you beat it?</p>':'')
+        +'<button class="dcr-go" type="button">Accept the challenge</button>');
+      d.querySelector('.dcr-x').onclick=()=>d.close();d.querySelector('.dcr-go').onclick=()=>d.close();
+      try{d.showModal()}catch(e){d.setAttribute('open','')}
+    };
+    if(document.readyState==='complete')setTimeout(show,500);else addEventListener('load',()=>setTimeout(show,500));
+  }
+  arrive();
+
+  window.DCReact={tag,open,get cur(){return cur},list:LIST};
+})();

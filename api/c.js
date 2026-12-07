@@ -11,6 +11,8 @@ const GAMES = {
   frames:   { name: 'Frames',   page: '/frames',   tag: 'One lane, ten pins. Knock them all down.' },
   rings:    { name: 'Rings',    page: '/rings',    tag: 'Ten balls, six rings. Make them count.' },
 };
+// reactions a challenger can send (see dc-react.js); the sticker shows on the preview card and when the friend opens the link
+const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zap!', snail: 'Too slow', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function GET(req) {
@@ -21,17 +23,24 @@ export function GET(req) {
   const s = Math.max(0, Math.min(99999999, parseInt(url.searchParams.get('s') || '', 10) || 0));
   const n = Math.max(0, Math.min(99999, parseInt(url.searchParams.get('n') || '', 10) || 0));
   const ini = (url.searchParams.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  const r = REACT[url.searchParams.get('r')] ? url.searchParams.get('r') : '';
 
   const score = s.toLocaleString('en-US');
   const title = hasScore ? (ini ? `${ini} says you can't beat ${score}` : `Can you beat ${score}?`) : `${g.name} on Dailycade`;
-  const desc = hasScore ? `${g.name}${n ? ` · Daily challenge No. ${n}` : ''} on Dailycade. ${g.tag}` : g.tag;
+  const desc = (r ? `“${REACT[r]}” · ` : '') + (hasScore ? `${g.name}${n ? ` · Daily challenge No. ${n}` : ''} on Dailycade. ${g.tag}` : g.tag);
   const q = new URLSearchParams({ game: key });
   if (hasScore) q.set('s', String(s));
   if (n) q.set('n', String(n));
   if (ini) q.set('i', ini);
+  if (r) q.set('r', r);
   q.set('v', '3'); // card design version: bump to refresh cached previews
   const image = `${url.origin}/api/og?${q}`;
-  const dest = `${url.origin}${g.page}?via=challenge`;
+  const d = new URLSearchParams({ via: 'challenge' }); // the game shows who challenged you, their score and sticker
+  if (r) d.set('r', r);
+  if (hasScore) d.set('s', String(s));
+  if (n) d.set('n', String(n));
+  if (ini) d.set('i', ini);
+  const dest = `${url.origin}${g.page}?${d}`;
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

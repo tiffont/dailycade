@@ -42,6 +42,7 @@ export async function GET(req) {
   const n = Math.max(0, Math.min(99999, parseInt(url.searchParams.get('n') || '', 10) || 0));
   const ini = (url.searchParams.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
   const hasScore = url.searchParams.has('s');
+  const r = /^[a-z]{2,12}$/.test(url.searchParams.get('r') || '') ? url.searchParams.get('r') : ''; // the challenger's reaction sticker
 
   const file = p => fetch(new URL(p, url)).then(r => r.arrayBuffer());
   const [j300, j500, j600, j700, j800, wide, hand] = await Promise.all([
@@ -49,6 +50,8 @@ export async function GET(req) {
     file('/og/archivo-wide-900.ttf'), file(`/og/handheld-${key}.png`),
   ]);
   const handSrc = 'data:image/png;base64,' + Buffer.from(hand).toString('base64');
+  let reactSrc = null;
+  if (r) { try { const res = await fetch(new URL(`/react/${r}.svg`, url)); if (res.ok) reactSrc = svgSrc((await res.text()).replace(/<style>[\s\S]*?<\/style>/, '')); } catch (e) {} }
   const handH = Math.round(420 * (key === 'gambit' ? 579 : 574) / 380);
 
   // the game's logo: its name in the wide display face with its mark beside it
@@ -82,6 +85,7 @@ export async function GET(req) {
     // the game's color shape, cropped off the right edge like the homepage card
     h('div', { position: 'absolute', left: 650, top: 70, width: 720, height: 720, borderRadius: 9999, background: g.blob }),
     img(handSrc, { position: 'absolute', left: 790, top: 50, width: 420, height: handH }),
+    reactSrc ? img(reactSrc, { position: 'absolute', left: 660, top: 330, width: 240, height: 240, transform: 'rotate(-10deg)' }) : null,
     left);
 
   const svg = await satori(tree, {

@@ -1062,6 +1062,7 @@ html,body{touch-action:manipulation}
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
 <script src="dc-more.js"></script>
+<script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
 (()=>{try{const u=new URL(location.href);if(u.searchParams.get('via')!=='challenge')return;u.searchParams.delete('via');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);
@@ -1573,7 +1574,7 @@ setTimeout(crtLift,0);
 const SHARE_URL=location.origin+'/trace';
 $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!PREVIEW&&window.DCTrack)DCTrack('trace','challenge_shared');const b=$('#challengeBtn'),m=shareSum;
   let ini='';try{ini=(localStorage.getItem('dc.initials')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)}catch(e){}
-  const link=m?location.origin+'/c/trace?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):SHARE_URL; // shows a score card in link previews
+  const link=(window.DCReact?DCReact.tag:x=>x)(m?location.origin+'/c/trace?s='+Math.max(0,Math.round(m.score||0))+(m.practice?'':'&n='+m.day)+(ini?'&i='+ini:''):SHARE_URL); // shows a score card in link previews // + the reaction they picked
   const msg=(m?'I scored '+fmtN(m.score)+'/1000'+(m.practice?' on Trace':' on Trace Daily Challenge No. '+m.day)+'. Can you beat it?'+(m.cuts&&m.cuts.length?'\n'+m.cuts.map(square).join(''):''):'Can you beat my Trace score?')+'\n'+link;
   try{if(navigator.share){await navigator.share({url:link});return}}catch(e){if(e&&e.name==='AbortError')return} // share sheet: just the link, its preview card says the rest; copying keeps the text
   try{await navigator.clipboard.writeText(msg)}catch(e){}
