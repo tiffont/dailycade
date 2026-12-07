@@ -20,6 +20,7 @@
   .dcr p{margin:0;color:rgba(255,255,255,.62);font-size:15px;line-height:1.4}
   .dcr .dcr-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer}
   .dcr .dcr-x svg{width:16px;height:16px}
+  .dcr .dcr-c:focus{outline:none}.dcr .dcr-x:focus:not(:focus-visible){outline:none}
   .dcr .dcr-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:18px 0 14px}
   .dcr .dcr-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.85);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .dcr .dcr-t img{width:100%;max-width:68px;aspect-ratio:1;display:block;transition:transform .15s}
@@ -35,7 +36,7 @@
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
-  const dlg=(cls,html)=>{style();const d=document.createElement('dialog');d.className='dcr '+cls;d.innerHTML='<div class="dcr-c">'+html+'</div>';
+  const dlg=(cls,html)=>{style();const d=document.createElement('dialog');d.className='dcr '+cls;d.innerHTML='<div class="dcr-c" tabindex="-1" autofocus>'+html+'</div>'; // the card takes focus on open, so the X isn't ringed
     d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));document.body.appendChild(d);return d};
 
   // ---- sending: the picker ----
