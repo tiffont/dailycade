@@ -2,6 +2,9 @@
    It offers the same calls the games already use (claude.use('db') / claude.use('user')), so the game code stays the same.
    Everything lives in one table, public.docs (col, id, data). Leaderboards and settings are readable by anyone;
    a player can only write their own score row; settings and resets need the admin login (see admin.html). */
+/* Sound plays alongside the player's own music (Spotify, podcasts) instead of pausing it, like native phone games.
+   'ambient' also means the iPhone's silent switch mutes game sounds. Safari 16.4+; other browsers ignore it. */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 (function(){
   /* staging.dailycadegames.com (and Vercel preview links) keep their own data: every collection gets a 'stg_' prefix,
      so testing there never touches the live leaderboards, feedback or settings */
