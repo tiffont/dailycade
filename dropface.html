@@ -1851,11 +1851,10 @@ function applyReset(at){ let seen=null; try{ seen=localStorage.getItem('dropface
   try{ localStorage.removeItem('dropface-bestdrop'); localStorage.removeItem('dropface-day-'+TODAY); localStorage.removeItem('dropface-lastpicks-'+TODAY); }catch(e){}
   if(!busy&&mode==='daily') startDaily(); else render(); }
 
-// ---- Idle ball: while today's game hasn't started (until the first Drop) and after the day's drops are all
-// played, a faint ball keeps falling through the boards, top to bottom and round again. It is only decoration:
+// ---- Idle ball: after the day's drops are all played, a faint ball keeps falling through the boards, top to bottom and round again. It is only decoration:
 // it never scores, never uses the day's seeded bounces, makes no sound and doesn't move the page.
 const GHOST={on:false,lv:0,pts:null,p:0,t0:0,x:0,y:0,trail:[],raf:0};
-const ghostWanted=()=>!reduce&&mode==='daily'&&!busy&&!counting&&((day.used===0&&!done)||(available()<=0&&!bonusPending&&!day.pending));
+const ghostWanted=()=>!reduce&&mode==='daily'&&!busy&&!counting&&available()<=0&&!bonusPending&&!day.pending; // not while picking slots: a ball falling then looked like the drop had started
 function ghostPath(x){ const half=gap/2, pts=[{x,y:-ballR*2}];
   for(let r=0;r<ROWS;r++){ pts.push({x,y:pegY(r)-pegR-ballR,peg:true}); let d=Math.random()<.5?-1:1; if(x+d*half<half*.99) d=1; if(x+d*half>W-half*.99) d=-1; x+=d*half; }
   const k=Math.max(0,Math.min(SLOTS-1,Math.floor(x/gap))); pts.push({x:slotX(k),y:H-ballR-2}); pts.push({x:slotX(k),y:H+ballR*2}); return pts; }
