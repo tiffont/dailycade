@@ -30,9 +30,10 @@
   @media (max-width:600px){#gamesm.sumv{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
     #gamesm .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}#gamesm .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}}
   @media (min-width:600px) and (min-aspect-ratio:4/5){#gamesm.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:16px;box-shadow:none}}
-  #gamesm .gleft{display:flex;align-items:center;gap:10px;margin:0;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
+  #gamesm .gleft{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
   #gamesm .gleft b{color:#fff}
-  #gamesm .gdots{display:flex;gap:5px}#gamesm .gdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}#gamesm .gdots i.on{background:#9deba8}
+  #gamesm .gbar{position:relative;width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden} /* today's dailies done, as a share of the bar */
+  #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#9deba8;transition:width .4s ease}
   .dcsw-list{display:flex;flex-direction:column;gap:10px}
   .dcsw-row{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
   a.dcsw-row:hover,a.dcsw-row:focus-visible{background:rgba(255,255,255,.09)}
@@ -93,8 +94,8 @@
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
-    d.querySelector('#gmLeft').innerHTML='<span class="gdots">'+L.map(([id])=>'<i'+(st(id).today?' class="on"':'')+'></i>').join('')+'</span>'
-      +(left?'<span><b>'+left+' of '+L.length+'</b> dailies left today</span>':'<span><b>All '+L.length+' dailies</b> done today</span>');
+    d.querySelector('#gmLeft').innerHTML=(left?'<span><b>'+left+' of '+L.length+'</b> dailies left today</span>':'<span><b>All '+L.length+' dailies</b> done today</span>')
+      +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%"></i></span>';
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
