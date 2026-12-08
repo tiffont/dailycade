@@ -238,7 +238,7 @@ const OBJ_COLOR={vase:'#7cc8ff',pawn:'#ece7de',bell:'#f2c14e',apple:'#ff7a6b',pe
   pie:'#e0a15a',cranberry:'#b3263e',cornbread:'#e8b64c',drumstick:'#c98445',pilgrimhat:'#4a4a52',turkey:'#c98445'};
 const OBJ_NAMES={vase:'Vase',pawn:'Pawn',bell:'Bell',apple:'Apple',pear:'Pear',spintop:'Top',cupcake:'Cupcake',donut:'Donut',egg:'Egg',pin:'Bowling pin',hourglass:'Hourglass',lamp:'Lamp',trophy:'Trophy',acorn:'Acorn',onion:'Onion',
   mushroom:'Mushroom',duck:'Duck',fish:'Fish',lemon:'Lemon',pumpkin:'Pumpkin',pepper:'Pepper',snail:'Snail',icecream:'Ice cream',rocket:'Rocket',sailboat:'Sailboat',bulb:'Light bulb',mug:'Mug',sock:'Sock',carrot:'Carrot',banana:'Banana',
-  teapot:'Teapot',whale:'Whale',rock:'Rock',ladder:'Wooden ladder',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
+  teapot:'Teapot',whale:'Whale',rock:'Rock',ladder:'Ladder',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
   bust:'Bust',moai:'Moai',anchor:'Anchor',crown:'Crown',dragonegg:'Dragon egg',
   bottle:'Bottle',gem:'Gem',planet:'Planet',pineapple:'Pineapple',
   pie:'Pumpkin pie',cranberry:'Cranberry sauce',cornbread:'Cornbread',drumstick:'Drumstick',pilgrimhat:'Pilgrim hat',turkey:'Turkey'};
