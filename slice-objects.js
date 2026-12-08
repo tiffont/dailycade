@@ -86,6 +86,12 @@ const arc=(cx0,cy0,R,a0,a1,z=0)=>t=>{const a=a0+(a1-a0)*t;return[cx0+R*Math.cos(
 const lineP=(a,b)=>t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const angOf=d=>Math.atan2(d[2],d[0]);
 
+
+// a rounded box (superellipsoid): pw 2 is an egg, higher is boxier. rot turns it in the x-y plane
+function sqRaw(c,r,pw=4,rot=0,nLat=20,nLon=28){
+  const cs=Math.cos(rot),sn=Math.sin(rot);
+  const m=radialRaw(d=>{const x=(d[0]*cs+d[1]*sn)/r[0],y=(-d[0]*sn+d[1]*cs)/r[1],z=d[2]/r[2];return 1/((Math.abs(x)**pw+Math.abs(y)**pw+Math.abs(z)**pw)**(1/pw))},nLat,nLon,.35);
+  return move(m,c[0],c[1],c[2])}
 // x right, y down, z away from you. Profiles for lathe run top to bottom and end on the axis.
 const OBJECTS={
   /* ----- easy: symmetrical ----- */
@@ -132,7 +138,9 @@ const OBJECTS={
   bulb:()=>lathe([[0,-1.1],[.4,-1.05],[.68,-.8],[.75,-.45],[.62,-.1],[.38,.2],[.32,.4],[.35,.45],[.3,.5],[.35,.55],[.3,.6],[.35,.65],[.28,.8],[.12,.95],[0,.96]],32),
   mug:()=>combine(latheRaw([[0,-.8],[.6,-.8],[.62,-.75],[.6,.75],[.55,.8],[0,.8]],32),
     tubeRaw(t=>{const a=-Math.PI/2+t*Math.PI;return[.6+.38*Math.cos(a),.42*Math.sin(a)*1.1,0]},14,t=>.09*endR(t,.06),10)),
-  boot:()=>combine(move(radialRaw(blobs([E([0,0,0],[.42,.85,.42]),E([0,-.85,0],[.46,.1,.46]),E([.1,.55,0],[.42,.3,.4])]),28,32),-.3,-.12,0),move(radialRaw(blobs([E([0,0,0],[.72,.3,.42]),E([.32,.04,0],[.45,.26,.38])],null,.06),24,36),.15,.5,0)),
+  boot:()=>combine( // rain boot: tall shaft with a rolled cuff, a sloped instep down to a rounded toe, a sole with a lip and a heel block
+    sqRaw([-.38,-.12,0],[.4,.76,.35],3.2),sqRaw([-.38,-.9,0],[.44,.09,.39],4,0,14,22),sqRaw([-.12,.36,0],[.52,.3,.34],2.3,.62),
+    sqRaw([.1,.6,0],[.8,.24,.35],2.4),sqRaw([.06,.88,0],[.96,.08,.4],5),sqRaw([-.6,.8,0],[.3,.15,.37],6,0,14,22)),
   carrot:()=>combine(latheRaw([[0,-.95],[.2,-.95],[.34,-.8],[.36,-.55],[.3,-.1],[.2,.4],[.1,.85],[0,1.15]],28),
     ...[-.5,0,.5].map(a=>tubeRaw(t=>[Math.sin(a)*.5*t,-.9-.55*t,Math.cos(a)*.08*t],8,t=>.06*endR(t,.15),8))),
   banana:()=>combine(tubeRaw(arc(0,-.9,1.5,Math.PI*.22,Math.PI*.78),30,t=>.24*Math.pow(Math.sin(Math.PI*t),.6),14),
@@ -141,9 +149,17 @@ const OBJECTS={
   /* ----- hard: lopsided ----- */
   teapot:()=>radial(blobs([E([0,.1,0],[.8,.6,.8]),E([0,-.52,0],[.48,.14,.48]),E([0,-.72,0],[.13,.11,.13]),E([-.95,-.22,0],[.45,.1,.1],.75),E([.95,.05,0],[.18,.36,.1])]),28,44),
   whale:()=>radial(blobs([E([0,0,0],[1.05,.5,.55]),E([-.35,-.12,0],[.7,.45,.5]),E([1.15,-.15,0],[.16,.1,.42],-.4),E([-.2,.35,.32],[.25,.06,.18]),E([-.2,.35,-.32],[.25,.06,.18])]),28,40),
-  rock:r=>{const ph=Array.from({length:6},()=>r()*6);
-    return radial(blobs([E([0,0,0],[.95,.72,.82])],(d,rr)=>rr*(1+.13*Math.sin(3*d[0]+ph[0])*Math.sin(2*d[1]+ph[1])+.09*Math.sin(5*d[2]+ph[2])+.06*Math.sin(7*d[0]+4*d[1]+ph[3]))),24,32)},
-  sneaker:()=>radial(blobs([E([0,.22,0],[1.1,.3,.42]),E([-.38,-.12,0],[.6,.42,.38]),E([.45,.08,0],[.62,.28,.38]),E([-.5,-.45,0],[.34,.14,.32])],null,.09),32,52),
+  rock:r=>{ // a chipped, faceted stone: an ellipsoid cut by random flat planes, with a little grit
+    const N=Array.from({length:14},()=>{const u=r()*2-1,a=r()*Math.PI*2,q=Math.sqrt(1-u*u);return{n:[q*Math.cos(a),u,q*Math.sin(a)],h:.5+r()*.24}});
+    const ph=Array.from({length:4},()=>r()*6),ell=blobs([E([0,0,0],[1,.74,.84])]);
+    return radial(d=>{const e=ell(d);let rr=e;for(const P of N){const c=dot(d,P.n);if(c>.05)rr=Math.min(rr,P.h*e/c)}
+      return rr*(1+.014*Math.sin(19*d[0]+ph[0])*Math.sin(17*d[1]+ph[1])+.01*Math.sin(23*d[2]+13*d[0]+ph[2]))},44,60)},
+  sneaker:()=>{ // low-top sneaker: thick sole with an upturned toe, a padded collar round the ankle, a tongue and laces
+    const toe=m=>xf(m,([x,y,z])=>[x,y-.18*Math.max(0,x-.5)**2,z]);
+    const laces=[-.06,.12,.3,.46].map(x=>{const yt=.27-.31*Math.sqrt(Math.max(0,1-((x+.02)/.94)**2))+.035;return toe(tubeRaw(lineP([x,yt,-.2],[x+.05,yt-.01,.2]),6,t=>.03*endR(t,.25),8))});
+    const collar=move(xf(torusRaw(.25,.065,28,10),([x,y,z])=>[x*1.2,y-.12*x,z*.95]),-.52,-.22,0);
+    return combine(toe(sqRaw([0,.62,0],[1.08,.14,.42],4.5,0,20,36)),toe(sqRaw([-.02,.27,0],[.94,.31,.37],2.2,0,20,32)),
+      sqRaw([-.6,.08,0],[.36,.3,.37],2.6),collar,sqRaw([-.16,-.14,0],[.07,.2,.19],2.6,.6),...laces)},
   guitar:()=>combine(radialRaw(blobs([E([0,.5,0],[.72,.55,.2]),E([0,-.18,0],[.52,.42,.2])],(d,r)=>r*(1-.12*near(d,[0,-.1,-1],.08))),24,40),
     tubeRaw(lineP([0,-.45,0],[0,-1.4,0]),10,t=>.09*endR(t,.04),10),move(slabRaw([[-.15,0],[.15,0],[.18,-.4],[-.18,-.4]],.05),0,-1.37,0)),
   dino:()=>radial(blobs([E([.1,0,0],[.8,.48,.48]),E([-.72,-.58,0],[.55,.22,.22],.95),E([-1.12,-1.02,0],[.28,.18,.18]),E([1.05,.12,0],[.72,.18,.18],-.25),
