@@ -845,8 +845,8 @@ html,body{touch-action:manipulation}
 /* notifications: 14px headings and 13px body text, the same in every Dailycade game */
 #sban b,#wildBan b{font-size:.875rem}
 #sban small,#wildBan small{font-size:.82rem}
-#help #helpTut{height:60px;padding:0 16px;margin-bottom:-12px;border-radius:6px;font-size:1.05rem} /* above Got it, as tall, 16px between */
-#help .hsteps+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
+#help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
+#help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -960,9 +960,9 @@ html,body{touch-action:manipulation}
       <li style="--c:var(--mint)"><span class="sic2">4</span><span class="sl">Combine powers<small>Tap another card while one is still running. Their effects stack, up to 5 at once.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">5</span><span class="sl">Hold the line<small>Break every stone before it crosses the line, or it costs you health.</small></span></li>
     </ol>
+    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
     <div class="hwatch"><i>Watch for</i><ul class="slist" id="helpBonus"></ul></div>
     <div id="specials" hidden></div>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>

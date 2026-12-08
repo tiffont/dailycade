@@ -916,8 +916,8 @@ html,body{touch-action:manipulation}
 /* notifications: 14px headings and 13px body text, the same in every Dailycade game */
 #sban b,#wildBan b{font-size:.875rem}
 #sban small,#wildBan small{font-size:.82rem}
-#help #helpTut{height:60px;padding:0 16px;margin-bottom:-12px;border-radius:6px;font-size:1.05rem} /* above Got it, as tall, 16px between */
-#help .hsteps+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
+#help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
+#help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -1010,11 +1010,11 @@ html,body{touch-action:manipulation}
       <li style="--c:var(--pink)"><span class="sic2">3</span><span class="sl">It gets harder<small>They start still, then spin, tumble and come faster</small></span></li>
       <li style="--c:var(--pink)"><span class="sic2">4</span><span class="sl">Don't let it reach you<small>A red glow means it's about to. Miss and it scores 0</small></span></li>
     </ol>
+    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
     <div class="hwatch">
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20L20 4"/><path d="M7 7h4v4H7zM13 13h4v4h-4z"/></svg><span>Solid objects are scored by volume, so cut through the middle of the whole thing, not just what faces you.</span></p>
     </div>
     <div class="hwatch"><i>Grades</i><ul class="slist" id="helpGrades"></ul></div>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
