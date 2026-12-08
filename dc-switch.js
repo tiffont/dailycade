@@ -92,7 +92,7 @@
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
-    d.querySelector('#gmLeft').innerHTML=(left?'<span><b>'+left+' of '+L.length+'</b> daily challenges left today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>')
+    d.querySelector('#gmLeft').innerHTML=(!done?'<span><b>'+L.length+' daily challenges</b> today</span>':left?'<span><b>'+done+' of '+L.length+'</b> daily challenges done today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>') /* what's done, like the bar */
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
