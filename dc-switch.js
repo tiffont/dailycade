@@ -81,8 +81,8 @@
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
     const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
-    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Daily Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Daily Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
+    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
