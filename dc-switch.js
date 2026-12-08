@@ -33,8 +33,6 @@
   #gamesm .gst{flex:none;display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:rgba(255,255,255,.75);white-space:nowrap}
   #gamesm .gst.done{color:#9deba8}
   #gamesm .gst svg{width:16px;height:16px}
-  #gamesm .grow.here{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
-  #gamesm .grow.here .gst{color:rgba(255,255,255,.55);font-weight:600}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}`;
   let built=false;
@@ -56,11 +54,12 @@
     const hid=hidden(),list=d.querySelector('#gmList');list.innerHTML='';
     ALL.filter(([id])=>id===HERE||!hid.includes(id)).forEach(([id,name,tag,c])=>{
       const here=id===HERE,s=window.DCStreak?DCStreak.get(id):{};
-      const el=document.createElement(here?'div':'a');el.className='grow'+(here?' here':'');if(!here){el.href='/'+id;el.addEventListener('click',e=>{e.preventDefault();d.close();go('/'+id)})}
-      const status=here?'Playing now':s.today?(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+' today':'Play';
+      const el=document.createElement('a');el.className='grow';el.href='/'+id;
+      el.addEventListener('click',e=>{e.preventDefault();d.close();if(!here)go('/'+id)}); // the game you're in just closes the page
+      const status=s.today?(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+' today':'';
       el.innerHTML='<span class="gico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
         +'<span class="gmid"><b>'+name+'</b><span>'+tag+'</span></span>'
-        +'<span class="gst'+(!here&&s.today?' done':'')+'">'+status+(here?'':CHEV)+'</span>';
+        +'<span class="gst'+(s.today?' done':'')+'">'+status+CHEV+'</span>';
       list.appendChild(el);
     });
   }
