@@ -2770,7 +2770,7 @@ $('#resumeBtn').addEventListener('click',()=>{SFX.click();resume()});
 $('#exitBtn').addEventListener('click',()=>{SFX.click();quit()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pause(true)});
 addEventListener('pagehide',()=>pause(true));
-$('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
+$('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCSwitch){DCSwitch.open();return} /* the Dailycade Games page, with the same click as How to play and the trophy */ if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
 {const car=$('#hcar'),dots=[...$('#hdots').children];const on=()=>{const w=car.firstElementChild.getBoundingClientRect().width+12,n=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===Math.min(n,dots.length-1)))};car.addEventListener('scroll',on,{passive:true});on()} // How to play cards: dots follow the swipe
 const openHelp=()=>{$('#hcar').scrollLeft=0;$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}};

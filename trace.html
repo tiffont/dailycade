@@ -1581,7 +1581,7 @@ $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!PREVIEW&&w
   b.textContent='Link copied'; b.classList.add('copied'); clearTimeout(b._t);
   b._t=setTimeout(()=>{b.textContent='Challenge a friend';b.classList.remove('copied')},2000)});
 const DAILYCADE_URL='/';
-$('#siteBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();if(window.DCCrt)DCCrt.off(DAILYCADE_URL);else location.href=DAILYCADE_URL});
+$('#siteBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();if(window.DCSwitch){DCSwitch.open();return} /* the Dailycade Games page, with the same click as How to play and the trophy */ if(window.DCCrt)DCCrt.off(DAILYCADE_URL);else location.href=DAILYCADE_URL});
 let toastT;
 function raiseToast(){const t=$('#toast');try{if(t.matches(':popover-open')){t.hidePopover();t.showPopover()}}catch(e){}}
 function showToast(v){const t=$('#toast');$('#toastB').textContent=fmtN(v);try{if(!t.matches(':popover-open'))t.showPopover()}catch(e){}

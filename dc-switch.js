@@ -98,8 +98,9 @@
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
   function open(){const d=build();paint(d);track('switch_open');try{d.showModal()}catch(e){d.setAttribute('open','')}}
-  // the Dailycade button opens the switcher instead of leaving for the website (window capture: before the CRT's own link handler)
-  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#siteBtn,.hnav a[href="/"]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  // the games' own #siteBtn handlers play their click sound and call DCSwitch.open(); Dropface's menu link is caught here
+  // (window capture: before the CRT's own link handler)
+  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hnav a[href="/"]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     e.preventDefault();e.stopImmediatePropagation();open()},true);
 
   window.DCSwitch={open};

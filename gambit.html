@@ -2106,7 +2106,7 @@ $('#challengeBtn').addEventListener('click',async()=>{SFX.click();if(!LAB&&!PREV
   b.textContent='Link copied'; b.classList.add('copied'); clearTimeout(b._t); // green for a moment, then back to white
   b._t=setTimeout(()=>{b.textContent='Challenge a friend';b.classList.remove('copied')},2000)});
 const DAILYCADE_URL='/'; // placeholder: put the Dailycade website address here and the icon will go there
-$('#siteBtn').addEventListener('click',()=>{SFX.ensure();SFX.click(); if(DAILYCADE_URL){if(window.DCCrt)DCCrt.off(DAILYCADE_URL);else location.href=DAILYCADE_URL}});
+$('#siteBtn').addEventListener('click',()=>{SFX.ensure();SFX.click(); if(window.DCSwitch){DCSwitch.open();return} /* the Dailycade Games page, with the same click as How to play and the trophy */ if(DAILYCADE_URL){if(window.DCCrt)DCCrt.off(DAILYCADE_URL);else location.href=DAILYCADE_URL}});
 const SHARE_URL=location.origin+'/gambit'; // swap for your own domain (e.g. dailycade.gg/gambit) when it's hosted there
 async function shareCard(m){ // 1200x630 link-preview style card: who scored what, the logo card, a few falling bubbles
   try{await document.fonts.load('900 64px Archivo')}catch(e){}
