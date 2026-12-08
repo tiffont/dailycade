@@ -59,15 +59,15 @@
   const go=(url,game)=>{if(game)try{sessionStorage.setItem('dc.crton','1')}catch(e){} // the next game opens with the CRT turning on, as from the homepage
     if(window.DCCrt)DCCrt.off(url);else location.href=url};
 
-  // one game's row: picture, name (+ New), its streak (or what it is, if never played), today's score
+  // one game's row: picture, name (+ New), its streak, today's score
   function row(g,onGo){
-    const [id,name,tag,c]=g,s=st(id),played=(s.best||0)>0||s.today;
+    const [id,name,,c]=g,s=st(id);
     const el=document.createElement('a');el.className='dcsw-row';el.href='/'+id;
     el.addEventListener('click',e=>{e.preventDefault();onGo(id)});
-    const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):'No streak · best '+s.best;
+    const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):s.best?'No streak · best '+s.best:'No streak yet'; // every row shows the streak, like the homepage's
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
       +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
-      +(played?'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span>':'<span class="dcsw-sub">'+tag+'</span>')+'</span>'
+      +'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span></span>'
       +'<span class="dcsw-st'+(s.today?' done':'')+'">'+(s.today?(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+' today':'')+CHEV+'</span>';
     return el;
   }
