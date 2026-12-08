@@ -202,6 +202,16 @@ const OBJECTS={
   gem:()=>lathe([[0,-.62],[.52,-.62],[.86,-.3],[.9,-.24],[0,1.0]],10), // ten flat facets
   planet:()=>{const t=.42,c=Math.cos(t),s=Math.sin(t); // a ball with a tilted ring round it
     return combine(radialRaw(()=>.62,20,28),xf(torusRaw(1.02,.11,44,8),([x,y,z])=>{y*=.28;return[x*c-y*s,x*s+y*c,z]}))},
+  // finale, added Dec 8: a pineapple, a bumpy diamond-cut body under a crown of tilted leaves
+  pineapple:()=>{
+    const body=radialRaw(d=>{const r=farExit(d,E([0,.3,0],[.56,.72,.56])),th=Math.acos(Math.max(-1,Math.min(1,-d[1]))),ph=angOf(d);
+      return r*(1+.05*Math.abs(Math.sin(6*ph+5*th))*Math.abs(Math.sin(6*ph-5*th)))},30,40);
+    const leaf=(a,tilt,len)=>xf(radialRaw(blobs([E([0,0,0],[.09,len,.035])]),10,12),([x,y,z])=>{
+      y-=len;const ct=Math.cos(tilt),st=Math.sin(tilt);let x2=x*ct-y*st,y2=x*st+y*ct;const ca=Math.cos(a),sa=Math.sin(a);
+      return[x2*ca-z*sa,y2-.32,x2*sa+z*ca]});
+    const leaves=[];for(let k=0;k<7;k++)leaves.push(leaf(k/7*2*Math.PI,.38+.12*(k%2),.42-.06*(k%2)));
+    leaves.push(leaf(0,.05,.5),leaf(Math.PI,.08,.46));
+    return combine(body,...leaves)},
   dragonegg:()=>radial(d=>{const r=farExit(d,E([0,.08,0],[.7,1,.7])),th=Math.acos(Math.max(-1,Math.min(1,-d[1]))),ph=angOf(d);
     return r*(1+.045*Math.abs(Math.sin(8*ph+4*th))*Math.abs(Math.sin(9*th)))},36,48),
 };
@@ -212,13 +222,13 @@ const OBJ_COLOR={vase:'#7cc8ff',pawn:'#ece7de',bell:'#f2c14e',apple:'#ff7a6b',pe
   bulb:'#fff2a8',mug:'#9deba8',boot:'#f2c14e',carrot:'#ff9f5a',banana:'#f6d75e',
   teapot:'#7cc8ff',whale:'#6e8bff',rock:'#b9b2a6',sneaker:'#ff8ad8',guitar:'#d08a4e',dino:'#9deba8',cat:'#c9c4bc',octopus:'#c49bff',cloud:'#eef2f6',cactus:'#6fcf7f',
   bust:'#e9e3d8',moai:'#a59d92',anchor:'#a9bccf',crown:'#f6d77a',dragonegg:'#4fd8c8',
-  bottle:'#7fd4b0',gem:'#7cc8ff',planet:'#f2c14e',
+  bottle:'#7fd4b0',gem:'#7cc8ff',planet:'#f2c14e',pineapple:'#f2c14e',
   pie:'#e0a15a',cranberry:'#b3263e',cornbread:'#e8b64c',drumstick:'#c98445',pilgrimhat:'#4a4a52',turkey:'#c98445'};
 const OBJ_NAMES={vase:'Vase',pawn:'Pawn',bell:'Bell',apple:'Apple',pear:'Pear',spintop:'Top',cupcake:'Cupcake',donut:'Donut',egg:'Egg',pin:'Bowling pin',hourglass:'Hourglass',lamp:'Lamp',trophy:'Trophy',acorn:'Acorn',onion:'Onion',
   mushroom:'Mushroom',duck:'Duck',fish:'Fish',lemon:'Lemon',pumpkin:'Pumpkin',pepper:'Pepper',snail:'Snail',icecream:'Ice cream',rocket:'Rocket',sailboat:'Sailboat',bulb:'Light bulb',mug:'Mug',boot:'Boot',carrot:'Carrot',banana:'Banana',
   teapot:'Teapot',whale:'Whale',rock:'Rock',sneaker:'Sneaker',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
   bust:'Bust',moai:'Moai',anchor:'Anchor',crown:'Crown',dragonegg:'Dragon egg',
-  bottle:'Bottle',gem:'Gem',planet:'Planet',
+  bottle:'Bottle',gem:'Gem',planet:'Planet',pineapple:'Pineapple',
   pie:'Pumpkin pie',cranberry:'Cranberry sauce',cornbread:'Cornbread',drumstick:'Drumstick',pilgrimhat:'Pilgrim hat',turkey:'Turkey'};
 /* holiday packs: on these dates (the player's local date) every game, daily and single player, uses only these ten objects.
    Holiday objects never show up on other days. 'last' (optional) is always the tenth object; the rest are shuffled. */
@@ -226,7 +236,7 @@ const THEMES={'2026-11-26':{name:'Thanksgiving',emoji:'🦃',objects:['turkey','
 const TIER_EASY=['vase','pawn','bell','apple','pear','spintop','cupcake','donut','egg','pin','hourglass','lamp','trophy','acorn','onion','bottle'];
 const TIER_MED=['mushroom','duck','fish','lemon','pumpkin','pepper','snail','icecream','rocket','sailboat','bulb','mug','boot','carrot','banana','gem'];
 const TIER_HARD=['teapot','whale','rock','sneaker','guitar','dino','cat','octopus','cloud','cactus','planet'];
-const TIER_FINALE=['bust','moai','anchor','crown','dragonegg'];
+const TIER_FINALE=['bust','moai','anchor','crown','dragonegg','pineapple'];
 
 window.SLICE_LIB={OBJECTS,OBJ_COLOR,OBJ_NAMES,TIER_EASY,TIER_MED,TIER_HARD,TIER_FINALE,THEMES};
 })();
