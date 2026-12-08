@@ -48,7 +48,7 @@
   .dcsw-stk.hot{color:#ff9f5a}
   .dcsw-st{flex:none;display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:rgba(255,255,255,.75);white-space:nowrap}
   .dcsw-st.done{color:rgba(255,255,255,.75)}
-  .dcsw-sc{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent} /* today's score in the daily challenge colors */
+  .dcsw-sc{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff} /* today's score */
   .dcsw-st svg{width:16px;height:16px}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}
