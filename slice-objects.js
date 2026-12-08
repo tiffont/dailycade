@@ -153,8 +153,11 @@ const OBJECTS={
     return radial(d=>{const e=ell(d);let rr=e;for(const P of N){const c=dot(d,P.n);if(c>.05)rr=Math.min(rr,P.h*e/c)}
       return rr*(1+.014*Math.sin(19*d[0]+ph[0])*Math.sin(17*d[1]+ph[1])+.01*Math.sin(23*d[2]+13*d[0]+ph[2]))},44,60)},
   ladder:()=>combine( // wooden ladder: two square rails and five round rungs
-    ...[-.44,.44].map(x=>{const a=.075,b=1.1,c=.1,V=[[-a,-b,-c],[a,-b,-c],[a,b,-c],[-a,b,-c],[-a,-b,c],[a,-b,c],[a,b,c],[-a,b,c]].map(([u,v,w])=>[u+x,v,w]);
-      return{V,F:[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]].map(idx=>({idx,cap:false}))}}),
+    ...[-.44,.44].map(x=>{ // square rails, cut into short pieces so the rungs draw in the right order against them
+      const a=.075,c=.1,n=22,V=[],F=[],ys=Array.from({length:n+1},(_,i)=>-1.1+2.2*i/n),sq=[[-a,-c],[a,-c],[a,c],[-a,c]];
+      ys.forEach(y=>sq.forEach(([u,w])=>V.push([x+u,y,w])));
+      for(let i=0;i<n;i++)for(let k=0;k<4;k++){const k2=(k+1)%4;F.push({idx:[i*4+k,i*4+k2,(i+1)*4+k2,(i+1)*4+k],cap:false})}
+      F.push({idx:[3,2,1,0],cap:false},{idx:[n*4,n*4+1,n*4+2,n*4+3],cap:false});return{V,F}}),
     ...[-.8,-.4,0,.4,.8].map(y=>tubeRaw(lineP([-.46,y,0],[.46,y,0]),10,t=>.05*endR(t,.06),12))),
   guitar:()=>combine(radialRaw(blobs([E([0,.5,0],[.72,.55,.2]),E([0,-.18,0],[.52,.42,.2])],(d,r)=>r*(1-.12*near(d,[0,-.1,-1],.08))),24,40),
     tubeRaw(lineP([0,-.45,0],[0,-1.4,0]),10,t=>.09*endR(t,.04),10),move(slabRaw([[-.15,0],[.15,0],[.18,-.4],[-.18,-.4]],.05),0,-1.37,0)),
