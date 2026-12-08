@@ -40,7 +40,7 @@
   .dcsw-ico{position:relative;flex:none;width:45px;height:45px;border-radius:50%;background:var(--c);overflow:hidden}
   .dcsw-ico img{position:absolute;left:50%;top:5px;width:35px;height:auto;transform:translateX(-50%) rotate(-6deg)}
   .dcsw-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .dcsw-mid b{display:flex;align-items:center;gap:8px;font-family:var(--font-wide,inherit);font-stretch:125%;font-weight:800;font-size:1rem;letter-spacing:.01em;text-transform:uppercase}
+  .dcsw-mid b{display:flex;align-items:center;gap:8px;font-family:var(--font-wide,inherit);font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.01em;text-transform:uppercase}
   .dcsw-new{padding:2px 7px;border-radius:999px;background:#9deba8;color:#000;font-family:system-ui,sans-serif;font-stretch:100%;font-size:.65rem;font-weight:800;letter-spacing:.04em}
   .dcsw-sub{color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35}
   .dcsw-stk{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.6);font-size:.85rem;font-weight:600}
@@ -81,8 +81,8 @@
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
     const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
-    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Daily Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
+    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Daily Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
@@ -91,7 +91,7 @@
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
-    d.querySelector('#gmLeft').innerHTML=(left?'<span><b>'+left+' of '+L.length+'</b> dailies left today</span>':'<span><b>All '+L.length+' dailies</b> done today</span>')
+    d.querySelector('#gmLeft').innerHTML=(left?'<span><b>'+left+' of '+L.length+'</b> daily challenges left today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>')
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%"></i></span>';
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
