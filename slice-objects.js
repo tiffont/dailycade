@@ -138,9 +138,7 @@ const OBJECTS={
   bulb:()=>lathe([[0,-1.1],[.4,-1.05],[.68,-.8],[.75,-.45],[.62,-.1],[.38,.2],[.32,.4],[.35,.45],[.3,.5],[.35,.55],[.3,.6],[.35,.65],[.28,.8],[.12,.95],[0,.96]],32),
   mug:()=>combine(latheRaw([[0,-.8],[.6,-.8],[.62,-.75],[.6,.75],[.55,.8],[0,.8]],32),
     tubeRaw(t=>{const a=-Math.PI/2+t*Math.PI;return[.6+.38*Math.cos(a),.42*Math.sin(a)*1.1,0]},14,t=>.09*endR(t,.06),10)),
-  boot:()=>combine( // rain boot: tall shaft with a rolled cuff, a sloped instep down to a rounded toe, a sole with a lip and a heel block
-    sqRaw([-.38,-.12,0],[.4,.76,.35],3.2),sqRaw([-.38,-.9,0],[.44,.09,.39],4,0,14,22),sqRaw([-.12,.36,0],[.52,.3,.34],2.3,.62),
-    sqRaw([.1,.6,0],[.8,.24,.35],2.4),sqRaw([.06,.88,0],[.96,.08,.4],5),sqRaw([-.6,.8,0],[.3,.15,.37],6,0,14,22)),
+  sock:()=>combine(move(radialRaw(blobs([E([0,0,0],[.42,.85,.42]),E([0,-.85,0],[.46,.1,.46]),E([.1,.55,0],[.42,.3,.4])]),28,32),-.3,-.12,0),move(radialRaw(blobs([E([0,0,0],[.72,.3,.42]),E([.32,.04,0],[.45,.26,.38])],null,.06),24,36),.15,.5,0)),
   carrot:()=>combine(latheRaw([[0,-.95],[.2,-.95],[.34,-.8],[.36,-.55],[.3,-.1],[.2,.4],[.1,.85],[0,1.15]],28),
     ...[-.5,0,.5].map(a=>tubeRaw(t=>[Math.sin(a)*.5*t,-.9-.55*t,Math.cos(a)*.08*t],8,t=>.06*endR(t,.15),8))),
   banana:()=>combine(tubeRaw(arc(0,-.9,1.5,Math.PI*.22,Math.PI*.78),30,t=>.24*Math.pow(Math.sin(Math.PI*t),.6),14),
@@ -154,12 +152,10 @@ const OBJECTS={
     const ph=Array.from({length:4},()=>r()*6),ell=blobs([E([0,0,0],[1,.74,.84])]);
     return radial(d=>{const e=ell(d);let rr=e;for(const P of N){const c=dot(d,P.n);if(c>.05)rr=Math.min(rr,P.h*e/c)}
       return rr*(1+.014*Math.sin(19*d[0]+ph[0])*Math.sin(17*d[1]+ph[1])+.01*Math.sin(23*d[2]+13*d[0]+ph[2]))},44,60)},
-  sneaker:()=>{ // low-top sneaker: thick sole with an upturned toe, a padded collar round the ankle, a tongue and laces
-    const toe=m=>xf(m,([x,y,z])=>[x,y-.18*Math.max(0,x-.5)**2,z]);
-    const laces=[-.06,.12,.3,.46].map(x=>{const yt=.27-.31*Math.sqrt(Math.max(0,1-((x+.02)/.94)**2))+.035;return toe(tubeRaw(lineP([x,yt,-.2],[x+.05,yt-.01,.2]),6,t=>.03*endR(t,.25),8))});
-    const collar=move(xf(torusRaw(.25,.065,28,10),([x,y,z])=>[x*1.2,y-.12*x,z*.95]),-.52,-.22,0);
-    return combine(toe(sqRaw([0,.62,0],[1.08,.14,.42],4.5,0,20,36)),toe(sqRaw([-.02,.27,0],[.94,.31,.37],2.2,0,20,32)),
-      sqRaw([-.6,.08,0],[.36,.3,.37],2.6),collar,sqRaw([-.16,-.14,0],[.07,.2,.19],2.6,.6),...laces)},
+  ladder:()=>combine( // wooden ladder: two square rails and five round rungs
+    ...[-.44,.44].map(x=>{const a=.075,b=1.1,c=.1,V=[[-a,-b,-c],[a,-b,-c],[a,b,-c],[-a,b,-c],[-a,-b,c],[a,-b,c],[a,b,c],[-a,b,c]].map(([u,v,w])=>[u+x,v,w]);
+      return{V,F:[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]].map(idx=>({idx,cap:false}))}}),
+    ...[-.8,-.4,0,.4,.8].map(y=>tubeRaw(lineP([-.46,y,0],[.46,y,0]),10,t=>.05*endR(t,.06),12))),
   guitar:()=>combine(radialRaw(blobs([E([0,.5,0],[.72,.55,.2]),E([0,-.18,0],[.52,.42,.2])],(d,r)=>r*(1-.12*near(d,[0,-.1,-1],.08))),24,40),
     tubeRaw(lineP([0,-.45,0],[0,-1.4,0]),10,t=>.09*endR(t,.04),10),move(slabRaw([[-.15,0],[.15,0],[.18,-.4],[-.18,-.4]],.05),0,-1.37,0)),
   dino:()=>radial(blobs([E([.1,0,0],[.8,.48,.48]),E([-.72,-.58,0],[.55,.22,.22],.95),E([-1.12,-1.02,0],[.28,.18,.18]),E([1.05,.12,0],[.72,.18,.18],-.25),
@@ -235,14 +231,14 @@ const OBJECTS={
 const OBJ_COLOR={vase:'#7cc8ff',pawn:'#ece7de',bell:'#f2c14e',apple:'#ff7a6b',pear:'#c9dc6a',spintop:'#ff8ad8',cupcake:'#ff8ad8',donut:'#e8a96a',egg:'#f1e6d0',pin:'#f3f1ec',
   hourglass:'#c49bff',lamp:'#f6d77a',trophy:'#f2c14e',acorn:'#b58250',onion:'#c98bd6',
   mushroom:'#ff7a6b',duck:'#f2c14e',fish:'#ff9f5a',lemon:'#f6e05e',pumpkin:'#ff9f5a',pepper:'#e5484d',snail:'#c9a27a',icecream:'#f8c0d8',rocket:'#e9e9ef',sailboat:'#7cc8ff',
-  bulb:'#fff2a8',mug:'#9deba8',boot:'#f2c14e',carrot:'#ff9f5a',banana:'#f6d75e',
-  teapot:'#7cc8ff',whale:'#6e8bff',rock:'#b9b2a6',sneaker:'#ff8ad8',guitar:'#d08a4e',dino:'#9deba8',cat:'#c9c4bc',octopus:'#c49bff',cloud:'#eef2f6',cactus:'#6fcf7f',
+  bulb:'#fff2a8',mug:'#9deba8',sock:'#f2c14e',carrot:'#ff9f5a',banana:'#f6d75e',
+  teapot:'#7cc8ff',whale:'#6e8bff',rock:'#b9b2a6',ladder:'#c98b52',guitar:'#d08a4e',dino:'#9deba8',cat:'#c9c4bc',octopus:'#c49bff',cloud:'#eef2f6',cactus:'#6fcf7f',
   bust:'#e9e3d8',moai:'#a59d92',anchor:'#a9bccf',crown:'#f6d77a',dragonegg:'#4fd8c8',
   bottle:'#7fd4b0',gem:'#7cc8ff',planet:'#f2c14e',pineapple:'#f2c14e',
   pie:'#e0a15a',cranberry:'#b3263e',cornbread:'#e8b64c',drumstick:'#c98445',pilgrimhat:'#4a4a52',turkey:'#c98445'};
 const OBJ_NAMES={vase:'Vase',pawn:'Pawn',bell:'Bell',apple:'Apple',pear:'Pear',spintop:'Top',cupcake:'Cupcake',donut:'Donut',egg:'Egg',pin:'Bowling pin',hourglass:'Hourglass',lamp:'Lamp',trophy:'Trophy',acorn:'Acorn',onion:'Onion',
-  mushroom:'Mushroom',duck:'Duck',fish:'Fish',lemon:'Lemon',pumpkin:'Pumpkin',pepper:'Pepper',snail:'Snail',icecream:'Ice cream',rocket:'Rocket',sailboat:'Sailboat',bulb:'Light bulb',mug:'Mug',boot:'Boot',carrot:'Carrot',banana:'Banana',
-  teapot:'Teapot',whale:'Whale',rock:'Rock',sneaker:'Sneaker',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
+  mushroom:'Mushroom',duck:'Duck',fish:'Fish',lemon:'Lemon',pumpkin:'Pumpkin',pepper:'Pepper',snail:'Snail',icecream:'Ice cream',rocket:'Rocket',sailboat:'Sailboat',bulb:'Light bulb',mug:'Mug',sock:'Sock',carrot:'Carrot',banana:'Banana',
+  teapot:'Teapot',whale:'Whale',rock:'Rock',ladder:'Wooden ladder',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
   bust:'Bust',moai:'Moai',anchor:'Anchor',crown:'Crown',dragonegg:'Dragon egg',
   bottle:'Bottle',gem:'Gem',planet:'Planet',pineapple:'Pineapple',
   pie:'Pumpkin pie',cranberry:'Cranberry sauce',cornbread:'Cornbread',drumstick:'Drumstick',pilgrimhat:'Pilgrim hat',turkey:'Turkey'};
@@ -250,8 +246,8 @@ const OBJ_NAMES={vase:'Vase',pawn:'Pawn',bell:'Bell',apple:'Apple',pear:'Pear',s
    Holiday objects never show up on other days. 'last' (optional) is always the tenth object; the rest are shuffled. */
 const THEMES={'2026-11-26':{name:'Thanksgiving',emoji:'🦃',objects:['turkey','pie','cranberry','drumstick','pilgrimhat','pumpkin','acorn','apple','cornbread','carrot'],last:'cranberry'}};
 const TIER_EASY=['vase','pawn','bell','apple','pear','spintop','cupcake','donut','egg','pin','hourglass','lamp','trophy','acorn','onion','bottle'];
-const TIER_MED=['mushroom','duck','fish','lemon','pumpkin','pepper','snail','icecream','rocket','sailboat','bulb','mug','boot','carrot','banana','gem'];
-const TIER_HARD=['teapot','whale','rock','sneaker','guitar','dino','cat','octopus','cloud','cactus','planet'];
+const TIER_MED=['mushroom','duck','fish','lemon','pumpkin','pepper','snail','icecream','rocket','sailboat','bulb','mug','sock','carrot','banana','gem'];
+const TIER_HARD=['teapot','whale','rock','ladder','guitar','dino','cat','octopus','cloud','cactus','planet'];
 const TIER_FINALE=['bust','moai','anchor','crown','dragonegg','pineapple'];
 
 window.SLICE_LIB={OBJECTS,OBJ_COLOR,OBJ_NAMES,TIER_EASY,TIER_MED,TIER_HARD,TIER_FINALE,THEMES};
