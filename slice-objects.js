@@ -197,6 +197,11 @@ const OBJECTS={
     rings.push(Array.from({length:m},()=>[0,.5,0]));
     const balls=[];for(let k=0;k<5;k++){const a=(k+.5)/5*2*Math.PI;balls.push(move(radialRaw(d=>.09,8,10),.9*Math.cos(a)*.86,-.95,.9*Math.sin(a)*.86))}
     return combine(gridRaw(rings),...balls)},
+  // added Dec 8: a bottle (easy), a cut gem (medium), a ringed planet (hard)
+  bottle:()=>lathe([[0,-1.2],[.13,-1.2],[.13,-1.0],[.15,-.95],[.15,-.7],[.2,-.55],[.38,-.32],[.46,-.08],[.47,.85],[.44,.95],[.36,1.0],[0,1.0]],32),
+  gem:()=>lathe([[0,-.62],[.52,-.62],[.86,-.3],[.9,-.24],[0,1.0]],10), // ten flat facets
+  planet:()=>{const t=.42,c=Math.cos(t),s=Math.sin(t); // a ball with a tilted ring round it
+    return combine(radialRaw(()=>.62,20,28),xf(torusRaw(1.02,.11,44,8),([x,y,z])=>{y*=.28;return[x*c-y*s,x*s+y*c,z]}))},
   dragonegg:()=>radial(d=>{const r=farExit(d,E([0,.08,0],[.7,1,.7])),th=Math.acos(Math.max(-1,Math.min(1,-d[1]))),ph=angOf(d);
     return r*(1+.045*Math.abs(Math.sin(8*ph+4*th))*Math.abs(Math.sin(9*th)))},36,48),
 };
@@ -207,18 +212,20 @@ const OBJ_COLOR={vase:'#7cc8ff',pawn:'#ece7de',bell:'#f2c14e',apple:'#ff7a6b',pe
   bulb:'#fff2a8',mug:'#9deba8',boot:'#f2c14e',carrot:'#ff9f5a',banana:'#f6d75e',
   teapot:'#7cc8ff',whale:'#6e8bff',rock:'#b9b2a6',sneaker:'#ff8ad8',guitar:'#d08a4e',dino:'#9deba8',cat:'#c9c4bc',octopus:'#c49bff',cloud:'#eef2f6',cactus:'#6fcf7f',
   bust:'#e9e3d8',moai:'#a59d92',anchor:'#a9bccf',crown:'#f6d77a',dragonegg:'#4fd8c8',
+  bottle:'#7fd4b0',gem:'#7cc8ff',planet:'#f2c14e',
   pie:'#e0a15a',cranberry:'#b3263e',cornbread:'#e8b64c',drumstick:'#c98445',pilgrimhat:'#4a4a52',turkey:'#c98445'};
 const OBJ_NAMES={vase:'Vase',pawn:'Pawn',bell:'Bell',apple:'Apple',pear:'Pear',spintop:'Top',cupcake:'Cupcake',donut:'Donut',egg:'Egg',pin:'Bowling pin',hourglass:'Hourglass',lamp:'Lamp',trophy:'Trophy',acorn:'Acorn',onion:'Onion',
   mushroom:'Mushroom',duck:'Duck',fish:'Fish',lemon:'Lemon',pumpkin:'Pumpkin',pepper:'Pepper',snail:'Snail',icecream:'Ice cream',rocket:'Rocket',sailboat:'Sailboat',bulb:'Light bulb',mug:'Mug',boot:'Boot',carrot:'Carrot',banana:'Banana',
   teapot:'Teapot',whale:'Whale',rock:'Rock',sneaker:'Sneaker',guitar:'Guitar',dino:'Dinosaur',cat:'Cat',octopus:'Octopus',cloud:'Cloud',cactus:'Cactus',
   bust:'Bust',moai:'Moai',anchor:'Anchor',crown:'Crown',dragonegg:'Dragon egg',
+  bottle:'Bottle',gem:'Gem',planet:'Planet',
   pie:'Pumpkin pie',cranberry:'Cranberry sauce',cornbread:'Cornbread',drumstick:'Drumstick',pilgrimhat:'Pilgrim hat',turkey:'Turkey'};
 /* holiday packs: on these dates (the player's local date) every game, daily and single player, uses only these ten objects.
    Holiday objects never show up on other days. 'last' (optional) is always the tenth object; the rest are shuffled. */
 const THEMES={'2026-11-26':{name:'Thanksgiving',emoji:'🦃',objects:['turkey','pie','cranberry','drumstick','pilgrimhat','pumpkin','acorn','apple','cornbread','carrot'],last:'cranberry'}};
-const TIER_EASY=['vase','pawn','bell','apple','pear','spintop','cupcake','donut','egg','pin','hourglass','lamp','trophy','acorn','onion'];
-const TIER_MED=['mushroom','duck','fish','lemon','pumpkin','pepper','snail','icecream','rocket','sailboat','bulb','mug','boot','carrot','banana'];
-const TIER_HARD=['teapot','whale','rock','sneaker','guitar','dino','cat','octopus','cloud','cactus'];
+const TIER_EASY=['vase','pawn','bell','apple','pear','spintop','cupcake','donut','egg','pin','hourglass','lamp','trophy','acorn','onion','bottle'];
+const TIER_MED=['mushroom','duck','fish','lemon','pumpkin','pepper','snail','icecream','rocket','sailboat','bulb','mug','boot','carrot','banana','gem'];
+const TIER_HARD=['teapot','whale','rock','sneaker','guitar','dino','cat','octopus','cloud','cactus','planet'];
 const TIER_FINALE=['bust','moai','anchor','crown','dragonegg'];
 
 window.SLICE_LIB={OBJECTS,OBJ_COLOR,OBJ_NAMES,TIER_EASY,TIER_MED,TIER_HARD,TIER_FINALE,THEMES};
