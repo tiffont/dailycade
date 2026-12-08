@@ -52,7 +52,12 @@
   .dcsw-st svg{width:16px;height:16px}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}
-  #gamesm.dfm .howbody{display:flex;flex-direction:column;gap:16px}
+  /* Dropface's version: same spacing as the other games' pages, and the list scrolls under a fixed header */
+  #gamesm.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
+  #gamesm.dfm .x svg{width:20px;height:20px}
+  #gamesm.dfm .mhead{flex:none;padding:16px 16px 10px 24px;border-bottom:0}
+  @media (max-width:600px){#gamesm.dfm .mhead{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+  #gamesm.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:28px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
   #gamesm.dfm .ghome{width:100%}`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
   const go=(url,game)=>{if(game)try{sessionStorage.setItem('dc.crton','1')}catch(e){} // the next game opens with the CRT turning on, as from the homepage
@@ -82,7 +87,7 @@
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
     const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
-    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
+    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
     else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
