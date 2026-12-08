@@ -28,13 +28,13 @@
   #gamesm.sumv{background:var(--bg);width:min(440px,calc(var(--appw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   @media (max-width:600px){#gamesm.sumv{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
     #gamesm .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}#gamesm .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}}
-  @media (min-width:600px) and (min-aspect-ratio:4/5){#gamesm.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:16px;box-shadow:none}}
+  @media (min-width:600px) and (min-aspect-ratio:4/5){#gamesm.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:12px;box-shadow:none}}
   #gamesm .gleft{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 0 -4px;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
   #gamesm .gleft b{color:#fff}
   #gamesm .gbar{position:relative;width:100%;height:5.33px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden} /* today's dailies done, as a share of the bar */
   #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e) left/var(--full,100%) 100% no-repeat;border-radius:3px;transition:width .4s ease} /* the daily challenge colors, spread over the whole bar */
   .dcsw-list{display:flex;flex-direction:column;gap:10px}
-  .dcsw-row{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
+  .dcsw-row{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
   a.dcsw-row:hover,a.dcsw-row:focus-visible{background:rgba(255,255,255,.09)}
   a.dcsw-row:active{transform:scale(.99)}
   .dcsw-ico{position:relative;flex:none;width:45px;height:45px;border-radius:50%;background:var(--c);overflow:hidden}

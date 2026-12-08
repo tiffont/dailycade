@@ -88,8 +88,8 @@ canvas{display:block;width:100%}
 .slot.land.freefall{background:var(--fg)} .slot.land.freefall b{color:#141515}
 .slot.land.bonus{background:var(--gold)} .slot.land.bonus b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#2a1e06}
 .slot.land.v100,.slot.land.v10,.slot.land.v1,.slot.land.bomb,.slot.land.x10,.slot.land.split,.slot.land.portal,.slot.land.rewind,.slot.land.trip,.slot.land.half,.slot.land.aim,.slot.land.magnet,.slot.land.freefall,.slot.land.bonus{outline:0}
-.howto{background:var(--panel);border-radius:16px}
-.howto summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px}
+.howto{background:var(--panel);border-radius:12px}
+.howto summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:12px}
 .howto summary::-webkit-details-marker{display:none}
 .howto summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .howto h2{margin:0;font-size:1rem;font-weight:600}
@@ -167,7 +167,7 @@ canvas{display:block;width:100%}
 .icon{width:38px;height:38px;border:0;border-radius:50%;background:var(--panel);color:var(--fg);cursor:pointer;display:grid;place-items:center;padding:0}
 .icon svg{width:20px;height:20px}
 .icon:disabled{opacity:.4;cursor:default}
-.modal{border:0;padding:0;background:var(--panel);color:var(--fg);border-radius:18px;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto}
+.modal{border:0;padding:0;background:var(--panel);color:var(--fg);border-radius:12px;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto}
 .modal::backdrop{background:rgba(0,0,0,.65)}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:16px;position:sticky;top:0;background:var(--panel);z-index:1;border-bottom:1px solid var(--panel2)}
 .mhead h2{margin:0;font-size:1.05rem;font-weight:600}
@@ -230,7 +230,7 @@ body.dftut #dayBtn,body.dftut #dpause,body.dftut #openHow{visibility:hidden}
 .leave .confirmrow{gap:12px;margin-top:4px}
 .leave .confirmrow .chip{font-size:.95rem;font-weight:500;padding:11px 18px;border-radius:12px}
 .chip:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-@media (max-width:600px){ .modal.small{height:fit-content;max-height:none;margin:auto 0 0;border-radius:20px 20px 0 0} }
+@media (max-width:600px){ .modal.small{height:fit-content;max-height:none;margin:auto 0 0;border-radius:12px 12px 0 0} }
 /* pop-ups focus their close button on open; show that focus as a lighter fill, never a mint ring */
 .modal .x:focus,.modal .x:focus-visible{outline:none}
 .modal .x:focus-visible{background:#3A3D3C}
@@ -292,7 +292,7 @@ body.dftut #dayBtn,body.dftut #dpause,body.dftut #openHow{visibility:hidden}
   .modal{width:100%;max-width:100%;height:100%;max-height:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
   .modal[open]{animation:sheetUp .32s cubic-bezier(.2,.8,.2,1)}
   .modal.closing{animation:sheetDown .22s ease-in forwards}
-  .modal.small{height:fit-content;max-height:none;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))} /* short confirm sheets hug their content */
+  .modal.small{height:fit-content;max-height:none;margin:auto 0 0;border-radius:12px 12px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))} /* short confirm sheets hug their content */
   .modal[open]::backdrop{animation:fadeIn .32s ease-out}
   .mhead{padding-top:calc(22px + env(safe-area-inset-top,0px))}
   .mhead::before{content:"";position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--panel2)}
@@ -301,7 +301,7 @@ body.dftut #dayBtn,body.dftut #dpause,body.dftut #openHow{visibility:hidden}
 @keyframes sheetDown{to{transform:translateY(100%)}}
 @keyframes fadeIn{from{opacity:0}}
 @media (prefers-reduced-motion: reduce){.modal[open],.modal.closing,.modal[open]::backdrop{animation:none}}
-.daybar{display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:14px;padding:12px 14px}
+.daybar{display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:12px;padding:12px 14px}
 .dayhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .daystats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:10px}
 .daystats>div{position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 10px;min-width:0}
@@ -437,7 +437,7 @@ html,body{background:#000}
 .tabs button[aria-selected="true"]{background:#2a2a2a}
 .lb li{background:var(--panel)}
 /* toast: floating glass */
-.toast{z-index:45;border-radius:14px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--glass-edge-strong),0 12px 32px rgba(0,0,0,.45)}
+.toast{z-index:45;border-radius:12px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--glass-edge-strong),0 12px 32px rgba(0,0,0,.45)}
 .toast small{font-family:var(--font-wide);font-stretch:125%;font-weight:900;letter-spacing:.08em;font-size:.6rem}
 .toast b{font-family:var(--font-wide);font-stretch:125%;font-weight:900}
 .chip.danger{border-radius:6px}
@@ -495,7 +495,7 @@ body.athome{overflow:hidden}
 /* ---- tube TV overlay over everything ---- */
 .crt{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;opacity:.56;margin:0;padding:0;border:0;background:none;width:auto;height:auto;max-width:none;max-height:none;color:inherit}
 .crt:popover-open{display:block}
-@media (min-width:600px) and (min-aspect-ratio:4/5){.crt:popover-open{inset:0;width:var(--appw);height:var(--apph);margin:auto;border-radius:16px}} /* the overlay sits on the phone frame, not the grey around it */
+@media (min-width:600px) and (min-aspect-ratio:4/5){.crt:popover-open{inset:0;width:var(--appw);height:var(--apph);margin:auto;border-radius:12px}} /* the overlay sits on the phone frame, not the grey around it */
 .crt::before{content:"";position:absolute;inset:0;
   background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),
     repeating-linear-gradient(to right,rgba(255,0,60,.035) 0 1px,rgba(0,255,120,.03) 1px 2px,rgba(0,90,255,.035) 2px 3px);
@@ -521,12 +521,12 @@ body.athome{overflow:hidden}
   :root{--apph:min(calc(100dvh - 48px),932px);--appw:calc(var(--apph) * 9 / 19.5)}
   html{background:#2b2c2c!important;height:100%;overflow:hidden}
   body{position:relative;width:var(--appw)!important;height:var(--apph)!important;margin:calc((100dvh - var(--apph)) / 2) auto 0!important;padding:0!important;
-    border-radius:16px;overflow:hidden;transform:translateZ(0);box-shadow:0 18px 50px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.25)}
+    border-radius:12px;overflow:hidden;transform:translateZ(0);box-shadow:0 18px 50px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.25)}
   #scroller{position:absolute;inset:0;max-width:none;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 16px;scrollbar-width:none}
   #scroller::-webkit-scrollbar{display:none}
   /* pages fill the phone; short confirm sheets sit at its bottom */
-  .modal{width:var(--appw);max-width:none;height:var(--apph);max-height:none;margin:auto;border-radius:16px}
-  .modal.small{height:fit-content;margin:auto auto calc((100dvh - var(--apph)) / 2);border-radius:20px 20px 16px 16px}
+  .modal{width:var(--appw);max-width:none;height:var(--apph);max-height:none;margin:auto;border-radius:12px}
+  .modal.small{height:fit-content;margin:auto auto calc((100dvh - var(--apph)) / 2);border-radius:12px 12px 12px 12px}
 }
 .hlogo{font-size:clamp(26px,calc((min(var(--appw),488px) - 48px - 40px) / 7.3),42.9px)}
 /* no achievements circle in the headers: achievements open from the summary */
@@ -648,7 +648,7 @@ body.dropping .barspace{height:16px} /* the controls are off screen, so the boar
 #dayStats>div[hidden]{display:none!important}
 /* the score tray: a sticky glass panel at the top; the boards scroll behind it */
 /* slot-picking cue: a glass card that sticks under the score tray until every level has a pick */
-.pickcue{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px + var(--trayh,96px));z-index:5;display:flex;align-items:center;gap:14px;margin:10px 0 2px;padding:12px 16px;border-radius:16px;background:rgba(22,22,22,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:pcIn .35s cubic-bezier(.2,.8,.2,1)}
+.pickcue{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px + var(--trayh,96px));z-index:5;display:flex;align-items:center;gap:14px;margin:10px 0 2px;padding:12px 16px;border-radius:12px;background:rgba(22,22,22,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:pcIn .35s cubic-bezier(.2,.8,.2,1)}
 .pickcue[hidden]{display:none}
 .pcicon{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fff;color:#fff}
 .pcicon svg{width:30px;height:30px}
@@ -737,7 +737,7 @@ body.dropping .barspace{height:16px} /* the controls are off screen, so the boar
 .toast.show{visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 
 
-@media (min-width:600px) and (min-aspect-ratio:4/5){.crt,.crt:popover-open{border-radius:16px;overflow:hidden;clip-path:inset(0 round 16px)}}
+@media (min-width:600px) and (min-aspect-ratio:4/5){.crt,.crt:popover-open{border-radius:12px;overflow:hidden;clip-path:inset(0 round 16px)}}
 
 .modal .mhead::before{display:none!important} /* no grab handle on any Dropface sheet (How to play, Leaderboard, summary) */
 

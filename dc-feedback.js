@@ -8,7 +8,7 @@
   const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 
   const css=`
-.dcfb{border:0;padding:0;margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:20px;background:var(--fb-bg);color:var(--fb-ink);
+.dcfb{border:0;padding:0;margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:12px;background:var(--fb-bg);color:var(--fb-ink);
   font:15px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:auto;
   --fb-bg:#fff;--fb-ink:#0d0d0d;--fb-muted:#707070;--fb-soft:#f4f4f2;--fb-line:#e3e3e0;--fb-on:#0d0d0d;--fb-onink:#fff}
 .dcfb.dark{--fb-bg:#161616;--fb-ink:#f2f2f0;--fb-muted:#9a9a97;--fb-soft:#222;--fb-line:#2e2e2e;--fb-on:#f2f2f0;--fb-onink:#0d0d0d}

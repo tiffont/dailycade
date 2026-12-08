@@ -15,7 +15,7 @@
   const css=`
   .dcr{position:fixed;margin:auto;padding:0;border:0;background:transparent;color:#fff;max-width:none;max-height:none;overflow:visible;font-family:inherit}
   .dcr::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .dcr .dcr-c{position:relative;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:22px 20px 20px;border-radius:22px;background:rgba(22,22,22,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5)}
+  .dcr .dcr-c{position:relative;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:22px 20px 20px;border-radius:12px;background:rgba(22,22,22,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5)}
   .dcr h3{margin:0 44px 4px 0;font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:800;font-size:18px;line-height:1.25}
   .dcr p{margin:0;color:rgba(255,255,255,.62);font-size:15px;line-height:1.4}
   .dcr .dcr-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer}
