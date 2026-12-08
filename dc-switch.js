@@ -64,7 +64,7 @@
     const [id,name,,c]=g,s=st(id);
     const el=document.createElement('a');el.className='dcsw-row';el.href='/'+id;
     el.addEventListener('click',e=>{e.preventDefault();onGo(id)});
-    const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):s.best?'No streak · best '+s.best:'No streak yet'; // every row shows the streak, like the homepage's
+    const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):s.best?'No streak · best '+s.best:'No streak · play first game'; // every row shows the streak, like the homepage's
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
       +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
       +'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span></span>'
