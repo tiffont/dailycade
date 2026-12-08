@@ -849,6 +849,7 @@ html,body{touch-action:manipulation}
 #help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
+.hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -955,6 +956,7 @@ html,body{touch-action:manipulation}
     <button class="sbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="sbody">
+    <div class="hwatch hgame"><i>Gambit</i></div>
     <ol class="slist hsteps"> <!-- the same ground as the guided round -->
       <li style="--c:var(--mint)"><span class="sic2">1</span><span class="sl">Pick your hand<small>Choose 5 power cards to help you destroy the falling stones.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">2</span><span class="sl">Swipe up to throw a card<small>Start near the bottom and flick upward to break the falling stones. Bend your swipe to curve the card.</small></span></li>
@@ -962,7 +964,7 @@ html,body{touch-action:manipulation}
       <li style="--c:var(--mint)"><span class="sic2">4</span><span class="sl">Combine powers<small>Tap another card while one is still running. Their effects stack, up to 5 at once.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">5</span><span class="sl">Hold the line<small>Break every stone before it crosses the line, or it costs you health.</small></span></li>
     </ol>
-    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play tutorial</button>
+    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
     <div class="hwatch"><i>Watch for</i><ul class="slist" id="helpBonus"></ul></div>
     <div id="specials" hidden></div>
     <button class="drop go2 white" data-close>Got it</button>
