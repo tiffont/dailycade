@@ -32,7 +32,7 @@
   #gamesm .gleft{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 0 -4px;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
   #gamesm .gleft b{color:#fff}
   #gamesm .gbar{position:relative;width:100%;height:5.33px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden} /* today's dailies done, as a share of the bar */
-  #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#9deba8;border-radius:3px;transition:width .4s ease}
+  #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e) left/var(--full,100%) 100% no-repeat;border-radius:3px;transition:width .4s ease} /* the daily challenge colors, spread over the whole bar */
   .dcsw-list{display:flex;flex-direction:column;gap:10px}
   .dcsw-row{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
   a.dcsw-row:hover,a.dcsw-row:focus-visible{background:rgba(255,255,255,.09)}
@@ -93,7 +93,7 @@
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
     d.querySelector('#gmLeft').innerHTML=(left?'<span><b>'+left+' of '+L.length+'</b> daily challenges left today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>')
-      +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%"></i></span>';
+      +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
