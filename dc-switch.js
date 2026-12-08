@@ -30,16 +30,16 @@
   @media (max-width:600px){#gamesm.sumv{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
     #gamesm .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}#gamesm .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}}
   @media (min-width:600px) and (min-aspect-ratio:4/5){#gamesm.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:16px;box-shadow:none}}
-  #gamesm .gleft{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
+  #gamesm .gleft{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 0 -4px;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.4}
   #gamesm .gleft b{color:#fff}
-  #gamesm .gbar{position:relative;width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden} /* today's dailies done, as a share of the bar */
-  #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#9deba8;transition:width .4s ease}
+  #gamesm .gbar{position:relative;width:100%;height:5.33px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden} /* today's dailies done, as a share of the bar */
+  #gamesm .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#9deba8;border-radius:3px;transition:width .4s ease}
   .dcsw-list{display:flex;flex-direction:column;gap:10px}
   .dcsw-row{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
   a.dcsw-row:hover,a.dcsw-row:focus-visible{background:rgba(255,255,255,.09)}
   a.dcsw-row:active{transform:scale(.99)}
-  .dcsw-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--c);overflow:hidden}
-  .dcsw-ico img{position:absolute;left:50%;top:6px;width:44px;height:auto;transform:translateX(-50%) rotate(-6deg)}
+  .dcsw-ico{position:relative;flex:none;width:45px;height:45px;border-radius:50%;background:var(--c);overflow:hidden}
+  .dcsw-ico img{position:absolute;left:50%;top:5px;width:35px;height:auto;transform:translateX(-50%) rotate(-6deg)}
   .dcsw-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   .dcsw-mid b{display:flex;align-items:center;gap:8px;font-family:var(--font-wide,inherit);font-stretch:125%;font-weight:800;font-size:1rem;letter-spacing:.01em;text-transform:uppercase}
   .dcsw-new{padding:2px 7px;border-radius:999px;background:#9deba8;color:#000;font-family:system-ui,sans-serif;font-stretch:100%;font-size:.65rem;font-weight:800;letter-spacing:.04em}
