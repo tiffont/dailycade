@@ -1157,6 +1157,7 @@ body.cele-on .dock{visibility:hidden}
 .hcourse{margin:0;padding:0 0 0 18px;color:var(--muted);font-size:.9rem;line-height:1.45;display:flex;flex-direction:column;gap:6px}
 #help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
 #help #helpTut+.hscore{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
+#helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#9deba8} /* the tutorial's audio-wave icon */
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1234,7 +1235,7 @@ body.cele-on .dock{visibility:hidden}
       <figure class="hslide"><img src="howto/spiral-5.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">5</span>Throw a perfect spiral</b><span>One smooth, fast swipe that speeds up as you let go. Worth +50 on a hit.</span></figcaption></figure>
     </div>
     <div class="hdots" id="hdots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
+    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play tutorial</button>
     <section class="hscore" aria-labelledby="hsT">
       <h3 id="hsT">Scoring</h3>
       <p class="hsub">Ten throws. Each hit adds up:</p>

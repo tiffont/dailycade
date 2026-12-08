@@ -919,6 +919,7 @@ html,body{touch-action:manipulation}
 #help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
 #help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
+#helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#9deba8} /* the tutorial's audio-wave icon */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -1011,7 +1012,7 @@ html,body{touch-action:manipulation}
       <li style="--c:var(--pink)"><span class="sic2">3</span><span class="sl">It gets harder<small>They start still, then spin, tumble and come faster</small></span></li>
       <li style="--c:var(--pink)"><span class="sic2">4</span><span class="sl">Don't let it reach you<small>A red glow means it's about to. Miss and it scores 0</small></span></li>
     </ol>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
+    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play tutorial</button>
     <div class="hwatch">
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20L20 4"/><path d="M7 7h4v4H7zM13 13h4v4h-4z"/></svg><span>Solid objects are scored by volume, so cut through the middle of the whole thing, not just what faces you.</span></p>
     </div>

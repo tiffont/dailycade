@@ -911,6 +911,7 @@ html,body{touch-action:manipulation}
 #help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
 #help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
+#helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#9deba8} /* the tutorial's audio-wave icon */
 </style>
 
 
@@ -1004,7 +1005,7 @@ html,body{touch-action:manipulation}
       <li style="--c:var(--pink)"><span class="sic2">3</span><span class="sl">Be quick<small>Finish before the white mark on the timer for up to 30 more. 100 a shape, 1,000 a game</small></span></li>
       <li style="--c:var(--pink)"><span class="sic2">4</span><span class="sl">Watch it fall apart<small>Only cubes you trace well break off and fall. The ones you miss stay stuck on the board</small></span></li>
     </ol>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
+    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play tutorial</button>
     <div class="hwatch">
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3-8 6 2 9-6s5-4 7-6"/><path d="M3 21h3v-3H3zM9 21h3v-3H9z"/></svg><span>Cutting corners doesn’t pay: every cube is scored by how close your line came to it. Shapes 9 and 10 turn while you trace.</span></p>
     </div>

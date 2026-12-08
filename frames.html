@@ -1072,6 +1072,7 @@ body.cele-on .dock{visibility:hidden}
 #help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
 #help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
+#helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#9deba8} /* the tutorial's audio-wave icon */
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1147,7 +1148,7 @@ body.cele-on .dock{visibility:hidden}
       <li><span class="sic2">3</span><span class="sl">Bend your swipe to curve<small>The ball heads the way your swipe starts. Bend the swipe right or left and it hooks that way, late, near the pins. Slower balls hook more</small></span></li>
       <li><span class="sic2">4</span><span class="sl">Hit the pocket<small>Straight at the front pin leaves a split. Come in from the side and curve into the gap beside it to strike</small></span></li>
     </ol>
-    <button class="sumbtn sec" id="helpTut" type="button">Play tutorial</button>
+    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play tutorial</button>
     <div class="hwatch">
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Ten frames, two balls each. A strike scores 10 plus your next two balls, a spare 10 plus your next one. A perfect game is 300.</span></p>
     </div>
