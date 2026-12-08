@@ -48,6 +48,7 @@
   .dcsw-stk.hot{color:#ff9f5a}
   .dcsw-st{flex:none;display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:rgba(255,255,255,.75);white-space:nowrap}
   .dcsw-st.done{color:rgba(255,255,255,.75)}
+  .dcsw-scw{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.dcsw-scw small{font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5)} /* today's score, "today" under it */
   .dcsw-sc{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff} /* today's score */
   .dcsw-st svg{width:16px;height:16px}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -67,7 +68,7 @@
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
       +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
       +'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span></span>'
-      +'<span class="dcsw-st'+(s.today?' done':'')+'">'+(s.today?'<span class="dcsw-sc">'+(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+'</span>':'')+CHEV+'</span>';
+      +'<span class="dcsw-st'+(s.today?' done':'')+'">'+(s.today?'<span class="dcsw-scw"><span class="dcsw-sc">'+(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+'</span><small>today</small></span>':'')+CHEV+'</span>';
     return el;
   }
   // phones: the page slides back down when it closes, like the game's other sheets
