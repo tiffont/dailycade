@@ -908,6 +908,8 @@ html,body{touch-action:manipulation}
 .opile canvas{display:block;width:100%;height:auto;image-rendering:pixelated} /* stretched edge to edge; the box is 2/3 as tall */
 .opile small{color:var(--muted);font-size:.85rem}
 
+#help #helpTut{height:60px;padding:0 16px;margin-bottom:-12px;border-radius:6px;font-size:1.05rem} /* above Got it, as tall, 16px between */
+#help .hsteps+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px} /* divider between the steps and Watch for */
 </style>
 
 
@@ -1005,9 +1007,8 @@ html,body{touch-action:manipulation}
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3-8 6 2 9-6s5-4 7-6"/><path d="M3 21h3v-3H3zM9 21h3v-3H9z"/></svg><span>Cutting corners doesn’t pay: every cube is scored by how close your line came to it. Shapes 9 and 10 turn while you trace.</span></p>
     </div>
     <div class="hwatch"><i>Grades</i><ul class="slist" id="helpGrades"></ul></div>
-    <button class="drop go2 white" data-close>Got it</button>
     <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
-    <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
+    <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
 
@@ -1860,7 +1861,6 @@ $('#setSfx').addEventListener('click',()=>{sfxOn=!sfxOn;if(sfxOn&&muted)muted=fa
 $('#muteBtn').addEventListener('click',e=>{e.stopPropagation();muted=!muted;SFX.ensure();saveAudio();paintSound();if(!muted)SFX.click()});
 $('#setMute').addEventListener('click',()=>{muted=!muted;SFX.ensure();saveAudio();paintSound();SFX.click()});
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>SFX.ensure(),{capture:true});
-$('#helpFb').addEventListener('click',()=>{if(window.DCFeedback)DCFeedback.open({game:'trace',dark:true})});
 $('#sumBtn').addEventListener('click',()=>{const m=summaryNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
 $('#sumIcon').addEventListener('click',()=>{SFX.ensure();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
 $('#practiceBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();try{$('#over').close()}catch(e){}practice=true;endRun();setBar();start()});

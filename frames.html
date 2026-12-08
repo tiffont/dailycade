@@ -1069,6 +1069,8 @@ body.cele-on .dock{visibility:hidden}
 
 /* home: 16px between Daily challenge (its raised edge is inside its box) and Single player, same as every game */
 #go.daily+#arcadeBtn{margin-top:8px}
+#help #helpTut{height:60px;padding:0 16px;margin-bottom:-12px;border-radius:6px;font-size:1.05rem} /* above Got it, as tall, 16px between */
+#help .hsteps+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px} /* divider between the steps and Watch for */
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1147,9 +1149,8 @@ body.cele-on .dock{visibility:hidden}
     <div class="hwatch">
       <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Ten frames, two balls each. A strike scores 10 plus your next two balls, a spare 10 plus your next one. A perfect game is 300.</span></p>
     </div>
-    <button class="drop go2 white" data-close>Got it</button>
     <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
-    <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
+    <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
 
@@ -2640,7 +2641,6 @@ $('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
 const openHelp=()=>{$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}};
 $('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openHelp()});
-$('#helpFb').addEventListener('click',()=>{if(window.DCFeedback)DCFeedback.open({game:'frames',dark:true})});
 /* phone sheets slide back down when they close */
 (()=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
   for(const d of document.querySelectorAll('dialog.modal')){const real=HTMLDialogElement.prototype.close.bind(d);

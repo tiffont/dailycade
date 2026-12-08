@@ -845,6 +845,8 @@ html,body{touch-action:manipulation}
 /* notifications: 14px headings and 13px body text, the same in every Dailycade game */
 #sban b,#wildBan b{font-size:.875rem}
 #sban small,#wildBan small{font-size:.82rem}
+#help #helpTut{height:60px;padding:0 16px;margin-bottom:-12px;border-radius:6px;font-size:1.05rem} /* above Got it, as tall, 16px between */
+#help .hsteps+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px} /* divider between the steps and Watch for */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -960,9 +962,8 @@ html,body{touch-action:manipulation}
     </ol>
     <div class="hwatch"><i>Watch for</i><ul class="slist" id="helpBonus"></ul></div>
     <div id="specials" hidden></div>
-    <button class="drop go2 white" data-close>Got it</button>
     <button class="sumbtn sec" id="helpTut" type="button">Play the guided round</button>
-    <button class="dcfblink" id="helpFb" type="button">Send feedback</button>
+    <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
 
@@ -2852,7 +2853,6 @@ $('#muteBtn').addEventListener('click',e=>{e.stopPropagation();muted=!muted;SFX.
 $('#setMute').addEventListener('click',()=>{muted=!muted;SFX.ensure();SFX.setMuted(muted);saveAudio();paintSound();SFX.click()});
 cv.addEventListener('pointerdown',()=>SFX.ensure(),{capture:true});
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>SFX.ensure(),{capture:true});
-$('#helpFb').addEventListener('click',()=>{ if(window.DCFeedback) DCFeedback.open({game:'gambit',dark:true}); });
 $('#over').addEventListener('close',()=>{if(holdBoard){holdBoard=false;setBar();updateHUD()}});
 // on phones the summary slides down before it really closes: switch to the home screen as soon as it starts, so home is already there underneath
 new MutationObserver(()=>{if(holdBoard&&$('#over').classList.contains('closing')){holdBoard=false;setBar();updateHUD()}}).observe($('#over'),{attributes:true,attributeFilter:['class']});
