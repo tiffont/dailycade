@@ -1,9 +1,8 @@
 /* Game switcher: the Dailycade button in a game (#siteBtn, or Dropface's menu logo) opens a "Dailycade" page in the
    game's own full-page style, listing every live game with its streak and today's status, how many dailies are left,
    and a way back to the website. Jump straight from game to game without going home first.
-   Also: "Next up" on the game's summary, pointing at a daily not played yet today.
    Live games: the homepage's own list (localStorage dc.hidden, written by index.html).
-   Tracking (DCTrack): switch_open, switch_go, switch_home, nextup_go. */
+   Tracking (DCTrack): switch_open, switch_go, switch_home. */
 (function(){
   const ALL=[
     ['gambit','Gambit','Throw cards. Combine powers. Survive the fall.','#9deba8'],
@@ -52,8 +51,6 @@
   .dcsw-st svg{width:16px;height:16px}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}
-  .dcsw-next{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-  .dcsw-next h4{margin:0;color:#9deba8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
   #gamesm.dfm .howbody{display:flex;flex-direction:column;gap:16px}
   #gamesm.dfm .ghome{width:100%}`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
@@ -103,24 +100,6 @@
   // the Dailycade button opens the switcher instead of leaving for the website (window capture: before the CRT's own link handler)
   window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#siteBtn,.hnav a[href="/"]');if(!b||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     e.preventDefault();e.stopImmediatePropagation();open()},true);
-
-  // "Next up" on the summary: the next live game (in homepage order, after this one) whose daily isn't done today
-  function nextUp(){
-    const L=live(),i=L.findIndex(([id])=>id===HERE);
-    for(let k=1;k<=L.length;k++){const g=L[(i+k)%L.length];if(g[0]!==HERE&&!st(g[0]).today)return g}
-    return null;
-  }
-  function addNext(sum){
-    const host=sum.querySelector(DF?'#sumBody':'.sbody');if(!host)return;
-    host.querySelectorAll('.dcsw-next').forEach(n=>n.remove());
-    const g=nextUp();if(!g)return;style();
-    const box=document.createElement('div');box.className='dcsw-next';box.innerHTML='<h4>Next up</h4>';
-    box.appendChild(row(g,id=>{track('nextup_go');go('/'+id,true)}));host.appendChild(box);
-  }
-  const watch=()=>{const sum=document.getElementById(DF?'sumModal':'over');if(!sum)return;
-    let was=sum.open;new MutationObserver(()=>{if(sum.open&&!was)setTimeout(()=>addNext(sum),60);was=sum.open}).observe(sum,{attributes:true,attributeFilter:['open']});
-    if(DF)new MutationObserver(()=>{if(sum.open&&!sum.querySelector('.dcsw-next'))addNext(sum)}).observe(document.getElementById('sumBody')||sum,{childList:true})};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 
   window.DCSwitch={open};
 })();
