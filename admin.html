@@ -368,6 +368,18 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
 html[data-theme="dark"] .goal .gmoney b{color:#9deba8}
 html[data-theme="dark"] .goal .gbar{background:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gbar em{background:rgba(255,255,255,.2)}
 html[data-theme="dark"] .goal .grows>div{border-color:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gconv input{border-color:rgba(255,255,255,.2)}
+.shapesk .hint{margin:6px 0 0}
+.shtier{margin:18px 0 8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.shp{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:opacity .15s}
+.shp img{width:72px;height:72px;display:block}
+.shp[aria-checked="false"]{opacity:.45}
+.shp[aria-checked="false"] img{filter:grayscale(1)}
+.shsw{position:absolute;top:8px;right:8px;width:28px;height:16px;border-radius:999px;background:#d6d6d2;transition:background .15s}
+.shsw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.shp[aria-checked="true"] .shsw{background:#2fa84f}
+.shp[aria-checked="true"] .shsw::after{transform:translateX(12px)}
+html[data-theme="dark"] .shp{background:#161616}
 </style>
 </head>
 <body>
@@ -527,6 +539,7 @@ html[data-theme="dark"] .goal .grows>div{border-color:rgba(255,255,255,.08)}html
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
 <script src="dc-tune.js"></script>
+<script src="slice-objects.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -560,11 +573,12 @@ const GAMES={
       ['Specials',[['specials','Specials per drop',0,10,1,v=>v],['pool','Specials that can appear',null]]],
     ]},
   slice:{name:'Slice',color:'var(--slice)',
-    defaults:{speed:1,spin:1,tumble:1,sway:1,zeroAt:25,warnAt:.68},
+    defaults:{speed:1,spin:1,tumble:1,sway:1,zeroAt:25,warnAt:.68,shapesOff:[]},
     groups:[
       ['Speed',[['speed','How fast objects come at you',.5,2,.05,pct]]],
       ['Movement',[['spin','Spin',0,2.5,.05,pct],['tumble','Tumble',0,2.5,.05,pct],['sway','Side-to-side sway',0,2.5,.05,pct]]],
       ['Scoring',[['zeroAt','A cut scores 0 at',5,50,1,v=>v+'% off center'],['warnAt','"Too close" warning starts at',.4,.95,.01,v=>Math.round(v*100)+'% of the way']]],
+      ['Shapes',[['shapesOff','Shapes in the mix','shapes']]],
     ]},
   trace:{name:'Trace',color:'var(--trace)',
     defaults:{speed:1,tol:1},
@@ -637,6 +651,31 @@ function goPage(k){ovOn=k==='overview';fbOn=k==='feedback';lbOn=k==='leaderboard
   scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)goPage(t.dataset.go)});
 
+/* ---------- Slice shape previews (drawn from slice-objects.js) ---------- */
+const SHAPE_THUMB={};
+function shapeThumb(name){
+  if(SHAPE_THUMB[name])return SHAPE_THUMB[name];
+  const L=window.SLICE_LIB,Z=144,cv=document.createElement('canvas');cv.width=cv.height=Z;const c=cv.getContext('2d');
+  try{
+    let a=0x9e3779b9;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const m=L.OBJECTS[name](r),tx=-.35,ty=.45,cx=Math.cos(tx),sx=Math.sin(tx),cy=Math.cos(ty),sy=Math.sin(ty);
+    const V=m.V.map(([x,y,z])=>{const x1=x*cy+z*sy,z1=-x*sy+z*cy;return[x1,y*cx-z1*sx,y*sx+z1*cx]});
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const v of V){x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);y0=Math.min(y0,v[1]);y1=Math.max(y1,v[1])}
+    const sc=Z*.84/Math.max(x1-x0,y1-y0),ox=Z/2-(x0+x1)/2*sc,oy=Z/2-(y0+y1)/2*sc;
+    const hex=(L.OBJ_COLOR[name]||'#9deba8'),n=parseInt(hex.slice(1),16),rgb=[n>>16,n>>8&255,n&255];
+    const Lt=(()=>{const v=[-.4,-.7,-.6],l=Math.hypot(...v);return v.map(x=>x/l)})();
+    const faces=[];
+    for(const f of m.F){const q=f.idx.map(i=>V[i]);let nx=0,ny=0,nz=0;
+      for(let i=0;i<q.length;i++){const A=q[i],B=q[(i+1)%q.length];nx+=(A[1]-B[1])*(A[2]+B[2]);ny+=(A[2]-B[2])*(A[0]+B[0]);nz+=(A[0]-B[0])*(A[1]+B[1])}
+      const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;if(nz>=0)continue;
+      const l=Math.max(0,nx*Lt[0]+ny*Lt[1]+nz*Lt[2]),k=f.cap?.72+.42*l:.34+.8*l;
+      faces.push({q,z:q.reduce((s,v)=>s+v[2],0)/q.length,fill:'rgb('+rgb.map(v=>Math.min(255,Math.round(v*k))).join(',')+')'})}
+    faces.sort((a,b)=>b.z-a.z);
+    for(const f of faces){c.beginPath();f.q.forEach((v,i)=>{const X=ox+v[0]*sc,Y=oy+v[1]*sc;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fillStyle=f.fill;c.strokeStyle=f.fill;c.lineWidth=.6;c.fill();c.stroke()}
+  }catch(e){}
+  return SHAPE_THUMB[name]=cv.toDataURL();
+}
+
 /* ---------- knobs ---------- */
 function paintKnobs(){const box=$('knobs');box.replaceChildren();const def=G().defaults;
   for(const [title,items] of G().groups){
@@ -656,6 +695,28 @@ function paintKnobs(){const box=$('knobs');box.replaceChildren();const def=G().d
           if(id===keep||locked){b.disabled=true;if(id===keep)b.title='Always on'}
           else b.onclick=()=>{const on=cur.includes(id);draft[k]=on?cur.filter(x=>x!==id):opts.map(o=>o[0]).filter(x=>x===id||cur.includes(x));paintKnobs();paintCount()};
           ch.append(b)}
+        grid.append(el);continue}
+      if(min==='shapes'){ // Slice: every shape with a preview and an on/off switch
+        const L=window.SLICE_LIB;if(!L){continue}
+        const TIERS=[['Easy',L.TIER_EASY],['Medium',L.TIER_MED],['Hard',L.TIER_HARD],['Finale',L.TIER_FINALE]],ALL=TIERS.flatMap(t=>t[1]);
+        const off=new Set((draft[k]||[]).filter(n=>ALL.includes(n))),onN=ALL.length-off.size;
+        const el=document.createElement('div');el.className='knob shapesk'+(off.size?' changed':'');el.style.gridColumn='1/-1';
+        el.innerHTML='<div class="top"><label></label><output></output></div><p class="hint"></p>';
+        el.querySelector('label').textContent=label;el.querySelector('output').textContent=onN+' of '+ALL.length+' on';
+        el.querySelector('.hint').textContent='Each game picks 10 from the shapes that are on, at random for the day. Schedule changes for tomorrow so everyone gets the same shapes in today’s daily challenge. At least 10 must stay on.';
+        for(const [tn,list] of TIERS){
+          const h=document.createElement('h4');h.className='shtier';h.textContent=tn+' · '+list.filter(n=>!off.has(n)).length+' of '+list.length;el.append(h);
+          const grid=document.createElement('div');grid.className='shgrid';
+          for(const n of list){const on=!off.has(n);
+            const b=document.createElement('button');b.type='button';b.className='shp';b.setAttribute('role','switch');b.setAttribute('aria-checked',String(on));
+            b.innerHTML='<img alt="" width="72" height="72"><span></span><i class="shsw" aria-hidden="true"></i>';
+            b.querySelector('img').src=shapeThumb(n);b.querySelector('span').textContent=L.OBJ_NAMES[n]||n;
+            b.onclick=()=>{const cur=new Set((draft[k]||[]).filter(x=>ALL.includes(x)));
+              if(!cur.has(n)&&ALL.length-cur.size<=10){msg('Keep at least 10 shapes on.','err');return}
+              cur.has(n)?cur.delete(n):cur.add(n);draft[k]=ALL.filter(x=>cur.has(x));paintKnobs();paintCount()};
+            grid.append(b)}
+          el.append(grid)}
+        if(off.size){const r=document.createElement('button');r.type='button';r.className='btn ghost small';r.style.marginTop='14px';r.textContent='Turn all on';r.onclick=()=>{draft[k]=[];paintKnobs();paintCount()};el.append(r)}
         grid.append(el);continue}
       if(min==='toggle'){ // an on/off switch
         const el=document.createElement('div');el.className='knob'+(draft[k]!==def[k]?' changed':'');el.style.gridColumn='1/-1';

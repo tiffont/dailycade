@@ -1084,7 +1084,7 @@ html,body{touch-action:manipulation}
 (()=>{
 'use strict';
 /* ---------- live tuning (admin page): approach speed, spin, tumble, sway, scoring, warning ---------- */
-const TF_DEF={speed:1,spin:1,tumble:1,sway:1,zeroAt:25,warnAt:.68};
+const TF_DEF={speed:1,spin:1,tumble:1,sway:1,zeroAt:25,warnAt:.68,shapesOff:[]};
 const TF=Object.assign({},TF_DEF); let TF_PENDING=null;
 const PREVIEW_VALS=window.DCTune?DCTune.preview('slice'):null, PREVIEW=!!PREVIEW_VALS; // admin test mode
 const $=s=>document.querySelector(s);
@@ -1240,14 +1240,16 @@ const THEME_PREVIEW=(()=>{try{const q=new URLSearchParams(location.search).get('
 const themeToday=()=>THEMES[THEME_PREVIEW||todayKey()]||null;
 const ALL_OBJ=[...TIER_EASY,...TIER_MED,...TIER_HARD,...TIER_FINALE];
 const LADDER=Array.from({length:10},()=>['object',ALL_OBJ]);
+// shapes the admin switched off (Admin > Slice > Shapes) leave the mix; with fewer than 10 left, everything plays
+const POOL=()=>{const off=new Set(Array.isArray(TF.shapesOff)?TF.shapesOff:[]),p=ALL_OBJ.filter(n=>!off.has(n));return p.length>=10?p:ALL_OBJ};
 function makeRun(seed){
   const r=mulberry(hash(seed)),pick=a=>a[Math.floor(r()*a.length)],sg=()=>r()<.5?-1:1;
   const SPIN=[0,0,0,.35,.6,.9,1.3,1.8,2.4,3.1], TUMBLE=[0,0,0,0,0,.7,1,1.4,1.9,2.5], SWAY=[0,0,0,0,0,0,0,.05,.08,.11];
-  const items=[],used=new Set();
+  const items=[],used=new Set(),PL=POOL();
   // holiday pack: all ten of its objects, in a shuffled order for the day
   const th=themeToday(),themeOrder=th?th.objects.filter(n=>n!==th.last).slice(0,th.last?9:10).map(n=>[r(),n]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).concat(th.last?[th.last]:[]):null;
   for(let i=0;i<10;i++){
-    let [kind,pool]=LADDER[i];let name,tries=0;
+    let [kind,pool]=LADDER[i];if(pool===ALL_OBJ)pool=PL;let name,tries=0;
     if(themeOrder){name=themeOrder[i];kind='object'}else{do{name=pick(pool)}while(used.has(kind+name)&&++tries<20)}used.add(kind+name);
     let mesh;
     if(kind==='object')mesh=OBJECTS[name](r);
