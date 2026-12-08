@@ -46,6 +46,12 @@
       +'<div class="sbody"><p class="gsub">Jump to another game. Your progress here is saved.</p><div class="glist" id="gmList"></div>'
       +'<button class="drop go2 white ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button></div>';
     document.body.appendChild(d);
+    // on phones it slides back down when it closes (the X, Escape, tapping outside, picking a game), like the game's other sheets
+    {const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),real=HTMLDialogElement.prototype.close.bind(d);
+      d.close=rv=>{if(!d.open||d.classList.contains('closing'))return;if(!sheet.matches||still.matches)return real(rv);
+        d.classList.add('closing');let done=false;const fin=()=>{if(done)return;done=true;d.classList.remove('closing');real(rv)};
+        d.addEventListener('animationend',e=>{if(e.target===d)fin()},{once:true});setTimeout(fin,320)};
+      d.addEventListener('cancel',e=>{if(sheet.matches&&!still.matches){e.preventDefault();d.close()}})}
     d.querySelector('.sbtn').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
     d.querySelector('#gmHome').onclick=()=>{d.close();go('/')};
