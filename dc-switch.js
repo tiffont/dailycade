@@ -13,7 +13,8 @@
     ['spiral','Spiral','Ten throws, one target. Throw the perfect spiral.','#5fc9f3'],
     ['frames','Frames','One lane, ten pins. Knock them all down.','#ff9f5a'],
     ['rings','Rings','Ten balls, six rings. Make them count.','#3fd4c0']];
-  const NEW=['trace','spiral','frames','rings']; // the newest games: a "New" tag while they're live
+  const NEW=['trace','spiral','frames','rings']; // the newest games: tagged "New" for each player until they've played it
+  const tried=id=>{const s=st(id);if((s.best||0)>0||s.today)return true;try{return localStorage.getItem('dc.coach.'+id)==='1'}catch(e){return false}}; // finished a daily, or started a game (the guided round is seen on the first play)
   const HERE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
   const DF=HERE==='dropface'; // Dropface's pages use their own modal markup
   const hidden=()=>{try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'null');if(Array.isArray(h))return h}catch(e){}return['spiral','frames','rings']};
@@ -65,7 +66,7 @@
     el.addEventListener('click',e=>{e.preventDefault();onGo(id)});
     const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):'No streak · best '+s.best;
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
-      +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
+      +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
       +(played?'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span>':'<span class="dcsw-sub">'+tag+'</span>')+'</span>'
       +'<span class="dcsw-st'+(s.today?' done':'')+'">'+(s.today?(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+' today':'')+CHEV+'</span>';
     return el;
