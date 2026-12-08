@@ -21,7 +21,7 @@
   const live=()=>{const h=hidden();return ALL.filter(([id])=>id===HERE||!h.includes(id))};
   const st=id=>{try{return window.DCStreak?DCStreak.get(id):{}}catch(e){return{}}};
   const track=n=>{try{window.DCTrack&&DCTrack(HERE,n)}catch(e){}};
-  const MARK=()=>{const m=document.querySelector('#siteBtn svg,.hnav a[href="/"] svg');return m?m.outerHTML:''}; // the Dailycade mark, as the game draws it
+  const MARK=()=>'<svg viewBox="0 0 53 69" aria-hidden="true" fill="currentColor"><path d="M4.03865 58.5444L28.7422 58.4145C32.5052 58.5538 35.6995 56.1602 36.9927 53.1536C37.5344 51.894 37.6625 50.7215 37.359 49.7708C37.3251 49.1516 37.1874 48.5274 36.9324 47.9231L32.7664 38.051L40.2475 38.07C50.5051 38.3367 55.1171 45.5211 51.5191 53.6912C48.1059 61.8232 37.5355 68.4919 27.3734 68.0026L0 67.9357L4.03865 58.5444Z"/><path d="M24.7505 47.5023L8.75173 47.5868L12.8741 38.0031L20.749 38.0218L24.7505 47.5023Z"/><path d="M16.5587 0.738192C8.75457 3.285 4.48766 11.6712 7.02349 19.4788C9.55916 27.2863 17.9392 31.5651 25.7505 29.0404C33.5774 26.5107 37.8665 18.1101 35.3257 10.2869C32.785 2.4635 24.3783 -1.8137 16.5587 0.738192Z"/></svg>'; // the Dailycade logo, for Back to Dailycade
   const CHEV='<svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -84,8 +84,8 @@
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
     const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
-    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Games</h2><button class="x" type="button" aria-label="Close">×</button></div><div class="howbody">'+body+'</div>'}
+    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
