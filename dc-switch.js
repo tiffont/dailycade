@@ -36,7 +36,8 @@
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}`;
   let built=false;
-  const go=url=>{if(window.DCCrt)DCCrt.off(url);else location.href=url};
+  const go=(url,game)=>{if(game)try{sessionStorage.setItem('dc.crton','1')}catch(e){} // the next game opens with the CRT turning on, as from the homepage
+    if(window.DCCrt)DCCrt.off(url);else location.href=url};
   function build(){
     if(built)return document.getElementById('gamesm');built=true;
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -55,7 +56,7 @@
     ALL.filter(([id])=>id===HERE||!hid.includes(id)).forEach(([id,name,tag,c])=>{
       const here=id===HERE,s=window.DCStreak?DCStreak.get(id):{};
       const el=document.createElement('a');el.className='grow';el.href='/'+id;
-      el.addEventListener('click',e=>{e.preventDefault();d.close();if(!here)go('/'+id)}); // the game you're in just closes the page
+      el.addEventListener('click',e=>{e.preventDefault();d.close();if(!here)go('/'+id,true)}); // the game you're in just closes the page
       const status=s.today?(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+' today':'';
       el.innerHTML='<span class="gico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
         +'<span class="gmid"><b>'+name+'</b><span>'+tag+'</span></span>'
