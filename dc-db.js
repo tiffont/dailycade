@@ -5,6 +5,9 @@
 /* Sound plays alongside the player's own music (Spotify, podcasts) instead of pausing it, like native phone games.
    'ambient' also means the iPhone's silent switch mutes game sounds. Safari 16.4+; other browsers ignore it. */
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+/* Site-wide: a page or dialog that moves focus to its title (or any element only focused by script, tabindex=-1)
+   never draws a focus ring on it. Real controls keep their keyboard ring. */
+try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:focus,dialog [autofocus]:not(button):not(a):not(input):focus{outline:none!important}';(document.head||document.documentElement).appendChild(st)}catch(e){}
 (function(){
   /* staging.dailycadegames.com (and Vercel preview links) keep their own data: every collection gets a 'stg_' prefix,
      so testing there never touches the live leaderboards, feedback or settings */
