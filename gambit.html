@@ -850,17 +850,6 @@ html,body{touch-action:manipulation}
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
-/* How to play steps: swipeable illustrated cards */
-.hcar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:2px 24px;scroll-padding:0 24px;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch}
-.hcar::-webkit-scrollbar{display:none}
-.hslide{flex:0 0 82%;scroll-snap-align:start;margin:0;border-radius:12px;overflow:hidden;background:#141414;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;flex-direction:column}
-.hslide img{display:block;width:100%;height:auto;aspect-ratio:5/4}
-.hslide figcaption{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;color:var(--muted);font-size:.9rem;line-height:1.4}
-.hslide figcaption b{display:flex;align-items:center;gap:10px;color:#fff;font-size:1rem;font-weight:500}
-.hslide .hn{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--mint);color:#000;font-family:var(--font-wide);font-stretch:125%;font-weight:900;font-size:.75rem}
-.hdots{display:flex;justify-content:center;gap:6px;margin-top:-16px}
-.hdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .2s,width .2s}
-.hdots i.on{width:18px;border-radius:3px;background:var(--mint)}
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -968,14 +957,13 @@ html,body{touch-action:manipulation}
   </div>
   <div class="sbody">
     <div class="hwatch hgame"><i>Gambit</i></div>
-    <div class="hcar" id="hcar" tabindex="0" aria-label="How to play, 5 steps">
-      <figure class="hslide"><img src="howto/gambit-1.svg" alt="" width="400" height="320" loading="lazy" decoding="async"><figcaption><b><span class="hn">1</span>Pick your hand</b><span>Choose 5 power cards to help you destroy the falling stones.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/gambit-2.svg" alt="" width="400" height="320" loading="lazy" decoding="async"><figcaption><b><span class="hn">2</span>Swipe up to throw a card</b><span>Start near the bottom and flick upward to break the falling stones. Bend your swipe to curve the card.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/gambit-3.svg" alt="" width="400" height="320" loading="lazy" decoding="async"><figcaption><b><span class="hn">3</span>Use your power cards</b><span>Tap one to give your cards its power. When a card empties, hit its falling tile to refill it.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/gambit-4.svg" alt="" width="400" height="320" loading="lazy" decoding="async"><figcaption><b><span class="hn">4</span>Combine powers</b><span>Tap another card while one is still running. Their effects stack, up to 5 at once.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/gambit-5.svg" alt="" width="400" height="320" loading="lazy" decoding="async"><figcaption><b><span class="hn">5</span>Hold the line</b><span>Break every stone before it crosses the line, or it costs you health.</span></figcaption></figure>
-    </div>
-    <div class="hdots" id="hdots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <ol class="slist hsteps"> <!-- the same ground as the guided round -->
+      <li style="--c:var(--mint)"><span class="sic2">1</span><span class="sl">Pick your hand<small>Choose 5 power cards to help you destroy the falling stones.</small></span></li>
+      <li style="--c:var(--mint)"><span class="sic2">2</span><span class="sl">Swipe up to throw a card<small>Start near the bottom and flick upward to break the falling stones. Bend your swipe to curve the card.</small></span></li>
+      <li style="--c:var(--mint)"><span class="sic2">3</span><span class="sl">Use your power cards<small>Tap one to give your cards its power. When a card empties, hit its falling tile to refill it.</small></span></li>
+      <li style="--c:var(--mint)"><span class="sic2">4</span><span class="sl">Combine powers<small>Tap another card while one is still running. Their effects stack, up to 5 at once.</small></span></li>
+      <li style="--c:var(--mint)"><span class="sic2">5</span><span class="sl">Hold the line<small>Break every stone before it crosses the line, or it costs you health.</small></span></li>
+    </ol>
     <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
     <div class="hwatch"><i>Watch for</i><ul class="slist" id="helpBonus"></ul></div>
     <div id="specials" hidden></div>
@@ -2898,8 +2886,7 @@ $('#dailyBtn').addEventListener('click',()=>{ // straight from practice into tod
   practice=false; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD();
   openHand(start);
 });
-{const car=$('#hcar'),dots=[...$('#hdots').children];const on=()=>{const w=car.firstElementChild.getBoundingClientRect().width+12,n=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===Math.min(n,dots.length-1)))};car.addEventListener('scroll',on,{passive:true});on()} // How to play cards: dots follow the swipe
-const openHelp=()=>{$('#hcar').scrollLeft=0;$('#helpTut').hidden=!(S.mode==='idle'||S.mode==='over');try{$('#help').showModal()}catch(e){}}; // the guided round can only start from the home screen
+const openHelp=()=>{$('#helpTut').hidden=!(S.mode==='idle'||S.mode==='over');try{$('#help').showModal()}catch(e){}}; // the guided round can only start from the home screen
 $('#helpBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();openHelp()});
 $('#idleHelp').addEventListener('click',openHelp);
 $('#helpTut').addEventListener('click',()=>{SFX.ensure();SFX.click();$('#helpTut').hidden=false;if(!(S.mode==='idle'||S.mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay',null)}); // replay the guided round from How to play
