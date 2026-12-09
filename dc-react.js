@@ -55,9 +55,9 @@
   .dcrp.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
   .dcr.dcr-in .dcr-fig{position:relative;width:120px;margin:0 auto 14px}
   .dcr.dcr-in .dcr-fig .dcr-big{margin:0}
-  .dcr.dcr-in .dcr-bub{position:absolute;left:70%;top:-10px;padding:8px 14px;border-radius:16px;background:#fff;color:#111;font-size:16px;font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:0 100%;animation:dcrBub .45s .35s cubic-bezier(.3,1.7,.5,1) both,dcrBob 2.4s 1s ease-in-out infinite}
-  .dcr.dcr-in .dcr-bub::after{content:"";position:absolute;left:10px;bottom:-8px;border:9px solid transparent;border-top-color:#fff;border-bottom:0;border-left-width:4px;transform:skewX(-20deg)}
-  @keyframes dcrBub{from{opacity:0;transform:scale(.2) rotate(-12deg)}to{opacity:1;transform:none}}
+  .dcr.dcr-in .dcr-bub{position:absolute;right:70%;top:-10px;padding:8px 14px;border-radius:16px;background:#fff;color:#111;font-size:16px;font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:100% 100%;animation:dcrBub .45s .35s cubic-bezier(.3,1.7,.5,1) both,dcrBob 2.4s 1s ease-in-out infinite}
+  .dcr.dcr-in .dcr-bub::after{content:"";position:absolute;right:10px;bottom:-8px;border:9px solid transparent;border-top-color:#fff;border-bottom:0;border-right-width:4px;transform:skewX(20deg)}
+  @keyframes dcrBub{from{opacity:0;transform:scale(.2) rotate(12deg)}to{opacity:1;transform:none}}
   @keyframes dcrBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-bub{animation:none}}
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
