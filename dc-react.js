@@ -46,8 +46,8 @@
   .dcrp .dcr-t:hover img,.dcrp .dcr-t:focus-visible img{transform:scale(1.08)}
   .dcrp .dcr-t:active img{transform:scale(.94)}
   .dcrp .dcr-t:hover,.dcrp .dcr-t:focus-visible{background:rgba(255,255,255,.09)}
-  .dcrp .dcr-skip{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin:0 0 4px;padding:0 16px;border:0;border-radius:6px;background:#2a2c2c;color:rgba(255,255,255,.6);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #191b1b;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent} /* gray, raised */
-  .dcrp .dcr-skip svg{width:20px;height:20px;flex:none}
+  .dcrp .dcr-skip{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:60px;margin:0 0 4px;padding:0 16px;border:0;border-radius:6px;background:#2a2c2c;color:rgba(255,255,255,.6);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #191b1b;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent} /* gray, raised */
+  .dcrp .dcr-skip svg{position:absolute;left:18px;top:50%;width:22px;height:22px;margin-top:-11px} /* plane on the left, words centered, like Challenge a friend */
   .dcrp .dcr-skip:active{transform:translateY(3px);box-shadow:0 1px 0 #191b1b}
   .dcrp.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
   .dcrp.dfm .x svg{width:20px;height:20px}

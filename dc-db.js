@@ -7,7 +7,7 @@
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 /* Site-wide: a page or dialog that moves focus to its title (or any element only focused by script, tabindex=-1)
    never draws a focus ring on it. Real controls keep their keyboard ring. */
-try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:focus,dialog [autofocus]:not(button):not(a):not(input):focus{outline:none!important}';(document.head||document.documentElement).appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:focus,dialog [autofocus]:not(button):not(a):not(input):focus{outline:none!important}dialog button[aria-label="Close"]{width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;flex:none}' /* every modal\'s close button is 40 by 40 */;(document.head||document.documentElement).appendChild(st)}catch(e){}
 (function(){
   /* staging.dailycadegames.com (and Vercel preview links) keep their own data: every collection gets a 'stg_' prefix,
      so testing there never touches the live leaderboards, feedback or settings */
