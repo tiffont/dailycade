@@ -28,10 +28,10 @@
   .dcr .dcr-t:active img{transform:scale(.94)}
   .dcr .dcr-skip{display:block;width:100%;padding:12px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .dcr.dcr-in .dcr-c{text-align:center;padding:40px 22px 22px}
-  .dcr.dcr-in .dcr-big{width:150px;height:150px;display:block;margin:0 auto 14px;animation:dcrPop .5s cubic-bezier(.3,1.6,.5,1) both}
+  .dcr.dcr-in .dcr-big{width:120px;height:120px;display:block;margin:0 auto 14px;animation:dcrPop .5s cubic-bezier(.3,1.6,.5,1) both}
   .dcr.dcr-in h3{margin:0 0 6px;font-size:20px}
-  .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:44px;line-height:1.05;color:#9deba8;margin:10px 0 12px}
-  .dcr.dcr-in .dcr-go{display:block;width:100%;margin:18px 0 4px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
+  .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:53px;line-height:1.05;color:#9deba8;margin:10px 0 12px}
+  .dcr.dcr-in .dcr-go{display:block;width:100%;margin:8px 0 4px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
   @keyframes dcrPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
   .dcrp.sumv{background:var(--bg);width:min(440px,calc(var(--appw,100vw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcrp.sumv .sbody{background:transparent}
@@ -53,7 +53,7 @@
   .dcrp.dfm .x svg{width:20px;height:20px}
   .dcrp.dfm .mhead{flex:none;padding:16px 16px 10px 24px;border-bottom:0}
   .dcrp.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
-  .dcr.dcr-in .dcr-fig{position:relative;width:150px;margin:0 auto 14px}
+  .dcr.dcr-in .dcr-fig{position:relative;width:120px;margin:0 auto 14px}
   .dcr.dcr-in .dcr-fig .dcr-big{margin:0}
   .dcr.dcr-in .dcr-bub{position:absolute;left:70%;top:-10px;padding:8px 14px;border-radius:16px;background:#fff;color:#111;font-size:16px;font-weight:800;line-height:1.1;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:0 100%;animation:dcrBub .45s .35s cubic-bezier(.3,1.7,.5,1) both,dcrBob 2.4s 1s ease-in-out infinite}
   .dcr.dcr-in .dcr-bub::after{content:"";position:absolute;left:10px;bottom:-8px;border:9px solid transparent;border-top-color:#fff;border-bottom:0;border-left-width:4px;transform:skewX(-20deg)}
