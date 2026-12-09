@@ -30,7 +30,7 @@
   .dcr.dcr-in .dcr-c{text-align:center;padding:40px 22px 22px}
   .dcr.dcr-in .dcr-big{width:150px;height:150px;display:block;margin:0 auto 14px;animation:dcrPop .5s cubic-bezier(.3,1.6,.5,1) both}
   .dcr.dcr-in h3{margin:0 0 6px;font-size:20px}
-  .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:44px;line-height:1.05;color:#9deba8;margin:10px 0 4px}
+  .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:44px;line-height:1.05;color:#9deba8;margin:10px 0 12px}
   .dcr.dcr-in .dcr-go{display:block;width:100%;margin:18px 0 4px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
   @keyframes dcrPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
   .dcrp.sumv{background:var(--bg);width:min(440px,calc(var(--appw,100vw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -109,8 +109,8 @@
     const show=()=>{
       const d=dlg('dcr-in','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button>'
         +(r&&LABEL[r]?'<div class="dcr-fig"><img class="dcr-big" src="'+src(r)+'" alt=""><span class="dcr-bub">'+LABEL[r]+'</span></div>':'') // the sticker says its words in a speech bubble
-        +'<h3>'+(i?i+' challenged you':'You’ve been challenged')+(score?' to beat':'')+'</h3>' // reads: TLT challenged you to beat / 508 / In Slice Daily Challenge No. 22
-        +(score?'<div class="dcr-s">'+score+'</div><p>In '+name+(n?' Daily Challenge No. '+(parseInt(n,10)||0):'')+'</p>':'')
+        +'<h3>'+(i?i+' challenged you':'You’ve been challenged')+(score?' to beat':'')+'</h3>' // reads: TLT challenged you to beat / 508 / Slice Daily Challenge No. 22
+        +(score?'<div class="dcr-s">'+score+'</div><p>'+name+(n?' Daily Challenge No. '+(parseInt(n,10)||0):'')+'</p>':'')
         +'<button class="dcr-go" type="button">Accept the challenge</button>');
       d.querySelector('.dcr-x').onclick=()=>d.close();d.querySelector('.dcr-go').onclick=()=>d.close();
       try{d.showModal()}catch(e){d.setAttribute('open','')}
