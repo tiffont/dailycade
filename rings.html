@@ -1062,6 +1062,10 @@ body.cele-on .dock{visibility:hidden}
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;margin-top:3px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
+.hscore{display:flex;flex-direction:column;gap:16px}
+#help #hsT{margin:0;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);line-height:1.4} /* Scoring heading styled like the RINGS eyebrow */
+#help .legend span{flex-direction:column;justify-content:center;gap:8px;padding:14px 10px 12px;font-size:1rem}
+#help .legend i{width:26px;height:26px;box-shadow:inset 0 0 0 4px var(--k);background:none} /* every value as a ring, above its points */
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1124,15 +1128,13 @@ body.cele-on .dock{visibility:hidden}
     <div class="hwatch hgame"><i>Rings</i></div>
     <ol class="slist hsteps">
       <li><span class="sic2">1</span><span class="sl">Pick your spot<small>Touch and hold the ball and move it anywhere in the box behind the line: left, right, forward or back</small></span></li>
-      <li><span class="sic2">2</span><span class="sl">Pull back and swing<small>Still holding, pull the ball back toward you, then swing it up the lane and let go, like a real throw. Swing it over the line and it leaves your hand on its own. The faster the swing, the higher up the board it lands</small></span></li>
+      <li><span class="sic2">2</span><span class="sl">Pull back and swing<small>Still holding, pull the ball back toward you, then swing it up the lane and let go, like a real throw. The faster the swing, the higher up the board it lands</small></span></li>
       <li><span class="sic2">3</span><span class="sl">Bend your swipe to curve<small>The ball heads the way your swipe starts. Bend the swipe right or left and it hooks that way, late, before the ramp. The rails bounce it back</small></span></li>
       <li><span class="sic2">4</span><span class="sl">Drop it in a ring<small>A ball scores the hole it falls into. Land inside a ring and it rolls down to that ring's hole. The two 100 pockets sit in the top corners: curve it out wide and long</small></span></li>
     </ol>
     <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
-    <div class="legend" aria-label="Points"><span class="g" style="--k:var(--gold-solid)"><i></i>100</span><span class="g" style="--k:#6e8bff"><i></i>50</span><span style="--k:#ff9f5a"><i></i>40</span><span style="--k:#ff8ad8"><i></i>30</span><span style="--k:var(--mint)"><i></i>20</span><span style="--k:#8b908e"><i></i>10</span></div>
-    <div class="hwatch">
-      <p class="hcombo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Ten balls a game. Three 50s or better in a row is a hat trick. A perfect game, every ball in a 100, is 1,000.</span></p>
-    </div>
+    <div class="hscore"><h3 id="hsT">Scoring</h3>
+    <div class="legend" aria-label="Points"><span style="--k:var(--gold-solid)"><i></i>100</span><span style="--k:#6e8bff"><i></i>50</span><span style="--k:#ff9f5a"><i></i>40</span><span style="--k:#ff8ad8"><i></i>30</span><span style="--k:var(--mint)"><i></i>20</span><span style="--k:#8b908e"><i></i>10</span></div></div>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
