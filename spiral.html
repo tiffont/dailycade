@@ -1156,9 +1156,12 @@ body.cele-on .dock{visibility:hidden}
 .hchip.dim{color:var(--muted)}
 .hcourse{margin:0;padding:0 0 0 18px;color:var(--muted);font-size:.9rem;line-height:1.45;display:flex;flex-direction:column;gap:6px}
 #help #helpTut{height:60px;padding:0 16px;border-radius:6px;font-size:1.05rem} /* under the steps, as tall as Got it */
-#help #helpTut+.hscore{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
+#help #helpTut+*{border-top:1px solid rgba(255,255,255,.14);padding-top:28px;margin-inline:-24px;padding-inline:24px} /* divider between the steps and Watch for */
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
+#help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;margin-top:3px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
+#help .hwatch .slist li{align-items:flex-start}#help .hwatch .slist li>b{font-family:inherit;font-weight:500;color:#fff;font-size:1.05rem;white-space:nowrap} /* scoring values in the body font, white */
+.hsub2{margin:-8px 0 0;color:var(--muted);font-size:.85rem}
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1229,32 +1232,30 @@ body.cele-on .dock{visibility:hidden}
   </div>
   <div class="sbody">
     <div class="hwatch hgame"><i>Spiral</i></div>
-    <div class="hcar" id="hcar" tabindex="0" aria-label="How to throw, 5 steps">
-      <figure class="hslide"><img src="howto/spiral-1.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">1</span>Hold the ball</b><span>Drag it anywhere low on the screen. Near an edge it leans and spins.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/spiral-2.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">2</span>Flick up to throw</b><span>Swipe up and let go. A faster flick throws harder.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/spiral-3.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">3</span>Height and distance</b><span>A long swipe lofts it high. A short, quick one throws it flat.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/spiral-4.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">4</span>Bend to curve</b><span>Bend your swipe and the ball curves that way.</span></figcaption></figure>
-      <figure class="hslide"><img src="howto/spiral-5.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><figcaption><b><span class="hn">5</span>Throw a perfect spiral</b><span>One smooth, fast swipe that speeds up as you let go. Worth +50 on a hit.</span></figcaption></figure>
-    </div>
-    <div class="hdots" id="hdots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <ol class="slist hsteps">
+      <li style="--c:var(--pink)"><span class="sic2">1</span><span class="sl">Hold the ball<small>Drag it anywhere low on the screen. Near an edge it leans and spins</small></span></li>
+      <li style="--c:var(--pink)"><span class="sic2">2</span><span class="sl">Flick up to throw<small>Swipe up and let go. A faster flick throws harder</small></span></li>
+      <li style="--c:var(--pink)"><span class="sic2">3</span><span class="sl">Height and distance<small>A long swipe lofts it high. A short, quick one throws it flat</small></span></li>
+      <li style="--c:var(--pink)"><span class="sic2">4</span><span class="sl">Bend to curve<small>Bend your swipe and the ball curves that way</small></span></li>
+      <li style="--c:var(--pink)"><span class="sic2">5</span><span class="sl">Throw a perfect spiral<small>One smooth, fast swipe that speeds up as you let go. Worth +50 on a hit</small></span></li>
+    </ol>
     <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
-    <section class="hscore" aria-labelledby="hsT">
-      <h3 id="hsT">Scoring</h3>
-      <p class="hsub">Ten throws. Each hit adds up:</p>
-      <dl class="hrows">
-        <div><dt>Accuracy</dt><dd>1 to 100, more the closer to dead centre</dd></div>
-        <div><dt>Where it lands</dt><dd><span class="hchip gold">Bullseye +50</span><span class="hchip">White +25</span><span class="hchip">Grid +10</span></dd></div>
-        <div><dt>Long throw</dt><dd>Up to +30</dd></div>
-        <div><dt>Moving target</dt><dd>Up to +30</dd></div>
-        <div><dt>Spiral</dt><dd><span class="hchip gold">Perfect +50</span><span class="hchip">Tight +25</span><span class="hchip dim">Wobbly scores half</span></dd></div>
-      </dl>
-      <h3>The course</h3>
-      <ul class="hcourse">
-        <li>Each target sits at a random distance.</li>
-        <li>From throw 6 it slides along the cable. From throw 8 it bobs too.</li>
-        <li>A bullseye shatters the orange centre, and the pieces stay on the field.</li>
-      </ul>
-    </section>
+    <div class="hwatch hscore2"><i>Scoring</i><p class="hsub2">Ten throws. Each hit adds up</p><ul class="slist">
+      <li><span class="sl">Accuracy<small>More the closer to dead center</small></span><b>1–100</b></li>
+      <li><span class="sl">Bullseye<small>The orange center</small></span><b>+50</b></li>
+      <li><span class="sl">White ring<small>Just outside the center</small></span><b>+25</b></li>
+      <li><span class="sl">Grid<small>Anywhere else on the target</small></span><b>+10</b></li>
+      <li><span class="sl">Long throw<small>The farther the target, the more</small></span><b>Up to +30</b></li>
+      <li><span class="sl">Moving target<small>Hitting it while it moves</small></span><b>Up to +30</b></li>
+      <li><span class="sl">Perfect spiral<small>One smooth, fast swipe</small></span><b>+50</b></li>
+      <li><span class="sl">Tight spiral<small>Nearly smooth</small></span><b>+25</b></li>
+      <li><span class="sl">Wobbly spiral<small>The whole throw scores half</small></span><b>½</b></li>
+    </ul></div>
+    <div class="hwatch"><i>The course</i><ul class="slist">
+      <li><span class="sl">Random distance<small>Each target sits at a different distance</small></span></li>
+      <li><span class="sl">It starts to move<small>From throw 6 it slides along the cable. From throw 8 it bobs too</small></span></li>
+      <li><span class="sl">Bullseyes shatter<small>The orange center breaks, and the pieces stay on the field</small></span></li>
+    </ul></div>
 
     <button class="drop go2 white" data-close>Got it</button>
   </div>
@@ -2774,8 +2775,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>pause(true));
 $('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCSwitch){DCSwitch.open();return} /* the Dailycade Games page, with the same click as How to play and the trophy */ if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
-{const car=$('#hcar'),dots=[...$('#hdots').children];const on=()=>{const w=car.firstElementChild.getBoundingClientRect().width+12,n=Math.round(car.scrollLeft/w);dots.forEach((d,k)=>d.classList.toggle('on',k===Math.min(n,dots.length-1)))};car.addEventListener('scroll',on,{passive:true});on()} // How to play cards: dots follow the swipe
-const openHelp=()=>{$('#hcar').scrollLeft=0;$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}};
+const openHelp=()=>{$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}};
 $('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openHelp()});
 /* phone sheets slide back down when they close */
 (()=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
