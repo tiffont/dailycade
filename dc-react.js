@@ -109,8 +109,8 @@
     const show=()=>{
       const d=dlg('dcr-in','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button>'
         +(r&&LABEL[r]?'<div class="dcr-fig"><img class="dcr-big" src="'+src(r)+'" alt=""><span class="dcr-bub">'+LABEL[r]+'</span></div>':'') // the sticker says its words in a speech bubble
-        +'<h3>'+(i?i+' challenged you':'You’ve been challenged')+'</h3>'
-        +(score?'<div class="dcr-s">'+score+'</div><p>'+name+(n?' Daily Challenge No. '+(parseInt(n,10)||0):'')+'. Can you beat it?</p>':'')
+        +'<h3>'+(i?i+' challenged you':'You’ve been challenged')+(score?' to beat':'')+'</h3>' // reads: TLT challenged you to beat / 508 / In Slice Daily Challenge No. 22
+        +(score?'<div class="dcr-s">'+score+'</div><p>In '+name+(n?' Daily Challenge No. '+(parseInt(n,10)||0):'')+'</p>':'')
         +'<button class="dcr-go" type="button">Accept the challenge</button>');
       d.querySelector('.dcr-x').onclick=()=>d.close();d.querySelector('.dcr-go').onclick=()=>d.close();
       try{d.showModal()}catch(e){d.setAttribute('open','')}
