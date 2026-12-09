@@ -5,7 +5,7 @@
    Stickers live in /react/<id>.svg (animated inside the SVG; link previews draw the first frame). */
 (function(){
   const LIST=[['fire','Too hot'],['crown','Bow down'],['mic','Mic drop'],['gg','GG'],['eyes','Your move'],['trophy','Beat that'],
-    ['zap','Zap!'],['lolly','Suck it!'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
+    ['zap','Zing!'],['lolly','Suck it!'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
   const LABEL=Object.assign({snail:'Too slow'},Object.fromEntries(LIST)); // snail: links sent before it was swapped for the lollipop
   const src=id=>'/react/'+id+'.svg';
   const GAME=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');

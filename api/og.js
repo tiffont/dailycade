@@ -42,7 +42,7 @@ export async function GET(req) {
   const n = Math.max(0, Math.min(99999, parseInt(url.searchParams.get('n') || '', 10) || 0));
   const ini = (url.searchParams.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
   const hasScore = url.searchParams.has('s');
-  const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zap!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
+  const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zing!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
   const r = REACT[url.searchParams.get('r')] ? url.searchParams.get('r') : ''; // the challenger's reaction sticker, with its words
 
   const file = p => fetch(new URL(p, url)).then(r => r.arrayBuffer());
