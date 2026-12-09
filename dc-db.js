@@ -151,7 +151,15 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
   const streakWatch=()=>{if(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/.test(location.pathname)||document.getElementById('oSub'))
     new MutationObserver(pillSoon).observe(document.body,{subtree:true,childList:true,characterData:true})};
   if(document.body)streakWatch();else addEventListener('DOMContentLoaded',streakWatch);
+  /* challenge funnel: someone who arrived from a challenge link and then plays (and beats it) that same day */
+  const CK=g=>'dc.chal.'+g,cRead=g=>{try{const e=JSON.parse(localStorage.getItem(CK(g))||'null');return e&&e.d===today()?e:null}catch(e){return null}},cSave=(g,e)=>{try{localStorage.setItem(CK(g),JSON.stringify(e))}catch(x){}};
+  window.DCChal={arrived(game,score){const v=parseInt(score,10);if(!game||!isFinite(v))return;const e=cRead(game);if(e&&e.s===v)return;cSave(game,{d:today(),s:v})}};
+  const chal=(game,name)=>{const e=cRead(game);if(!e)return;
+    if(name==='start_daily'&&!e.p){e.p=1;cSave(game,e);window.DCTrack(game,'challenge_played')}
+    if(name==='finish_daily'&&!e.b)[2500,5000,9000].forEach(ms=>setTimeout(()=>{const x=cRead(game);if(!x||x.b)return;const sc=DCStreak.get(game).score; // the summary's score settles after its count-up
+      if(sc!=null&&sc>x.s){x.b=1;cSave(game,x);window.DCTrack(game,'challenge_beaten')}},ms))};
   window.DCTrack=(game,name)=>{if(name==='finish_daily')DCStreak.record(game); // streaks count on staging too
+    if(name==='start_daily'||name==='finish_daily')try{chal(game,name)}catch(e){}
     if(STG)return;try{ // staging plays don't count in admin > Activity
     ensureAuth().catch(()=>null).then(()=>sb.rpc('track',{p_game:game,p_name:name})).then(()=>{},()=>{})}catch(e){}};
   window.claude={use:async n=>{

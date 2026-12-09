@@ -103,6 +103,7 @@
     let u;try{u=new URL(location.href)}catch(e){return}
     if(u.searchParams.get('via')!=='challenge')return;
     const r=u.searchParams.get('r'),s=u.searchParams.get('s'),n=u.searchParams.get('n'),i=(u.searchParams.get('i')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
+    try{window.DCChal&&DCChal.arrived(GAME,s)}catch(e){} // remember the score to beat (admin > challenge funnel)
     ['r','s','n','i'].forEach(k=>u.searchParams.delete(k));try{history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
     if(!(r&&LABEL[r])&&s==null)return;
     const score=s!=null?(parseInt(s,10)||0).toLocaleString('en-US'):null, name=NAMES[GAME]||'Dailycade';

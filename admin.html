@@ -466,7 +466,7 @@ html[data-theme="dark"] .shp{background:#161616}
     <p class="hint" style="margin:0 0 14px">Counted by Dailycade itself, by day (New York time). Players are unique devices that started a game that day.</p>
     <div class="fbsum" id="stSum"></div>
     <div class="chips" id="stGames"></div>
-    <div class="stwrap"><table class="sttable"><thead><tr><th>Day</th><th>Players</th><th>Daily started</th><th>Daily finished</th><th>Single player</th><th>Challenges sent</th><th>Challenge links opened</th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="stwrap"><table class="sttable"><thead><tr><th>Day</th><th>Players</th><th>Daily started</th><th>Daily finished</th><th>Single player</th><th>Challenges sent</th><th>Challenge links opened</th><th>Challenges played</th><th>Challenges beaten</th></tr></thead><tbody id="stRows"></tbody></table></div>
   </section>
   <section class="card" id="lbCard" aria-labelledby="lbH" hidden>
     <h2 id="lbH">Leaderboards <span class="note" id="lbNote"></span></h2>
@@ -1131,18 +1131,19 @@ async function loadSt(){if(!window.DCSB)return;$('stNote').textContent='Loading�
   clearTimeout(stT);stT=setTimeout(()=>{if(stOn&&document.visibilityState==='visible')loadSt()},60000)}
 function paintSt(){queueOv();$('stNote').textContent='Last 30 days';
   const ch=$('stGames');ch.replaceChildren();for(const [k,l] of [['all','All games'],['gambit','Gambit'],['dropface','Dropface'],['slice','Slice'],['trace','Trace'],['spiral','Spiral'],['frames','Frames'],['rings','Rings']]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(k===stGame));b.onclick=()=>{stGame=k;paintSt()};ch.append(b)}
-  const F=['players','start_daily','finish_daily','start_practice','challenge_shared','challenge_opened'];
+  const F=['players','start_daily','finish_daily','start_practice','challenge_shared','challenge_opened','challenge_played','challenge_beaten'];
   const byDay={};for(const r of stRows){if(stGame!=='all'&&r.game!==stGame)continue;const d=byDay[r.day]||(byDay[r.day]={});for(const f of F)d[f]=(d[f]||0)+Number(r[f]||0)}
   const days=Object.keys(byDay).sort().reverse();
   const wk=days.slice(0,7).reduce((a,d)=>{for(const f of F)a[f]=(a[f]||0)+byDay[d][f];return a},{});
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
   const cell=(l,v)=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('span'),{textContent:l}),Object.assign(document.createElement('b'),{textContent:v}));return d};
   $('stSum').replaceChildren(cell('Player-days, last 7 days',fmtN(wk.players||0)),cell('Daily games finished',fmtN(wk.finish_daily||0)),cell('Daily finish rate',pct(wk.finish_daily||0,wk.start_daily||0)),
-    cell('Challenges sent',fmtN(wk.challenge_shared||0)),cell('Challenge links opened',fmtN(wk.challenge_opened||0)));
+    cell('Challenges sent',fmtN(wk.challenge_shared||0)),cell('Challenge links opened',fmtN(wk.challenge_opened||0)),
+    cell('Challenges played',fmtN(wk.challenge_played||0)+' · '+pct(wk.challenge_played||0,wk.challenge_opened||0)+' of opened'),cell('Challenges beaten',fmtN(wk.challenge_beaten||0)+' · '+pct(wk.challenge_beaten||0,wk.challenge_played||0)+' of played'));
   const tb=$('stRows');tb.replaceChildren();
-  if(!days.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='No plays counted yet. Numbers start from today.';td.style.textAlign='left';tr.append(td);tb.append(tr);return}
+  if(!days.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='No plays counted yet. Numbers start from today.';td.style.textAlign='left';tr.append(td);tb.append(tr);return}
   for(const d of days){const v=byDay[d],tr=document.createElement('tr');const [y,m,dd]=d.split('-').map(Number);
-    const vals=[new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),fmtN(v.players),fmtN(v.start_daily),null,fmtN(v.start_practice),fmtN(v.challenge_shared),fmtN(v.challenge_opened)];
+    const vals=[new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),fmtN(v.players),fmtN(v.start_daily),null,fmtN(v.start_practice),fmtN(v.challenge_shared),fmtN(v.challenge_opened),fmtN(v.challenge_played),fmtN(v.challenge_beaten)];
     vals.forEach((x,i)=>{const td=document.createElement('td');if(i===3){td.textContent=fmtN(v.finish_daily);const sm=document.createElement('small');sm.textContent=pct(v.finish_daily,v.start_daily);td.append(sm)}else td.textContent=x;tr.append(td)});tb.append(tr)}}
 /* ---------- leaderboards: review and remove scores ---------- */
 const LB={gambit:{name:'Gambit',col:'gambit_scores',today:()=>dayFrom(epochs.gambit), // numbered from the game's current start day (moves on "Reset all data")
@@ -1258,7 +1259,7 @@ function paintOv(){if(!ovOn)return;
   $('ovKpis').replaceChildren(
     k('Players today',u.players_today!=null?fmtN(u.players_today):'–',u.players_30d!=null?fmtN(u.players_30d)+' in the last 30 days':''), // people who played a game, not just opened the site
     k('Dailies finished today',stRows.length?fmtN(sum('finish_daily',td,td)):'–',stRows.length?fmtN(sum('start_daily',td,td))+' started':''),
-    k('Challenges sent',stRows.length?fmtN(sum('challenge_shared',wkAgo,td)):'–',stRows.length?'Last 7 days · '+fmtN(sum('challenge_opened',wkAgo,td))+' opened':''),
+    k('Challenges sent',stRows.length?fmtN(sum('challenge_shared',wkAgo,td)):'–',stRows.length?'Last 7 days · '+fmtN(sum('challenge_opened',wkAgo,td))+' opened · '+fmtN(sum('challenge_played',wkAgo,td))+' played · '+fmtN(sum('challenge_beaten',wkAgo,td))+' beaten':''),
     k('Feedback notes',fmtN(wkNotes),'Last 7 days'+(quick.length?' · '+Math.round(ups/quick.length*100)+'% 👍':'')));
   // games played by day, stacked by game, with unique players as a line
   const days=[];for(let i=13;i>=0;i--)days.push(nyDay(new Date(Date.now()-i*864e5)));
