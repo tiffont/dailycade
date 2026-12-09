@@ -12,7 +12,7 @@ const GAMES = {
   rings:    { name: 'Rings',    page: '/rings',    tag: 'Ten balls, six rings. Make them count.' },
 };
 // reactions a challenger can send (see dc-react.js); the sticker shows on the preview card and when the friend opens the link
-const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zap!', snail: 'Too slow', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
+const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zap!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function GET(req) {

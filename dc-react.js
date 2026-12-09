@@ -5,8 +5,8 @@
    Stickers live in /react/<id>.svg (animated inside the SVG; link previews draw the first frame). */
 (function(){
   const LIST=[['fire','Too hot'],['crown','Bow down'],['mic','Mic drop'],['gg','GG'],['eyes','Your move'],['trophy','Beat that'],
-    ['zap','Zap!'],['snail','Too slow'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
-  const LABEL=Object.fromEntries(LIST);
+    ['zap','Zap!'],['lolly','Suck it!'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
+  const LABEL=Object.assign({snail:'Too slow'},Object.fromEntries(LIST)); // snail: links sent before it was swapped for the lollipop
   const src=id=>'/react/'+id+'.svg';
   const GAME=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
   const NAMES={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
@@ -33,6 +33,24 @@
   .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:44px;line-height:1.05;color:#9deba8;margin:10px 0 4px}
   .dcr.dcr-in .dcr-go{display:block;width:100%;margin-top:18px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
   @keyframes dcrPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+  .dcrp.sumv{background:var(--bg);width:min(440px,calc(var(--appw,100vw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .dcrp.sumv .sbody{background:transparent}
+  @media (max-width:600px){.dcrp.sumv{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
+    .dcrp .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}.dcrp .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}}
+  @media (min-width:600px) and (min-aspect-ratio:4/5){.dcrp.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:12px;box-shadow:none}}
+  @media (max-width:600px){.dcrp.dfm .mhead{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+  .dcrp .dcrp-p{margin:0;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.45}
+  .dcrp .dcr-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:0}
+  .dcrp .dcr-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.85);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dcrp .dcr-t img{width:100%;max-width:68px;aspect-ratio:1;display:block;transition:transform .15s}
+  .dcrp .dcr-t:hover img,.dcrp .dcr-t:focus-visible img{transform:scale(1.08)}
+  .dcrp .dcr-t:active img{transform:scale(.94)}
+  .dcrp .dcr-skip{display:block;width:100%;height:60px;margin:0 0 4px;padding:0 16px;border:0;border-radius:6px;background:#2a2c2c;color:rgba(255,255,255,.6);font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #191b1b;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent} /* gray, raised */
+  .dcrp .dcr-skip:active{transform:translateY(3px);box-shadow:0 1px 0 #191b1b}
+  .dcrp.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
+  .dcrp.dfm .x svg{width:20px;height:20px}
+  .dcrp.dfm .mhead{flex:none;padding:16px 16px 10px 24px;border-bottom:0}
+  .dcrp.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
@@ -40,14 +58,27 @@
     d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));document.body.appendChild(d);return d};
 
   // ---- sending: the picker ----
+  // the picker uses the page's own modal (same header, close button, and slide-up/slide-down on phones)
+  const DF=GAME==='dropface';
+  const sheetClose=d=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),real=HTMLDialogElement.prototype.close.bind(d);
+    d.close=rv=>{if(!d.open||d.classList.contains('closing'))return;if(!sheet.matches||still.matches)return real(rv);
+      d.classList.add('closing');let done=false;const fin=()=>{if(done)return;done=true;d.classList.remove('closing');real(rv)};
+      d.addEventListener('animationend',e=>{if(e.target===d)fin()},{once:true});setTimeout(fin,320)};
+    d.addEventListener('cancel',e=>{if(sheet.matches&&!still.matches){e.preventDefault();d.close()}})};
   function open(btn){
-    const d=dlg('dcr-pick','<button class="dcr-x" type="button" aria-label="Close">'+X+'</button><h3>Add a reaction</h3><p>It goes on your challenge card with its words, and plays when your friend opens the link.</p>'
+    style();
+    const body='<p class="dcrp-p">It goes on your challenge card with its words, and plays when your friend opens the link.</p>'
       +'<div class="dcr-g">'+LIST.map(([id,l])=>'<button class="dcr-t" type="button" data-r="'+id+'"><img src="'+src(id)+'" alt="" width="68" height="68">'+l+'</button>').join('')+'</div>'
-      +'<button class="dcr-skip" type="button">Send without one</button>');
+      +'<button class="dcr-skip" type="button">Send without one</button>';
+    const d=document.createElement('dialog');d.setAttribute('aria-labelledby','dcrpT');
+    if(DF){d.className='modal dcrp dfm';d.innerHTML='<div class="mhead"><h2 id="dcrpT" tabindex="-1" autofocus>Add a reaction</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
+    else{d.className='modal sumv dcrp';d.innerHTML='<div class="shead"><h2 id="dcrpT" tabindex="-1" autofocus>Add a reaction</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));
+    document.body.appendChild(d);sheetClose(d);
     const send=r=>{cur=r;d.close();pass=true;try{btn.click()}finally{pass=false}}; // replay the tap: the game shares as usual, with the reaction in the link
     d.querySelectorAll('.dcr-t').forEach(b=>b.onclick=()=>send(b.dataset.r));
     d.querySelector('.dcr-skip').onclick=()=>send(null);
-    d.querySelector('.dcr-x').onclick=()=>d.close();
+    d.querySelector('.x').onclick=()=>d.close();
     try{d.showModal()}catch(e){d.setAttribute('open','')}
   }
   document.addEventListener('click',e=>{
