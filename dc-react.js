@@ -40,12 +40,14 @@
   @media (min-width:600px) and (min-aspect-ratio:4/5){.dcrp.sumv{width:var(--appw);max-width:none;height:var(--apph);max-height:var(--apph);margin:auto;border-radius:12px;box-shadow:none}}
   @media (max-width:600px){.dcrp.dfm .mhead{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
   .dcrp .dcrp-p{margin:0;color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.45}
-  .dcrp .dcr-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:0}
-  .dcrp .dcr-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.85);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .dcrp .dcr-t img{width:100%;max-width:68px;aspect-ratio:1;display:block;transition:transform .15s}
+  .dcrp .dcr-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+  .dcrp .dcr-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:0;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .15s;color:rgba(255,255,255,.85);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dcrp .dcr-t img{width:100%;max-width:56px;aspect-ratio:1;display:block;transition:transform .15s}
   .dcrp .dcr-t:hover img,.dcrp .dcr-t:focus-visible img{transform:scale(1.08)}
   .dcrp .dcr-t:active img{transform:scale(.94)}
-  .dcrp .dcr-skip{display:block;width:100%;height:60px;margin:0 0 4px;padding:0 16px;border:0;border-radius:6px;background:#2a2c2c;color:rgba(255,255,255,.6);font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #191b1b;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent} /* gray, raised */
+  .dcrp .dcr-t:hover,.dcrp .dcr-t:focus-visible{background:rgba(255,255,255,.09)}
+  .dcrp .dcr-skip{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin:0 0 4px;padding:0 16px;border:0;border-radius:6px;background:#2a2c2c;color:rgba(255,255,255,.6);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #191b1b;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent} /* gray, raised */
+  .dcrp .dcr-skip svg{width:20px;height:20px;flex:none}
   .dcrp .dcr-skip:active{transform:translateY(3px);box-shadow:0 1px 0 #191b1b}
   .dcrp.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
   .dcrp.dfm .x svg{width:20px;height:20px}
@@ -53,6 +55,7 @@
   .dcrp.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  {const st=document.createElement('style');st.textContent='#challengeBtn,#sumChallenge{font-size:15px!important;font-weight:600!important}';document.head.appendChild(st)} // Challenge a friend: same size as the homepage buttons
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
   const dlg=(cls,html)=>{style();const d=document.createElement('dialog');d.className='dcr '+cls;d.innerHTML='<div class="dcr-c" tabindex="-1" autofocus>'+html+'</div>'; // the card takes focus on open, so the X isn't ringed
     d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));document.body.appendChild(d);return d};
@@ -69,7 +72,7 @@
     style();
     const body='<p class="dcrp-p">It goes on your challenge card with its words, and plays when your friend opens the link.</p>'
       +'<div class="dcr-g">'+LIST.map(([id,l])=>'<button class="dcr-t" type="button" data-r="'+id+'"><img src="'+src(id)+'" alt="" width="68" height="68">'+l+'</button>').join('')+'</div>'
-      +'<button class="dcr-skip" type="button">Send without one</button>';
+      +'<button class="dcr-skip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14 21 3"/><path d="M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z"/></svg><span>Send without one</span></button>';
     const d=document.createElement('dialog');d.setAttribute('aria-labelledby','dcrpT');
     if(DF){d.className='modal dcrp dfm';d.innerHTML='<div class="mhead"><h2 id="dcrpT" tabindex="-1" autofocus>Add a reaction</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
     else{d.className='modal sumv dcrp';d.innerHTML='<div class="shead"><h2 id="dcrpT" tabindex="-1" autofocus>Add a reaction</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
