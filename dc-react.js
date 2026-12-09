@@ -31,7 +31,7 @@
   .dcr.dcr-in .dcr-big{width:120px;height:120px;display:block;margin:0 auto 14px;animation:dcrPop .5s cubic-bezier(.3,1.6,.5,1) both}
   .dcr.dcr-in h3{margin:0 0 6px;font-size:20px}
   .dcr.dcr-in .dcr-s{font-family:"Archivo",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:53px;line-height:1.05;color:#9deba8;margin:10px 0 12px}
-  .dcr.dcr-in .dcr-go{display:block;width:100%;margin:8px 0 4px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
+  .dcr.dcr-in .dcr-go{display:block;width:100%;margin:14px 0 4px;padding:16px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #b9b9b9}
   @keyframes dcrPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
   .dcrp.sumv{background:var(--bg);width:min(440px,calc(var(--appw,100vw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcrp.sumv .sbody{background:transparent}
