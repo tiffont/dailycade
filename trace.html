@@ -1870,7 +1870,7 @@ $('#practiceBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();try{$('
 $('#dailyBtn').addEventListener('click',()=>{if(dailyLocked())return;SFX.ensure();SFX.click();try{$('#over').close()}catch(e){}practice=false;endRun();setBar();start()});
 function paintHelp(){
   const say={Perfect:'Right on the line',Clean:'Barely a wobble',Close:'Near enough',Shaky:'Drifting off','Way off':'Lost the line'};
-  const rows=GRADE.map((g,i)=>`<li style="--c:${g[2]}"><span class="sl"><em class="gname">${g[1]}</em><small>${say[g[1]]}</small></span><b>${i===GRADE.length-1?''&lt;'+GRADE[i-1][0]:g[0]+'%+'lt;'+GRADE[i-1][0]+'%':g[0]+'%+'}</b></li>`);
+  const rows=GRADE.map((g,i)=>`<li style="--c:${g[2]}"><span class="sl"><em class="gname">${g[1]}</em><small>${say[g[1]]}</small></span><b>${i===GRADE.length-1?'&lt;'+GRADE[i-1][0]+'%':g[0]+'%+'}</b></li>`);
   rows.push(`<li style="--c:${MISS_C}"><span class="sl"><em class="gname">Time's up</em><small>Whatever you didn’t trace stays on the board</small></span><b>0%</b></li>`);
   $('#helpGrades').innerHTML=rows.join('');
 }
