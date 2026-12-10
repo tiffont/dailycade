@@ -2609,7 +2609,7 @@ const GLOBE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const PERSON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></svg>';
 const tutFin=next=>next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten frames, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
   :next==='practice'?{t:"You're ready",x:'Ten frames a game. Play as many games as you like.',b:PERSON_SVG+'<span>Single player</span>',bc:'drop go2'}
-  :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+  :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Got it',bc:'drop go2 white'}; // same button as Got it in How to play
 const finStep=f=>({title:f.t,text:f.x,button:f.b,button2:f.b2,buttonClass:f.bc,button2Class:f.bc2,final:true,enter(){tutSfx(1)}});
 /* ---------- guided first round (shared DCCoach): three balls with the house ball, nothing saved ---------- */
 const TUT_N=3;let tutCancel=false;

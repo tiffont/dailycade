@@ -1823,7 +1823,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   const cutN=n=>()=>!!S.results[n-1];
   const fin=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten slices, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
     :next==='practice'?{t:"You're ready",x:'Ten shapes a game. Play as many games as you like.',b:PERSON_SVG+'<span>Single player</span>',bc:'drop go2'}
-    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Got it',bc:'drop go2 white'}; // same button as Got it in How to play
   DCCoach.run({game:'slice',replay:next==='replay',frame:()=>cv,onStep:()=>SFX.stepOk(),steps:[
     {title:'Swipe straight through',text:'One swipe, all the way across the shape.',
       hint:{type:'swipe',from:()=>at(.1,.47),to:()=>at(.9,.47)},check:cutN(1)},

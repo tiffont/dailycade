@@ -1821,7 +1821,7 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   const doneN=n=>()=>!!S.results[n-1];
   const fin=next==='daily'?{t:"You're ready for today's daily challenge",x:'Play your daily challenge ten shapes, or practice more in single player first.',b:GLOBE_SVG+'<span>Daily challenge</span>',b2:PERSON_SVG+'<span>Single player</span>',bc:'drop go2 white daily',bc2:'drop go2'}
     :next==='practice'?{t:"You're ready",x:'Ten shapes a game. Play as many games as you like.',b:PERSON_SVG+'<span>Single player</span>',bc:'drop go2'}
-    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Done'};
+    :{t:'Tutorial complete',x:'Now you are ready to challenge yourself and the world.',b:'Got it',bc:'drop go2 white'}; // same button as Got it in How to play
   DCCoach.run({game:'trace',replay:next==='replay',frame:()=>cv,onStep:()=>SFX.stepOk(),steps:[
     {title:'Start at the glowing dot',text:'Touch it and trace along the line of cubes. The closer you stay to each cube, the more points.',place:'bottom',
       hint:{type:'tap',at:()=>{const c=S.cur;return c?cvAt(toWorld(c,c.at(0))):cvAt([W/2,H/2])}},check:doneN(1)},
