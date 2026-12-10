@@ -1193,7 +1193,7 @@ function paintLb(){queueOv();const g=LB[lbGame],rows=lbData[lbGame],t=g.today();
   const list=(el,items,score,daily)=>{el.replaceChildren();if(!items.length){el.append(Object.assign(document.createElement('p'),{className:'hint',textContent:'No scores yet.'}));return}
     items.slice(0,25).forEach((r,i)=>{const d=document.createElement('div');d.className='lbrow';
       d.append(Object.assign(document.createElement('span'),{className:'rk',textContent:i+1}),Object.assign(document.createElement('span'),{className:'ini'+(r.ini?'':' none'),textContent:r.ini||'Nameless'}));
-      const m=[g.meta(r,daily),g.at(r)?when(g.at(r)):''].filter(Boolean).join(' · ');d.append(Object.assign(document.createElement('span'),{className:'meta',textContent:m}));
+      const ba=r.bestAt?when(r.bestAt):(g.at(r)&&g.day(r)===g.best(r)?when(g.at(r)):'earlier'),m=[g.meta(r,daily),daily?(g.at(r)?when(g.at(r)):''):ba].filter(Boolean).join(' · ');d.append(Object.assign(document.createElement('span'),{className:'meta',textContent:m}));
       d.append(Object.assign(document.createElement('span'),{className:'sc',textContent:fmtN(score(r))}));
       const x=Object.assign(document.createElement('button'),{type:'button',textContent:'Remove'});x.onclick=()=>lbRemove(lbGame,r);d.append(x);el.append(d)})};
   list($('lbToday'),rows.filter(r=>g.dayOk(r,t)).sort((a,b)=>g.day(b)-g.day(a)),g.day,true);

@@ -1754,7 +1754,7 @@ async function postScore(score,t){
   try{
     const snap=await ref.get(); const d=(snap.exists&&snap.data())||{};
     const same=d.day===DAY_NO, oldDay=same?(d.dayBest||0):0, oldBest=d.best||0;
-    await ref.set({best:Math.max(oldBest,score),bestTime:score>oldBest?t:(d.bestTime||0),
+    await ref.set({best:Math.max(oldBest,score),bestAt:score>oldBest?Date.now():(d.bestAt??null),bestTime:score>oldBest?t:(d.bestTime||0),
       day:DAY_NO,dayBest:Math.max(oldDay,score),dayTime:score>oldDay?t:(d.dayTime||0),
       games:(d.games||0)+1,ini:(window.DCIni&&DCIni.get())||d.ini||'',playedDay:DAY_NO,playedAt:Math.max(d.playedAt||0,playedAt),updatedAt:Date.now()});
   }catch(e){postBlocked=true;renderLB()}

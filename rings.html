@@ -1821,7 +1821,7 @@ async function postScore(m){
   try{
     const snap=await ref.get();const d=(snap.exists&&snap.data())||{};
     const same=d.day===DAY_NO,oldDay=same?(d.dayBest||0):0,oldBest=d.best||0,better=m.score>oldBest,betterDay=m.score>oldDay||!same;
-    await ref.set({best:Math.max(oldBest,m.score),bestHundreds:better?m.hundreds:(d.bestHundreds||0),bestFifties:better?m.fifties:(d.bestFifties||0),
+    await ref.set({best:Math.max(oldBest,m.score),bestAt:better?Date.now():(d.bestAt??null),bestHundreds:better?m.hundreds:(d.bestHundreds||0),bestFifties:better?m.fifties:(d.bestFifties||0),
       day:DAY_NO,dayBest:Math.max(oldDay,m.score),dayHundreds:betterDay?m.hundreds:(d.dayHundreds||0),dayFifties:betterDay?m.fifties:(d.dayFifties||0),
       games:(d.games||0)+1,ini:(window.DCIni&&DCIni.get())||d.ini||'',playedDay:DAY_NO,updatedAt:Date.now()});
     dayRec={day:DAY_NO,dayBest:Math.max(oldDay,m.score)};

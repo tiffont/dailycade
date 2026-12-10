@@ -1659,7 +1659,7 @@ async function postScore(s){
     const ref=db.doc('dropface_scores/'+myId), snap=await ref.get(), prev=snap.exists?snap.data():{};
     const prevBest=Number(prev.best)||0;
     const newDay=prev.day!==TODAY;
-    await ref.set({best:Math.max(prevBest,day.total), games:(Number(prev.games)||0)+(newDay?1:0), last:s, at:Date.now(), day:TODAY, dayScore:day.total, dropsUsed:day.used, dropScores:day.scores, dropLog:day.log, bestDrop:Math.max(Number(prev.bestDrop)||0,bestDrop), bonusDrops:day.bonus, dayAch:day.ach||[], ach:earnedB, achSeen:seenSpecials, dayNo:dayNo(), ini:(window.DCIni&&DCIni.get())||prev.ini||''});
+    await ref.set({best:Math.max(prevBest,day.total),bestAt:day.total>prevBest?Date.now():(prev.bestAt??null), games:(Number(prev.games)||0)+(newDay?1:0), last:s, at:Date.now(), day:TODAY, dayScore:day.total, dropsUsed:day.used, dropScores:day.scores, dropLog:day.log, bestDrop:Math.max(Number(prev.bestDrop)||0,bestDrop), bonusDrops:day.bonus, dayAch:day.ach||[], ach:earnedB, achSeen:seenSpecials, dayNo:dayNo(), ini:(window.DCIni&&DCIni.get())||prev.ini||''});
     if(day.total>prevBest && day.total>0 && done) $('status').textContent=`Drop ${day.used} score · new best day!`;
   }catch(e){ if(e?.code==='invalid_argument') canPost=false; renderLb(); }
 }
