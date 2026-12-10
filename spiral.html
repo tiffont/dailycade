@@ -1978,8 +1978,8 @@ function pointsPop(res,grade,pts){const board=$('#board');board.querySelector('.
   const parts=document.createElement('i');const zone=['Bullseye','White','Grid','Rim'][res.ring];
   parts.textContent=res.acc!=null?[res.acc+' accuracy',res.bonus?'+'+res.bonus+' '+zone.toLowerCase():'',res.dist?'+'+res.dist+' distance':'',res.move?'+'+res.move+' moving':''].filter(Boolean).join('  '):'';
   const tag=document.createElement('span');
-  tag.textContent=grade==='perfect'?'Perfect spiral +'+Field.SPIRAL_BONUS:grade==='wobbly'?'Wobbly throw · half points':grade==='spiral'?'Spiral':'Tight spiral +'+TIGHT_BONUS;
-  if(grade==='wobbly'){p.className='ppop spiral';p.append(n,parts)}else p.append(n,parts,tag);board.append(p); // no wobbly prompt anywhere (scoring is unchanged)setTimeout(()=>p.remove(),1900);
+  tag.textContent=grade==='perfect'?'Perfect spiral +'+Field.SPIRAL_BONUS:grade==='wobbly'?'Wobbly':grade==='spiral'?'Spiral':'Tight spiral +'+TIGHT_BONUS;
+  p.append(n,parts,tag);board.append(p);setTimeout(()=>p.remove(),1900);
   const sc=$('#mScore');if(sc){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}}
 /* the crowd: a roar that grows with the ring and the spiral. Noise shaped into voices, plus a few whoops for the big ones */
 function cheer(ring,grade){if(!live())return;const t=AC.currentTime+.05;
