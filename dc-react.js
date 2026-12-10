@@ -2,7 +2,7 @@
    - Sending: a tap on #challengeBtn / #sumChallenge first opens the picker; picking (or "Send without one") replays that tap,
      and the game's own share code runs as before. DCReact.tag(url) adds &r=<id> to a /c/ challenge link.
    - Receiving: /c/<game>?…&r=<id> forwards to the game with via=challenge&r=&s=&n=&i=; this shows "XYZ challenged you" with the sticker.
-   Stickers live in /react/<id>.svg (animated inside the SVG; link previews draw the first frame). */
+   Stickers live in /react/<id>.svg (animated inside the SVG; kept off link previews so it's a surprise). */
 (function(){
   const LIST=[['fire','Too hot'],['crown','Bow down'],['mic','Mic drop'],['gg','GG'],['eyes','Your move'],['trophy','Beat that'],
     ['zap','Zing!'],['lolly','Suck it!'],['luck','Good luck'],['sweat','Sweating?'],['bullseye','Bullseye'],['rocket','Catch me']];
@@ -77,7 +77,7 @@
     d.addEventListener('cancel',e=>{if(sheet.matches&&!still.matches){e.preventDefault();d.close()}})};
   function open(btn){
     style();
-    const body='<p class="dcrp-p">It goes on your challenge card with its words, and plays when your friend opens the link.</p>'
+    const body='<p class="dcrp-p">It’s a surprise: your friend sees it when they open your link.</p>'
       +'<div class="dcr-g">'+LIST.map(([id,l])=>'<button class="dcr-t" type="button" data-r="'+id+'"><img src="'+src(id)+'" alt="" width="68" height="68">'+l+'</button>').join('')+'</div>'
       +'<button class="dcr-skip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14 21 3"/><path d="M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z"/></svg><span>Send without one</span></button>';
     const d=document.createElement('dialog');d.setAttribute('aria-labelledby','dcrpT');

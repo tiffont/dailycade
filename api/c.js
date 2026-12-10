@@ -11,7 +11,7 @@ const GAMES = {
   frames:   { name: 'Frames',   page: '/frames',   tag: 'One lane, ten pins. Knock them all down.' },
   rings:    { name: 'Rings',    page: '/rings',    tag: 'Ten balls, six rings. Make them count.' },
 };
-// reactions a challenger can send (see dc-react.js); the sticker shows on the preview card and when the friend opens the link
+// reactions a challenger can send (see dc-react.js); kept off the preview card so it's a surprise when the friend opens the link
 const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zing!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -27,13 +27,12 @@ export function GET(req) {
 
   const score = s.toLocaleString('en-US');
   const title = hasScore ? (ini ? `${ini} says you can't beat ${score}` : `Can you beat ${score}?`) : `${g.name} on Dailycade`;
-  const desc = (r ? `“${REACT[r]}” · ` : '') + (hasScore ? `${g.name}${n ? ` · Daily challenge No. ${n}` : ''} on Dailycade. ${g.tag}` : g.tag);
+  const desc = (hasScore ? `${g.name}${n ? ` · Daily challenge No. ${n}` : ''} on Dailycade. ${g.tag}` : g.tag);
   const q = new URLSearchParams({ game: key });
   if (hasScore) q.set('s', String(s));
   if (n) q.set('n', String(n));
   if (ini) q.set('i', ini);
-  if (r) q.set('r', r);
-  q.set('v', '4'); // card design version: bump to refresh cached previews
+  q.set('v', '5'); // card design version: bump to refresh cached previews
   const image = `${url.origin}/api/og?${q}`;
   const d = new URLSearchParams({ via: 'challenge' }); // the game shows who challenged you, their score and sticker
   if (r) d.set('r', r);

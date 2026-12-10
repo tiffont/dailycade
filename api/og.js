@@ -43,7 +43,7 @@ export async function GET(req) {
   const ini = (url.searchParams.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
   const hasScore = url.searchParams.has('s');
   const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zing!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };
-  const r = REACT[url.searchParams.get('r')] ? url.searchParams.get('r') : ''; // the challenger's reaction sticker, with its words
+  const r = ''; // the reaction sticker stays off the preview card (a surprise for when the link is opened), even for links sent before this change
 
   const file = p => fetch(new URL(p, url)).then(r => r.arrayBuffer());
   const [j300, j500, j600, j700, j800, wide, hand] = await Promise.all([
