@@ -281,6 +281,7 @@ html[data-theme="dark"] .signup form button{background:#f2f2f0;color:#0d0d0d}
 .tile.up{background:#ff6f87;color:#0d0d0d}
 html[data-theme="dark"] .tile.x{background:#f2f2f0;color:#0d0d0d}
 @media (max-width:760px){.wrap.touch{margin-top:44px}.touch h2{font-size:24px;margin-bottom:20px}}
+.nmore{display:flex;justify-content:center;margin:32px 0 8px}.nmore[hidden]{display:none}
 </style></head><body>
 <!DOCTYPE html>
 <html lang="en">
@@ -846,6 +847,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
   <div class="nfeed nlead" id="newsLead"></div>
   <div class="nfilter" id="newsFilter" role="group" aria-label="Filter updates" hidden></div>
   <div class="nfeed" id="newsAll"></div>
+  <div class="nmore" id="newsMoreWrap" hidden><button class="btn" id="newsMore" type="button"><span>Show more</span></button></div>
 </section>
 <article class="legal wrap" id="post" hidden aria-labelledby="postT">
   <a class="pback" href="/updates"><span class="pbi" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg></span>All updates<span class="pbdots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
@@ -975,7 +977,7 @@ let panels=allPanels.slice(),dots=allDots.slice();
   const isDc=p=>{const t=p.tags||[];return !t.includes('changelog')&&(t.includes('dailycade')||!t.some(x=>GAMES[x]))}; // general site news: tagged Dailycade, or about no game
   const tagName=t=>t==='dailycade'?'Dailycade':t==='changelog'?'Changelog':GAMES[t]?GAMES[t].name:t.split('-').map((w,i)=>i?w:w[0].toUpperCase()+w.slice(1)).join(' ');
   const showList=t=>{if(!location.pathname.startsWith('/updates')||/^\/updates\/./.test(location.pathname)){window.dcNav?.('/updates');}setTag(t)};
-  const setTag=t=>{const y=scrollY,h=all.offsetHeight;all.style.minHeight=h+'px';tag=t;paintAll();scrollTo(0,y); // stay where you are; the list keeps its height so the page doesn't jump
+  const setTag=t=>{const y=scrollY,h=all.offsetHeight;all.style.minHeight=h+'px';tag=t;setShown(PAGE);paintAll();scrollTo(0,y); // stay where you are; the list keeps its height so the page doesn't jump
     clearTimeout(setTag.t);setTag.t=setTimeout(()=>{all.style.minHeight=''},60)};
   let LEAD=null;const paintFilter=()=>{const f=$('newsFilter'),cnt={},rest=posts.filter(p=>p!==LEAD);rest.forEach(p=>(p.tags||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
     const games=Object.keys(GAMES).filter(t=>cnt[t]); // only games that have posts
@@ -999,10 +1001,15 @@ let panels=allPanels.slice(),dots=allDots.slice();
     if(!posts.length){paintFilter();all.append(el('p','nempty','No updates yet.'));return}
     const lead=LEAD=posts.find(p=>p.featured)||posts[0];leadBox.append(card(lead,posts.indexOf(lead),newIds.has(lead.id),true));
     paintFilter();const rest=posts.filter(p=>p!==lead),list=tag==='dailycade'?rest.filter(isDc):tag?rest.filter(p=>(p.tags||[]).includes(tag)):rest;
+    const mw=$('newsMoreWrap');mw.hidden=true;
     if(!list.length){all.append(el('p','nempty','Nothing else here yet.'));return}
-    list.forEach(p=>all.append(card(p,posts.indexOf(p),newIds.has(p.id),false)))};
+    list.slice(0,shown).forEach(p=>all.append(card(p,posts.indexOf(p),newIds.has(p.id),false)));
+    mw.hidden=list.length<=shown}; // Show more: 12 at a time, only while there are more
+  const PAGE=12;let shown=(()=>{try{return Math.max(PAGE,+sessionStorage.getItem('dc.news.shown')||0)}catch(e){return PAGE}})(); // remembered for this visit, so coming back from a post keeps your place
+  const setShown=n=>{shown=n;try{sessionStorage.setItem('dc.news.shown',String(n))}catch(e){}};
+  $('newsMore').onclick=()=>{const first=all.children.length;setShown(shown+PAGE);paintAll();all.children[first]?.querySelector('a,button')?.focus({preventScroll:true})};
   async function load(){if(!window.DCSB){setTimeout(load,400);return}
-    try{const r=await DCSB.from('news').select('id,slug,title,body,content,link_url,link_text,publish_at,image_url,featured,tags').eq('scope',window.DC_STAGING?'staging':'live').eq('status','published').lte('publish_at',new Date().toISOString()).order('publish_at',{ascending:false}).limit(50);
+    try{const r=await DCSB.from('news').select('id,slug,title,body,content,link_url,link_text,publish_at,image_url,featured,tags').eq('scope',window.DC_STAGING?'staging':'live').eq('status','published').lte('publish_at',new Date().toISOString()).order('publish_at',{ascending:false}).limit(300);
       if(r.error)throw r.error;posts=r.data||[];if(previewUnread!=null){const p=posts[previewUnread];try{localStorage.setItem(SEEN,String(p?+new Date(p.publish_at):0))}catch(e){}previewUnread=null}newIds=new Set(fresh().map(p=>p.id));paintDot();paintAll();loaded=true;if(want)showPost(want)}catch(e){if(!loaded){loaded=true;if(want)showPost(want)}}}
   const games=$('hhMenu'),gbtn=$('appsBtn');
   const open=on=>{if(on){games.hidden=true;gbtn.setAttribute('aria-expanded','false');window.dcCloseStreak?.(); // one menu at a time
