@@ -2624,13 +2624,13 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
   const ballAt=(dx=0,dy=0)=>{const r=cv.getBoundingClientRect(),b=R3.proj(W.ball.x,BALL_R,W.ball.y);return{x:r.left+b[0]+dx,y:r.top+b[1]+dy}};
   const rolled=n=>()=>!!G&&G.rolls.length>=n;let at0=null;
   DCCoach.run({game:'frames',replay:next==='replay',frame:()=>cv,onStep:()=>tutSfx(0),steps:[
-    {title:'Pull back and swing',place:'mid',text:'Hold the ball, pull it back toward you, then swing it up the lane and let go. The faster the swing, the harder it rolls.',
+    {title:'Pull back and swing',text:'Hold the ball, pull it back toward you, then swing it up the lane and let go. The faster the swing, the harder it rolls.',
       hint:{when:()=>mode==='aim',type:'swipe',from:()=>ballAt(0,40),to:()=>ballAt(0,-220)},check:rolled(1)},
-    {title:'Pick your spot',place:'mid',text:'Hold the ball and slide it left, right, forward or back to line up your next throw.',
+    {title:'Pick your spot',text:'Hold the ball and slide it left, right, forward or back to line up your next throw.',
       enter(){at0=null},hint:{when:()=>mode==='aim',type:'swipe',from:()=>ballAt(-50,0),to:()=>ballAt(50,0)},
       check:()=>{if(!G)return false;if(G.rolls.length>=2)return true;if(mode!=='aim'&&mode!=='drag')return false;if(!at0)at0=[standX,standY];return Math.hypot(standX-at0[0],standY-at0[1])>.08}},
-    {title:'Clear the pins',place:'mid',text:'Knock down what is left for a spare: 10 plus your next ball.',check:rolled(2)},
-    {title:'Bend to curve',place:'mid',text:'Bend your swipe and the ball hooks late, near the pins. Curve into the gap beside the front pin for a strike.',
+    {title:'Clear the pins',text:'Knock down what is left for a spare: 10 plus your next ball.',check:rolled(2)},
+    {title:'Bend to curve',text:'Bend your swipe and the ball hooks late, near the pins. Curve into the gap beside the front pin for a strike.',
       hint:{when:()=>mode==='aim',type:'curve',from:()=>ballAt(30,40),to:()=>ballAt(-20,-220),bend:-60},check:rolled(3)},
     finStep(tutFin(next)),
   ],onFinish(res){
