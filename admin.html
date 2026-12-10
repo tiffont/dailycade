@@ -997,8 +997,17 @@ async function nwCopyLive(x){
   try{const ex=await DCSB.from('news').select('id,title,status').eq('scope','live').eq('slug',x.slug);if(ex.error)throw ex.error;
     if(ex.data&&ex.data.length){msg('Live already has a post at /updates/'+x.slug+' ("'+ex.data[0].title+'"). Change this post\'s page address, or delete that one in live admin, then copy again.','err');return}
     if(!await ask('Copy "'+x.title+'" to live?','It arrives in live admin as a draft (not featured, not published). Review it there and publish when it\'s ready.','Copy to live'))return;
-    const row={scope:'live',title:x.title,slug:x.slug,body:x.body,content:x.content,link_url:x.link_url,link_text:x.link_text,image_url:x.image_url,tags:x.tags||[],featured:false,status:'draft',publish_at:x.publish_at};
-    const r=await DCSB.from('news').insert(row);if(r.error)throw r.error;msg('Copied to live as a draft. Publish it from live admin › Updates.','ok')}
+    msg('Copying…','ok');
+    // pictures saved in staging's own files (/news/…) don't exist on live until a ship, so copy them into shared storage and point the live post there
+    const moved={},carry=async u=>{if(!u||!/^\/[^/]/.test(u))return u;if(moved[u])return moved[u];
+      const res=await fetch(u,{cache:'no-store'});if(!res.ok)throw new Error('the picture '+u+' is missing on staging');const blob=await res.blob();
+      const ext=(u.split('?')[0].split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,''),path='live/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+      const up=await DCSB.storage.from('news').upload(path,blob,{contentType:blob.type||'image/'+ext,upsert:false});if(up.error)throw up.error;
+      return moved[u]=DCSB.storage.from('news').getPublicUrl(path).data.publicUrl};
+    const img=await carry(x.image_url);let content=x.content||'';
+    for(const m of [...new Set((content.match(/\]\((\/[^)\s]+\.(?:png|jpe?g|webp|gif|svg))\)/gi)||[]).map(t=>t.slice(2,-1)))]){const nu=await carry(m);content=content.split('('+m+')').join('('+nu+')')}
+    const row={scope:'live',title:x.title,slug:x.slug,body:x.body,content,link_url:x.link_url,link_text:x.link_text,image_url:img,tags:x.tags||[],featured:false,status:'draft',publish_at:x.publish_at};
+    const r=await DCSB.from('news').insert(row);if(r.error)throw r.error;msg('Copied to live as a draft'+(Object.keys(moved).length?', with its picture':'')+'. Publish it from live admin › Updates.','ok')}
   catch(e){msg("Couldn't copy: "+(e.message||e),'err')}}
 async function nwQuick(x){if(!await ask('Publish "'+x.title+'" now?','It shows in the bell'+(window.DC_STAGING?' on staging':'')+' right away, with a dot for everyone who hasn\'t seen it.','Publish'))return;
   try{const r=await DCSB.from('news').update({status:'published',publish_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id);if(r.error)throw r.error;msg('Published.','ok');loadNw()}catch(e){msg("Couldn't publish: "+(e.message||e),'err')}}
