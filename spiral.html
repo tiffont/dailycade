@@ -1979,7 +1979,7 @@ function pointsPop(res,grade,pts){const board=$('#board');board.querySelector('.
   parts.textContent=res.acc!=null?[res.acc+' accuracy',res.bonus?'+'+res.bonus+' '+zone.toLowerCase():'',res.dist?'+'+res.dist+' distance':'',res.move?'+'+res.move+' moving':''].filter(Boolean).join('  '):'';
   const tag=document.createElement('span');
   tag.textContent=grade==='perfect'?'Perfect spiral +'+Field.SPIRAL_BONUS:grade==='wobbly'?'Wobbly throw · half points':grade==='spiral'?'Spiral':'Tight spiral +'+TIGHT_BONUS;
-  if(grade==='wobbly'&&G&&G.tut){p.className='ppop spiral';p.append(n,parts)}else p.append(n,parts,tag);board.append(p); // the tutorial never mentions a wobbly throwsetTimeout(()=>p.remove(),1900);
+  if(grade==='wobbly'){p.className='ppop spiral';p.append(n,parts)}else p.append(n,parts,tag);board.append(p); // no wobbly prompt anywhere (scoring is unchanged)setTimeout(()=>p.remove(),1900);
   const sc=$('#mScore');if(sc){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}}
 /* the crowd: a roar that grows with the ring and the spiral. Noise shaped into voices, plus a few whoops for the big ones */
 function cheer(ring,grade){if(!live())return;const t=AC.currentTime+.05;
@@ -2207,7 +2207,6 @@ function throwBall(f){
   trail={pts:[],perfect,t1:0};
   mode='fly';setBar();
   if(perfect){sfxSpiral();buzz([20,30,20])}
-  else if(f.spiral<WOBBLY_Q&&!(G&&G.tut))stageBanner({t:'Wobbly throw',s:'Smooth out your swipe for a tighter spiral',plain:true,i:BAN_ICON.wobble});
 }
 function smash(w,into){if(w.broken)return;const b=w.ball,tg=tgtNow(w);w.broken=true;w.hitX=tg.x;into.push(R3.burst(tg,[b.vx,b.vy,b.vz],!!w.perfect))}
 // the hit zone pulses three times over about 1.3s
