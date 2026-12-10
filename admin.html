@@ -142,6 +142,9 @@ html[data-theme="dark"] .nwchip{border-color:rgba(255,255,255,.18)}html[data-the
 html[data-theme="dark"] .bkk.nw-live{background:#20392a;color:#9deba8}html[data-theme="dark"] .bkk.nw-sched{background:#3a3115;color:#f2c14e}
 body.sumode .dock{display:none!important}
 body.bkmode .dock{display:none!important}
+.nwsel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.nwck{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer}
+.nwck input,.bkrow .nwrc{width:18px;height:18px;margin:0;flex:none;accent-color:var(--ink);cursor:pointer}
 .bklist{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}
 .bkrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .bkrow .bkt{flex:1;min-width:0}
@@ -442,6 +445,7 @@ html[data-theme="dark"] .shp{background:#161616}
   </section>
   <section class="card" id="nwListCard" aria-labelledby="nwH" hidden>
     <div class="nwtop"><h2 id="nwH">Posts <span class="note" id="nwNote"></span></h2><span class="nwtopb"><button class="btn ghost small" id="ntOpen" type="button">Manage tags</button><button class="btn small nwnew" id="nwNew" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New post</button></span></div>
+    <div class="nwsel" id="nwSelBar" hidden><label class="nwck"><input type="checkbox" id="nwAll"> <span id="nwAllL">Select all</span></label><button class="btn danger small" id="nwDelSel" type="button" disabled>Delete selected</button></div>
     <div class="bklist" id="nwList"></div>
   </section>
   <section class="card" id="suCard" aria-labelledby="suH" hidden>
@@ -974,10 +978,12 @@ async function loadNw(){ntLoadPresets().then(()=>nwPaintTags());if(!window.DCSB)
   try{const r=await DCSB.from('news').select('*').eq('scope',NW_SCOPE()).order('created_at',{ascending:false});if(r.error)throw r.error;nwRows=r.data||[];paintNw()}
   catch(e){if(nwOn)$('nwNote').textContent="Couldn't load news: "+(e.message||e)}}
 function nwState(x){if(x.status!=='published')return['Draft',''];const t=new Date(x.publish_at);return t>new Date()?['Scheduled · '+bkWhen(x.publish_at),'sched']:['Live · '+bkWhen(x.publish_at),'live']}
-function paintNw(){const list=$('nwList');list.replaceChildren();const live=nwRows.filter(x=>nwState(x)[1]==='live').length,sch=nwRows.filter(x=>nwState(x)[1]==='sched').length,dr=nwRows.filter(x=>x.status!=='published').length;
+const nwSel=new Set();
+function nwSelPaint(){const n=nwSel.size,all=$('nwAll');$('nwSelBar').hidden=!nwRows.length;all.checked=n>0&&n===nwRows.length;all.indeterminate=n>0&&n<nwRows.length;$('nwAllL').textContent=n?n+' selected':'Select all';const d=$('nwDelSel');d.disabled=!n;d.textContent=n?'Delete '+n+' post'+(n>1?'s':''):'Delete selected'}
+function paintNw(){const list=$('nwList');list.replaceChildren();for(const id of [...nwSel])if(!nwRows.some(r=>r.id===id))nwSel.delete(id);const live=nwRows.filter(x=>nwState(x)[1]==='live').length,sch=nwRows.filter(x=>nwState(x)[1]==='sched').length,dr=nwRows.filter(x=>x.status!=='published').length;
   $('nwNote').textContent=[live&&live+' live',sch&&sch+' scheduled',dr&&dr+' draft'+(dr>1?'s':'')].filter(Boolean).join(' · ');
   if(!nwRows.length){const p=document.createElement('p');p.className='hint';p.style.margin='14px 0 0';p.textContent='No posts yet. Write one above.';list.append(p);return}
-  for(const x of nwRows){const row=document.createElement('div');row.className='bkrow';const t=document.createElement('div');t.className='bkt';
+  for(const x of nwRows){const row=document.createElement('div');row.className='bkrow';{const c=document.createElement('input');c.type='checkbox';c.className='nwrc';c.checked=nwSel.has(x.id);c.setAttribute('aria-label','Select "'+x.title+'"');c.onchange=()=>{c.checked?nwSel.add(x.id):nwSel.delete(x.id);nwSelPaint()};row.append(c)}const t=document.createElement('div');t.className='bkt';
     const b=document.createElement('b');b.textContent=x.title;const sm=document.createElement('small');sm.textContent=(x.body||'').slice(0,90)+((x.body||'').length>90?'…':'');t.append(b,sm);
     const [lab,cls]=nwState(x),k=document.createElement('span');k.className='bkk'+(cls?' nw-'+cls:'');k.textContent=lab;
     const a=document.createElement('div');a.className='bka';
@@ -991,7 +997,10 @@ function paintNw(){const list=$('nwList');list.replaceChildren();const live=nwRo
     a.append(fb,ed,del);
     if(window.DC_STAGING){const cp=document.createElement('button');cp.type='button';cp.className='btn ghost small';cp.textContent='Copy to live';cp.onclick=()=>nwCopyLive(x);a.prepend(cp)} // staging only
     if(x.image_url){const m=document.createElement('span');m.className='nwmini';m.style.backgroundImage='url("'+encodeURI(x.image_url)+'")';row.append(m)}
-    row.append(t);if(x.featured){const f=document.createElement('span');f.className='bkk nw-feat';f.textContent='★ Featured';row.append(f)}row.append(k,a);list.append(row)}}
+    row.append(t);if(x.featured){const f=document.createElement('span');f.className='bkk nw-feat';f.textContent='★ Featured';row.append(f)}row.append(k,a);list.append(row)}nwSelPaint()}
+$('nwAll').onchange=e=>{nwSel.clear();if(e.target.checked)nwRows.forEach(r=>nwSel.add(r.id));paintNw()};
+$('nwDelSel').onclick=async()=>{const ids=[...nwSel],n=ids.length;if(!n)return;if(!await ask('Delete '+n+' post'+(n>1?'s':'')+'?',(n>1?'They\'re':'It\'s')+' removed from the bell and the Updates page'+(window.DC_STAGING?' on staging':'')+'. This can\'t be undone.','Delete '+n))return;
+  try{const r=await DCSB.from('news').delete().in('id',ids);if(r.error)throw r.error;if(nwEdit&&ids.includes(nwEdit.id))nwForm(null);nwSel.clear();msg('Deleted '+n+' post'+(n>1?'s':'')+'.','ok');loadNw()}catch(e){msg("Couldn't delete: "+(e.message||e),'err')}};
 // staging admin: copy a post to the live site as a draft (not featured, not published) to review and publish in live admin
 async function nwCopyLive(x){
   try{const ex=await DCSB.from('news').select('id,title,status').eq('scope','live').eq('slug',x.slug);if(ex.error)throw ex.error;
