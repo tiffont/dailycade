@@ -373,7 +373,11 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
 .goal .gbar em.gms.end b{left:auto;right:0;transform:none}
 .goal .gbar em.gms span{font-weight:700;color:var(--ink)}
 .goal .gbar em.gms.hit b::before{content:'✓ '}
-.goal .gbar{margin-top:30px}
+.goal .gbar{margin-top:34px;height:24px;border-radius:12px}
+.goal .gbar>i{border-radius:12px}
+.goal .gbar em.gms{top:-6px;bottom:-6px}
+.goal .gbar em.gms b{bottom:34px;font-size:12px}
+.goal .gbar em.gms span{top:34px;font-size:12px}
 .goal .gfee{margin:8px 0 0;font-size:12px}
 html[data-theme="dark"] .goal .gmoney b{color:#9deba8}
 html[data-theme="dark"] .goal .gbar{background:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gbar em{background:rgba(255,255,255,.2)}
@@ -1259,18 +1263,19 @@ const money=(v,d=2)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maxim
 function paintGoal(){const gb=$('ovGoal');if(!gb)return;const u=usData||{};
   if(u.players_30d==null){gb.innerHTML='<p class="empty">Checking…</p>';return}
   const n=Number(u.players_30d)||0,subs=k=>Math.round(k*CONV/100);
-  // log scale, so the first hundred players move the bar as much as the last 90,000
-  const pos=v=>v<=1?0:Math.min(1,Math.log10(v)/5),ticks=[10,100,1000];
-  const next=n<ADS_AT?['Add ads',ADS_AT]:n<SUB_AT?['Add the subscription',SUB_AT]:n<GOAL?['Reach the goal',GOAL]:null;
+  // three equal stages: 0 to ads, ads to subscription, subscription to acquisition-ready (straight-line within each)
+  const pos=v=>v<=ADS_AT?v/ADS_AT/3:v<=SUB_AT?1/3+(v-ADS_AT)/(SUB_AT-ADS_AT)/3:2/3+Math.min(1,(v-SUB_AT)/(GOAL-SUB_AT))/3,ticks=[];
+  const next=n<ADS_AT?['Add ads',ADS_AT]:n<SUB_AT?['Add the subscription',SUB_AT]:n<GOAL?['Acquisition-ready',GOAL]:null;
   const ms=(v,lab,cls)=>'<em class="gms '+cls+(n>=v?' hit':'')+'" style="left:'+pos(v)*100+'%"><b>'+lab+'</b><span>'+(v/1000)+'k</span></em>';
-  gb.innerHTML='<div class="gmoney"><b>'+(next?fmtN(next[1]-n):'Done')+'</b><span>'+(next?'more monthly players until: '+next[0]:'You reached 100,000 monthly players')+'</span></div>'
-    +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' monthly players. Ads at '+fmtN(ADS_AT)+', subscription at '+fmtN(SUB_AT)+', goal '+fmtN(GOAL)+'"><i style="width:'+Math.max(1.5,pos(n)*100)+'%"></i>'
+  gb.innerHTML='<div class="gmoney"><b>'+(next?fmtN(next[1]-n):'Done')+'</b><span>'+(next?'more monthly players until: '+next[0]:'Acquisition-ready: 100,000+ monthly players')+'</span></div>'
+    +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' monthly players. Ads at '+fmtN(ADS_AT)+', subscription at '+fmtN(SUB_AT)+', goal '+fmtN(GOAL)+'"><i style="width:max(4px,'+(pos(n)*100).toFixed(2)+'%)"></i>'
     +ticks.map(t=>'<em style="left:'+pos(t)*100+'%"><span>'+(t>=1000?t/1000+'k':t)+'</span></em>').join('')
-    +ms(ADS_AT,'Ads','ads')+ms(SUB_AT,'Subscription','sub')+ms(GOAL,'Goal','end')+'</div>'
+    +ms(ADS_AT,'Ads','ads')+ms(SUB_AT,'Subscription','sub')+ms(GOAL,'Acquisition-ready','end')+'</div>'
     +'<div class="grows">'
     +'<div><span>Monthly players now</span><b>'+fmtN(n)+' <small>last 30 days</small></b></div>'
     +'<div><span>Ads</span><b>at '+fmtN(ADS_AT)+' players <small>'+(n>=ADS_AT?'reached':fmtN(ADS_AT-n)+' to go')+'</small></b></div>'
     +'<div><span>Ad-free subscription</span><b>at '+fmtN(SUB_AT)+' players <small>'+(n>=SUB_AT?'reached':fmtN(SUB_AT-n)+' to go')+' · '+CONV+'% ≈ '+fmtN(subs(SUB_AT))+' subscribers, '+money(subs(SUB_AT)*PRICE,0)+'/mo</small></b></div>'
+    +'<div><span>Acquisition-ready</span><b>at '+fmtN(GOAL)+' players <small>'+(n>=GOAL?'reached':fmtN(GOAL-n)+' to go')+'</small></b></div>'
     +'<div><span>At 100,000 players</span><b>'+fmtN(subs(GOAL))+' subscribers <small>'+money(subs(GOAL)*PRICE,0)+' a month at '+money(PRICE)+'</small></b></div>'
     +'</div><p class="hint gfee">Subscription figures assume '+CONV+'% of monthly players subscribe, before payment fees. Players = people who started a game in the last 30 days.</p>';
 }
