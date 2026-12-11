@@ -367,22 +367,18 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
 .goal .grows b{font-variant-numeric:tabular-nums;text-align:right}
 .goal .grows small{font-weight:500;color:var(--muted)}
 .goal .gconv input{width:58px;margin:0 2px 0 4px;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:6px;font:inherit;background:transparent;color:inherit;text-align:right}
-.goal .gbar em.gms{top:-8px;bottom:-8px;width:3px;margin-left:-1px;border-radius:2px;background:#8a8a86}
-.goal .gbar em.gms.ads{background:#e0a800}.goal .gbar em.gms.sub{background:#c049c0}.goal .gbar em.gms.end{background:#1f8a4c;transform:none;margin-left:-3px}
-.goal .gbar em.gms b{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--ink)}
-.goal .gbar em.gms.end b{left:auto;right:0;transform:none}
-.goal .gbar em.gms span{font-weight:700;color:var(--ink)}
-.goal .gbar em.gms.hit b::before{content:'✓ '}
-.goal .gbar{margin-top:44px;height:24px;border-radius:12px}
-.goal .gbar>i{border-radius:12px}
-.goal .gbar em.gms{top:-6px;bottom:-6px}
-.goal .gbar em.gms b{bottom:30px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid currentColor;color:#8a8a86}
-.goal .gbar em.gms.ads b{color:#c99700}.goal .gbar em.gms.sub b{color:#b23db2}.goal .gbar em.gms.end b{color:#1f8a4c}
+.goal .gbar em.gms,html[data-theme="dark"] .goal .gbar em.gms{position:absolute;top:-38px;bottom:-4px;width:0;margin:0;transform:none;background:none;border:0}
+.goal .gbar em.gms.ads{color:#d4a106}.goal .gbar em.gms.sub{color:#b23db2}.goal .gbar em.gms.end{color:#1f8a4c}
+.goal .gbar em.gms::before{content:'';position:absolute;left:-1.5px;top:28px;bottom:0;width:3px;border-radius:2px;background:currentColor}
+.goal .gbar em.gms b,html[data-theme="dark"] .goal .gbar em.gms b{position:absolute;top:0;bottom:auto;left:-14px;right:auto;transform:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;color:inherit;background:#fff}
+html[data-theme="dark"] .goal .gbar em.gms b{background:#141414}
+.goal .gbar em.gms.hit b,html[data-theme="dark"] .goal .gbar em.gms.hit b{background:currentColor}
+.goal .gbar em.gms span{position:absolute;top:calc(100% + 6px);left:0;right:auto;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink);font-style:normal;white-space:nowrap}
 .goal .gbar em.gms b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.goal .gbar em.gms.hit b{background:currentColor}.goal .gbar em.gms.hit b svg{stroke:#fff}
-.goal .gbar em.gms.hit b::before{content:none}
+.goal .gbar em.gms.hit b svg{stroke:#fff}
+.goal .gmoney{margin-bottom:58px}
+.goal .gbar{height:24px;border-radius:12px}.goal .gbar>i{border-radius:12px}
 .goal .gmore{margin-top:4px}.goal .gmore summary{cursor:pointer;font-size:14px;font-weight:700;padding:8px 0;list-style:none;display:flex;align-items:center;gap:6px}.goal .gmore summary::-webkit-details-marker{display:none}.goal .gmore summary::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}.goal .gmore[open] summary::before{transform:rotate(45deg)}
-.goal .gbar em.gms span{top:34px;font-size:12px}
 .goal .gfee{margin:8px 0 0;font-size:12px}
 html[data-theme="dark"] .goal .gmoney b{color:#9deba8}
 html[data-theme="dark"] .goal .gbar{background:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gbar em.gms b{background:#141414}html[data-theme="dark"] .goal .gbar em.gms.ads{background:#e0a800}html[data-theme="dark"] .goal .gbar em.gms.sub{background:#c049c0}html[data-theme="dark"] .goal .gbar em.gms.end{background:#1f8a4c}html[data-theme="dark"] .goal .gbar em.gms.hit b{background:currentColor}html[data-theme="dark"] .goal .gbar em{background:rgba(255,255,255,.2)}
@@ -1271,7 +1267,7 @@ function paintGoal(){const gb=$('ovGoal');if(!gb)return;const u=usData||{};
   // three equal stages: 0 to ads, ads to subscription, subscription to acquisition-ready (straight-line within each)
   const pos=v=>v<=ADS_AT?v/ADS_AT/3:v<=SUB_AT?1/3+(v-ADS_AT)/(SUB_AT-ADS_AT)/3:2/3+Math.min(1,(v-SUB_AT)/(GOAL-SUB_AT))/3,ticks=[];
   const next=n<ADS_AT?['Add ads',ADS_AT]:n<SUB_AT?['Add the subscription',SUB_AT]:n<GOAL?['Acquisition-ready',GOAL]:null;
-  const IC={ads:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',sub:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',end:'<path d="M7 11l3-3 3 2 4-4"/><path d="M3 14l4-3M21 14l-4-3"/><path d="M7 11l5 5 5-5"/><path d="M10 13l2 2M12 11l2 2"/>'};
+  const IC={ads:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',sub:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',end:'<path d="M12 3v18"/><path d="M16.5 7.5c-.6-1.5-2.3-2.5-4.5-2.5-2.5 0-4.3 1.3-4.3 3.2 0 4.3 9 2.4 9 6.9 0 2-1.9 3.4-4.7 3.4-2.3 0-4.2-1.1-4.8-2.8"/>'};
   const ms=(v,lab,cls)=>'<em class="gms '+cls+(n>=v?' hit':'')+'" style="left:'+pos(v)*100+'%" title="'+lab+' at '+fmtN(v)+' monthly players"><b aria-label="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[cls]+'</svg></b><span>'+(v/1000)+'k</span></em>';
   gb.innerHTML='<div class="gmoney"><b>'+fmtN(n)+'</b><span>monthly players'+(next?' · '+fmtN(next[1]-n)+' more until: '+next[0]:' · Acquisition-ready')+'</span></div>'
     +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' monthly players. Ads at '+fmtN(ADS_AT)+', subscription at '+fmtN(SUB_AT)+', goal '+fmtN(GOAL)+'"><i style="width:max(4px,'+(pos(n)*100).toFixed(2)+'%)"></i>'
