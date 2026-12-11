@@ -367,6 +367,13 @@ html[data-theme="dark"] .side>.theme .moon{display:block}
 .goal .grows b{font-variant-numeric:tabular-nums;text-align:right}
 .goal .grows small{font-weight:500;color:var(--muted)}
 .goal .gconv input{width:58px;margin:0 2px 0 4px;padding:3px 6px;border:1px solid rgba(0,0,0,.15);border-radius:6px;font:inherit;background:transparent;color:inherit;text-align:right}
+.goal .gbar em.gms{top:-8px;bottom:-8px;width:3px;margin-left:-1px;border-radius:2px;background:#8a8a86}
+.goal .gbar em.gms.ads{background:#e0a800}.goal .gbar em.gms.sub{background:#c049c0}.goal .gbar em.gms.end{background:#1f8a4c;transform:none;margin-left:-3px}
+.goal .gbar em.gms b{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--ink)}
+.goal .gbar em.gms.end b{left:auto;right:0;transform:none}
+.goal .gbar em.gms span{font-weight:700;color:var(--ink)}
+.goal .gbar em.gms.hit b::before{content:'✓ '}
+.goal .gbar{margin-top:30px}
 .goal .gfee{margin:8px 0 0;font-size:12px}
 html[data-theme="dark"] .goal .gmoney b{color:#9deba8}
 html[data-theme="dark"] .goal .gbar{background:rgba(255,255,255,.08)}html[data-theme="dark"] .goal .gbar em{background:rgba(255,255,255,.2)}
@@ -1247,24 +1254,25 @@ const GHEX={gambit:'#9de6a3',dropface:'#b48cff',slice:'#ff8ad8',trace:'#f2c14e',
 const nyDay=(d=new Date())=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-const GOAL=100000,PRICE=1.99;
-let conv=(()=>{try{const v=parseFloat(localStorage.getItem('dc.admin.conv'));return v>0&&v<=100?v:2}catch(e){return 2}})();
+const GOAL=100000,PRICE=1.99,CONV=2,ADS_AT=10000,SUB_AT=25000;
 const money=(v,d=2)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 function paintGoal(){const gb=$('ovGoal');if(!gb)return;const u=usData||{};
   if(u.players_30d==null){gb.innerHTML='<p class="empty">Checking…</p>';return}
-  const n=Number(u.players_30d)||0,subs=n*conv/100,mo=subs*PRICE,goalMo=GOAL*conv/100*PRICE;
+  const n=Number(u.players_30d)||0,subs=k=>Math.round(k*CONV/100);
   // log scale, so the first hundred players move the bar as much as the last 90,000
-  const pos=v=>v<=1?0:Math.min(1,Math.log10(v)/5),ticks=[10,100,1000,10000,100000];
-  gb.innerHTML='<div class="gmoney"><b id="gMo"></b><span>a month at today\'s players</span></div>'
-    +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' of '+fmtN(GOAL)+' monthly players"><i style="width:'+Math.max(1.5,pos(n)*100)+'%"></i>'
-    +ticks.map(t=>'<em style="left:'+pos(t)*100+'%"><span>'+(t>=1000?t/1000+'k':t)+'</span></em>').join('')+'</div>'
+  const pos=v=>v<=1?0:Math.min(1,Math.log10(v)/5),ticks=[10,100,1000];
+  const next=n<ADS_AT?['Add ads',ADS_AT]:n<SUB_AT?['Add the subscription',SUB_AT]:n<GOAL?['Reach the goal',GOAL]:null;
+  const ms=(v,lab,cls)=>'<em class="gms '+cls+(n>=v?' hit':'')+'" style="left:'+pos(v)*100+'%"><b>'+lab+'</b><span>'+(v/1000)+'k</span></em>';
+  gb.innerHTML='<div class="gmoney"><b>'+(next?fmtN(next[1]-n):'Done')+'</b><span>'+(next?'more monthly players until: '+next[0]:'You reached 100,000 monthly players')+'</span></div>'
+    +'<div class="gbar" role="img" aria-label="'+fmtN(n)+' monthly players. Ads at '+fmtN(ADS_AT)+', subscription at '+fmtN(SUB_AT)+', goal '+fmtN(GOAL)+'"><i style="width:'+Math.max(1.5,pos(n)*100)+'%"></i>'
+    +ticks.map(t=>'<em style="left:'+pos(t)*100+'%"><span>'+(t>=1000?t/1000+'k':t)+'</span></em>').join('')
+    +ms(ADS_AT,'Ads','ads')+ms(SUB_AT,'Subscription','sub')+ms(GOAL,'Goal','end')+'</div>'
     +'<div class="grows">'
-    +'<div><span>Monthly players</span><b>'+fmtN(n)+' <small>of '+fmtN(GOAL)+' · '+(n/GOAL*100).toFixed(3)+'%</small></b></div>'
-    +'<div><span>Subscribers at <label class="gconv"><input id="gConv" type="number" min="0.1" max="100" step="0.1" value="'+conv+'" aria-label="Conversion rate">%</label></span><b>'+subs.toLocaleString('en-US',{maximumFractionDigits:2})+' <small>at '+money(PRICE)+' a month</small></b></div>'
-    +'<div><span>At 100,000 players</span><b>'+money(goalMo)+' <small>a month · '+money(goalMo*12,0)+' a year</small></b></div>'
-    +'</div><p class="hint gfee">Before app store and payment fees. Players = people who finished or started a game in the last 30 days.</p>';
-  $('gMo').textContent=money(mo,4);
-  $('gConv').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!(v>0&&v<=100))return;conv=v;try{localStorage.setItem('dc.admin.conv',String(v))}catch(_){};paintGoal()});
+    +'<div><span>Monthly players now</span><b>'+fmtN(n)+' <small>last 30 days</small></b></div>'
+    +'<div><span>Ads</span><b>at '+fmtN(ADS_AT)+' players <small>'+(n>=ADS_AT?'reached':fmtN(ADS_AT-n)+' to go')+'</small></b></div>'
+    +'<div><span>Ad-free subscription</span><b>at '+fmtN(SUB_AT)+' players <small>'+(n>=SUB_AT?'reached':fmtN(SUB_AT-n)+' to go')+' · '+CONV+'% ≈ '+fmtN(subs(SUB_AT))+' subscribers, '+money(subs(SUB_AT)*PRICE,0)+'/mo</small></b></div>'
+    +'<div><span>At 100,000 players</span><b>'+fmtN(subs(GOAL))+' subscribers <small>'+money(subs(GOAL)*PRICE,0)+' a month at '+money(PRICE)+'</small></b></div>'
+    +'</div><p class="hint gfee">Subscription figures assume '+CONV+'% of monthly players subscribe, before payment fees. Players = people who started a game in the last 30 days.</p>';
 }
 function paintOv(){if(!ovOn)return;
   // KPI tiles
@@ -1299,7 +1307,7 @@ function paintOv(){if(!ovOn)return;
   const ready=M==='players'?pl.some(Boolean)||Object.keys(pbd).length>0:stRows.length||tot.some(Boolean);
   $('ovChart').innerHTML=ready?svg:'<p class="empty">Loading…</p>';
   $('ovLegend').innerHTML=M==='players'?'<span><i class="pkey"></i>Unique players: each person counted once a day, however many games they play</span>':Object.keys(GHEX).map(g=>'<span><i style="background:'+GHEX[g]+'"></i>'+GAMES[g].name+'</span>').join('')+'<span>One player playing 3 games counts 3</span>';
-  // the goal: 100,000 monthly players, a share of them on a $1.99 monthly plan
+  // the road to 100,000: when to add ads, then the subscription
   paintGoal();
   // today's dailies
   const tb=$('ovToday');tb.replaceChildren();
