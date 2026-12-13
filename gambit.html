@@ -851,10 +851,10 @@ html,body{touch-action:manipulation}
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
 #hand.today .hsoon,#hand.today .handtray{display:none!important} #hand.today .hcard{cursor:default} /* Today's hand: just the 5 cards and Play */
-#hand.today .handgrid .hcard.rest{opacity:.3} /* not dealt today: faded, listed under today's 5 */ .hrest{margin:14px 0 2px;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+ .hrest{margin:14px 0 2px;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 #hand.today .hcard i{box-shadow:inset 0 0 0 2px var(--c)} /* Today's hand: icons outlined in their colour, like an active power-up */
 #hand.today .handscroll .intro{color:#fff;font-size:1.06rem;font-weight:600} /* Today's hand: the line about everyone getting the same 5 */
-.hacc{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:14px 16px;border:0;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;text-align:left}
+.hacc{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:14px 2px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;text-align:left}
 .hacc span{flex:1}.hacc b{min-width:24px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.8rem;text-align:center}
 .hacc svg{width:20px;height:20px;flex:none;transition:transform .2s}.hacc[aria-expanded="true"] svg{transform:rotate(180deg)}
 </style>
@@ -2718,7 +2718,7 @@ function paintHand(){
   const rest=handToday?POOL.filter(k=>!handPick.has(k)):[];
   for(const k of (handToday?[...handSlots,...rest]:POOL)){const p=PU[k],on=handPick.has(k);
     if(handToday&&k===rest[0]){const t=document.createElement('button');t.type='button';t.className='hacc';t.setAttribute('aria-expanded',String(restOpen)); // the other cards fold away under today's 5
-      t.innerHTML='<span>Not in today\u2019s hand</span><b>'+rest.length+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      t.innerHTML='<span>Not in today\u2019s hand</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
       t.addEventListener('click',()=>{restOpen=!restOpen;SFX.click();paintHand()});grid.append(t)}
     if(handToday&&!on&&!restOpen)continue;
     const b=document.createElement('button'); b.className='hcard'; b.style.setProperty('--c',p.hue); b.style.setProperty('--t',p.tint); b.setAttribute('aria-pressed',String(on&&!handToday));if(handToday&&!on)b.classList.add('rest');
