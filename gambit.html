@@ -850,6 +850,7 @@ html,body{touch-action:manipulation}
 #help .hsteps li{align-items:flex-start}#help .hsteps .sic2{width:24px;height:24px;margin-top:3px;font-size:.75rem;border-radius:6px} /* step numbers as tall as the title beside them */
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
+#hand.today .hsoon,#hand.today .handtray{display:none!important} #hand.today .hcard{cursor:default} /* Today's hand: just the 5 cards and Play */
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -958,7 +959,7 @@ html,body{touch-action:manipulation}
   <div class="sbody">
     <div class="hwatch hgame"><i>Gambit</i></div>
     <ol class="slist hsteps"> <!-- the same ground as the guided round -->
-      <li style="--c:var(--mint)"><span class="sic2">1</span><span class="sl">Pick your hand<small>Choose 5 power cards to help you destroy the falling stones.</small></span></li>
+      <li style="--c:var(--mint)"><span class="sic2">1</span><span class="sl">Get your hand<small>In the daily challenge, everyone gets the same 5 power cards. In single player, you choose your own 5.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">2</span><span class="sl">Swipe up to throw a card<small>Start near the bottom and flick upward to break the falling stones. Bend your swipe to curve the card.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">3</span><span class="sl">Use your power cards<small>Tap one to give your cards its power. When a card empties, hit its falling tile to refill it.</small></span></li>
       <li style="--c:var(--mint)"><span class="sic2">4</span><span class="sl">Combine powers<small>Tap another card while one is still running. Their effects stack, up to 5 at once.</small></span></li>
@@ -1048,7 +1049,7 @@ html,body{touch-action:manipulation}
 (()=>{
 'use strict';
 const TF_DEF={pool:null,lives:6,lifeCount:3,step:90,inc:.2,cap:4.5,fall:1,spawn:1,dur:1,refall:25,fw:95,flushHp:10,bombCost:2,bombAt:180,flushAt:55,splitFall:.55};
-const TF=Object.assign({},TF_DEF); let TF_PENDING=null;
+const TF=Object.assign({},TF_DEF); let TF_PENDING=null, TUNE_READY=false; // TUNE_READY: the published card list has arrived (today's daily hand waits for it, so everyone is dealt from the same cards)
 const PREVIEW_VALS=window.DCTune?DCTune.preview('gambit'):null, PREVIEW=!!PREVIEW_VALS; // admin test mode
 const CH={god:false};
 const $=s=>document.querySelector(s);
@@ -1735,7 +1736,7 @@ setTimeout(async()=>{
   recoverDaily();
   if(!dbNS){lbState='off';renderLB();return}
   DCTune.guard('gambit',dbNS,'Gambit');
-  if(!PREVIEW)dbNS.doc('gambit_config/tune').onSnapshot(sn=>{const v=DCTune.pick(sn.exists?sn.data():null)||{};if(S.mode==='play'||S.mode==='count'||S.mode==='pause')TF_PENDING=v;else applyTF(v)},()=>{});
+  if(!PREVIEW)dbNS.doc('gambit_config/tune').onSnapshot(sn=>{const v=DCTune.pick(sn.exists?sn.data():null)||{};if(S.mode==='play'||S.mode==='count'||S.mode==='pause')TF_PENDING=v;else applyTF(v);TUNE_READY=true},()=>{TUNE_READY=true});
   // owner reset: when gambit_config/game.at is newer than this device's last reset, clear the local daily lock and record
   dbNS.doc('gambit_config/game').onSnapshot(sn=>{const ep=sn.exists&&sn.data().epoch;
     if(typeof ep==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(ep)&&ep!==GEPOCH){GEPOCH=ep;try{localStorage.setItem('gambit.epoch',ep)}catch(e){}DAY_NO=dayNo();hud={};try{setBar()}catch(e){}}
@@ -2708,10 +2709,10 @@ function paintHand(){
   const grid=$('#handGrid'); grid.replaceChildren();
   const size=Math.min(HAND_SIZE,POOL.length), full=handPick.size>=size;
   grid.classList.toggle('full',full); // a full hand dims the cards you didn't pick
-  for(const k of POOL){const p=PU[k],on=handPick.has(k);
+  for(const k of (handToday?handSlots:POOL)){const p=PU[k],on=handPick.has(k);
     const b=document.createElement('button'); b.className='hcard'; b.style.setProperty('--c',p.hue); b.style.setProperty('--t',p.tint); b.setAttribute('aria-pressed',String(on));
     b.innerHTML=`<i><img src="${iconURL(k,p.hue)}" width="24" height="24" alt=""></i><div><b>${p.name}</b><span>${p.desc}</span></div>`;
-    b.addEventListener('click',()=>{if(!on&&handPick.size>=size)return;on?pickDrop(k):pickAdd(k);SFX.click();paintHand()});
+    if(handToday)b.tabIndex=-1;else b.addEventListener('click',()=>{if(!on&&handPick.size>=size)return;on?pickDrop(k):pickAdd(k);SFX.click();paintHand()});
     grid.append(b);
   }
   const mini=$('#handMini'), picked=handSlots; mini.replaceChildren();
@@ -2726,14 +2727,26 @@ function paintHand(){
   const go=$('#handGo'); go.disabled=handPick.size!==size;
   go.textContent=go.disabled?'Choose wisely':'Play';
 }
+/* daily challenge: everyone gets the same 5 power cards, dealt from the cards that are switched on, seeded by the day */
+let handToday=false;
+const HAND_INTRO='Pick 5 power cards to use during this game.';
+function dailyHand(){const pool=ALL_PU.filter(k=>POOL.includes(k)),r=mulberry(hash32('gambit-hand',DAY_NO));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,Math.min(HAND_SIZE,pool.length))}
+function handMode(today){handToday=today;const d=$('#hand');d.classList.toggle('today',today);$('#handT').textContent=today?"Today's hand":'Choose your hand';
+  $('#hand .handscroll .intro').textContent=today?"Everyone gets the same 5 power cards in today's daily challenge.":HAND_INTRO}
+function openTodayHand(then,waited=0){ // shows today's hand, then Play starts the daily challenge with it (the hand saved for single player is left alone)
+  if(!TUNE_READY&&!PREVIEW&&waited<5000){setTimeout(()=>openTodayHand(then,waited+100),100);return}
+  handMode(true); handThen=then; handSlots=dailyHand(); handPick=new Set(handSlots); miniPrev=[];
+  paintHand(); try{$('#hand').showModal()}catch(e){BOARD=handSlots.slice();buildBoard();then()}
+}
 function openHand(then,deal){
-  handThen=then; handPick=new Set(); handSlots=Array(Math.min(HAND_SIZE,POOL.length)).fill(null); miniPrev=[]; // nothing pre-picked: the player chooses every time
+  handMode(false); handThen=then; handPick=new Set(); handSlots=Array(Math.min(HAND_SIZE,POOL.length)).fill(null); miniPrev=[]; // nothing pre-picked: the player chooses every time
   if(deal){const pool=[...POOL];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}handSlots=pool.slice(0,handSlots.length);handPick=new Set(handSlots)} // right after the guided round: a hand is dealt, so Play is one tap away
   paintHand(); try{$('#hand').showModal()}catch(e){then()}
 }
 $('#handGo').addEventListener('click',()=>{
   if($('#handGo').disabled)return;
-  setHand(handSlots.filter(Boolean)); try{$('#hand').close()}catch(e){}
+  if(handToday){BOARD=handSlots.filter(Boolean);buildBoard()}else setHand(handSlots.filter(Boolean)); try{$('#hand').close()}catch(e){}
   const t=handThen; handThen=null; if(t)t();
 });
 $('#handRandom').addEventListener('click',()=>{ // dice: pick a random 5 (the player still taps Deal)
@@ -2743,7 +2756,7 @@ $('#handRandom').addEventListener('click',()=>{ // dice: pick a random 5 (the pl
 function playMode(p){ // Daily = today's seeded hand, Arcade mode = unlimited practice runs
   if(!(S.mode==='idle'||S.mode==='over'))return; SFX.ensure(); SFX.click();
   if(!p&&dailyLocked())return;
-  const goFor=pp=>first=>openHand(()=>{practice=pp||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()},first), go=goFor(p);
+  const goFor=pp=>first=>{const run=()=>{practice=pp||PREVIEW; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD(); start()}; if(pp||PREVIEW)openHand(run,first); else openTodayHand(run)}, go=goFor(p); // daily: today's hand; single player: pick your own
   if(window.DCCoach&&!DCCoach.seen('gambit')&&!PREVIEW&&!LAB){runTutorial(p?'practice':'daily',alt=>goFor(alt?true:p)(false));return} // alt: a daily first-timer chose single player // first time here: the guided round first, then what they picked
   go(false);
 }
@@ -2884,7 +2897,7 @@ $('#dailyBtn').addEventListener('click',()=>{ // straight from practice into tod
   if(dailyLocked())return; SFX.ensure(); SFX.click();
   try{$('#over').close()}catch(e){}
   practice=false; if(S.mode!=='idle')endRun(); hud={}; setBar(); updateHUD();
-  openHand(start);
+  openTodayHand(start);
 });
 const openHelp=()=>{$('#helpTut').hidden=!(S.mode==='idle'||S.mode==='over');try{$('#help').showModal()}catch(e){}}; // the guided round can only start from the home screen
 $('#helpBtn').addEventListener('click',()=>{SFX.ensure();SFX.click();openHelp()});
