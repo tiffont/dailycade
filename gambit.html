@@ -851,7 +851,7 @@ html,body{touch-action:manipulation}
 #helpTut:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px}#helpTut svg{flex:none;width:22px;height:22px;color:#fff}#helpTut:active svg{color:#9deba8} /* the tutorial's audio-wave icon: white, green when pressed */
 .hgame{margin-bottom:-12px} /* the game's name over the steps, styled like Watch for */
 #hand.today .hsoon,#hand.today .handtray{display:none!important} #hand.today .hcard{cursor:default} /* Today's hand: just the 5 cards and Play */
-#hand.today .handgrid .hcard.rest{opacity:.3}#hand.today .handgrid .hcard.rest i{box-shadow:none} /* not dealt today: faded, icon without the active outline */ .hrest{margin:14px 0 2px;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+#hand.today .handgrid .hcard.rest{opacity:.3} /* not dealt today: faded, listed under today's 5 */ .hrest{margin:14px 0 2px;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 #hand.today .hcard i{box-shadow:inset 0 0 0 2px var(--c)} /* Today's hand: icons outlined in their colour, like an active power-up */
 </style>
 
@@ -2713,7 +2713,6 @@ function paintHand(){
   grid.classList.toggle('full',full&&!handToday); // a full hand dims the cards you didn't pick
   const rest=handToday?POOL.filter(k=>!handPick.has(k)):[];
   for(const k of (handToday?[...handSlots,...rest]:POOL)){const p=PU[k],on=handPick.has(k);
-    if(handToday&&k===rest[0]){const h=document.createElement('p');h.className='hrest';h.textContent='Not in today\u2019s hand';grid.append(h)} // the other cards, dimmed, under today's 5
     const b=document.createElement('button'); b.className='hcard'; b.style.setProperty('--c',p.hue); b.style.setProperty('--t',p.tint); b.setAttribute('aria-pressed',String(on&&!handToday));if(handToday&&!on)b.classList.add('rest');
     b.innerHTML=`<i><img src="${iconURL(k,p.hue)}" width="24" height="24" alt=""></i><div><b>${p.name}</b><span>${p.desc}</span></div>`;
     if(handToday)b.tabIndex=-1;else b.addEventListener('click',()=>{if(!on&&handPick.size>=size)return;on?pickDrop(k):pickAdd(k);SFX.click();paintHand()});
