@@ -854,6 +854,9 @@ html,body{touch-action:manipulation}
 #hand.today .handgrid .hcard.rest{opacity:.3} /* not dealt today: faded, listed under today's 5 */ .hrest{margin:14px 0 2px;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 #hand.today .hcard i{box-shadow:inset 0 0 0 2px var(--c)} /* Today's hand: icons outlined in their colour, like an active power-up */
 #hand.today .handscroll .intro{color:#fff;font-size:1.06rem;font-weight:600} /* Today's hand: the line about everyone getting the same 5 */
+.hacc{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:14px 16px;border:0;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;text-align:left}
+.hacc span{flex:1}.hacc b{min-width:24px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.8rem;text-align:center}
+.hacc svg{width:20px;height:20px;flex:none;transition:transform .2s}.hacc[aria-expanded="true"] svg{transform:rotate(180deg)}
 </style>
 
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
@@ -2714,6 +2717,10 @@ function paintHand(){
   grid.classList.toggle('full',full&&!handToday); // a full hand dims the cards you didn't pick
   const rest=handToday?POOL.filter(k=>!handPick.has(k)):[];
   for(const k of (handToday?[...handSlots,...rest]:POOL)){const p=PU[k],on=handPick.has(k);
+    if(handToday&&k===rest[0]){const t=document.createElement('button');t.type='button';t.className='hacc';t.setAttribute('aria-expanded',String(restOpen)); // the other cards fold away under today's 5
+      t.innerHTML='<span>Not in today\u2019s hand</span><b>'+rest.length+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      t.addEventListener('click',()=>{restOpen=!restOpen;SFX.click();paintHand()});grid.append(t)}
+    if(handToday&&!on&&!restOpen)continue;
     const b=document.createElement('button'); b.className='hcard'; b.style.setProperty('--c',p.hue); b.style.setProperty('--t',p.tint); b.setAttribute('aria-pressed',String(on&&!handToday));if(handToday&&!on)b.classList.add('rest');
     b.innerHTML=`<i><img src="${iconURL(k,p.hue)}" width="24" height="24" alt=""></i><div><b>${p.name}</b><span>${p.desc}</span></div>`;
     if(handToday)b.tabIndex=-1;else b.addEventListener('click',()=>{if(!on&&handPick.size>=size)return;on?pickDrop(k):pickAdd(k);SFX.click();paintHand()});
@@ -2732,7 +2739,7 @@ function paintHand(){
   go.textContent=go.disabled?'Choose wisely':'Play';
 }
 /* daily challenge: everyone gets the same 5 power cards, dealt from the cards that are switched on, seeded by the day */
-let handToday=false;
+let handToday=false, restOpen=false;
 const HAND_INTRO='Pick 5 power cards to use during this game.';
 function dailyHand(){const pool=ALL_PU.filter(k=>POOL.includes(k)),r=mulberry(hash32('gambit-hand',DAY_NO));
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,Math.min(HAND_SIZE,pool.length))}
@@ -2740,7 +2747,7 @@ function handMode(today){handToday=today;const d=$('#hand');d.classList.toggle('
   $('#hand .handscroll .intro').textContent=today?"Everyone gets the same 5 power cards in today's daily challenge.":HAND_INTRO}
 function openTodayHand(then,waited=0){ // shows today's hand, then Play starts the daily challenge with it (the hand saved for single player is left alone)
   if(!TUNE_READY&&!PREVIEW&&waited<5000){setTimeout(()=>openTodayHand(then,waited+100),100);return}
-  handMode(true); handThen=then; handSlots=dailyHand(); handPick=new Set(handSlots); miniPrev=[];
+  handMode(true); restOpen=false; handThen=then; handSlots=dailyHand(); handPick=new Set(handSlots); miniPrev=[];
   paintHand(); try{$('#hand').showModal()}catch(e){BOARD=handSlots.slice();buildBoard();then()}
 }
 function openHand(then,deal){
