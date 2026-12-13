@@ -2744,7 +2744,7 @@ const HAND_INTRO='Pick 5 power cards to use during this game.';
 function dailyHand(){const pool=ALL_PU.filter(k=>POOL.includes(k)),r=mulberry(hash32('gambit-hand',DAY_NO));
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,Math.min(HAND_SIZE,pool.length))}
 function handMode(today){handToday=today;const d=$('#hand');d.classList.toggle('today',today);$('#handT').textContent=today?"Today's hand":'Choose your hand';
-  $('#hand .handscroll .intro').textContent=today?"Everyone gets the same 5 power cards in today's daily challenge.":HAND_INTRO}
+  $('#hand .handscroll .intro').textContent=today?"The same 5 power cards for everyone in today's daily challenge.":HAND_INTRO}
 function openTodayHand(then,waited=0){ // shows today's hand, then Play starts the daily challenge with it (the hand saved for single player is left alone)
   if(!TUNE_READY&&!PREVIEW&&waited<5000){setTimeout(()=>openTodayHand(then,waited+100),100);return}
   handMode(true); restOpen=false; handThen=then; handSlots=dailyHand(); handPick=new Set(handSlots); miniPrev=[];
