@@ -62,7 +62,7 @@
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-bub{animation:none}}
   @media (prefers-reduced-motion:reduce){.dcr.dcr-in .dcr-big{animation:none}}`;
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  {const st=document.createElement('style');st.textContent='#challengeBtn,#sumChallenge,#sumShareBtn{font-size:15px!important;font-weight:600!important}';document.head.appendChild(st)} // Challenge a friend: same size as the homepage buttons
+  {const st=document.createElement('style');st.textContent='#challengeBtn,#sumChallenge,#sumShareBtn{font-size:1.05rem!important;font-weight:600!important}';document.head.appendChild(st)} // Challenge a friend: same text size as Play again and Single player
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
   const dlg=(cls,html)=>{style();const d=document.createElement('dialog');d.className='dcr '+cls;d.innerHTML='<div class="dcr-c" tabindex="-1" autofocus>'+html+'</div>'; // the card takes focus on open, so the X isn't ringed
     d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>setTimeout(()=>d.remove(),50));document.body.appendChild(d);return d};
