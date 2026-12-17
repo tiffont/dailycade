@@ -1,0 +1,223 @@
+/* Dailycade player accounts (optional "Save your progress").
+   Every visitor is already a quiet anonymous Supabase user (dc-db.js). Signing in attaches an email or Google sign-in to
+   that same user when it can, so nothing has to be merged; on a second device it signs into the existing account and
+   merges that device's progress in.
+
+   What follows the account: every localStorage key that belongs to the site or a game (streaks, today's daily status,
+   bests, unlocks, the Gambit hand, sound settings, leaderboard initials, picture). It's stored per site in
+   public.player_state (staging and live keep separate copies), and pushed a few seconds after any change.
+   The profile (3 initials + an emoji picture) lives in public.profiles.
+
+   DCAccount.open()          the account sheet (sign in, or your profile when signed in)
+   DCAccount.user()          the signed-in (non-anonymous) user, or null
+   On the homepage a person button is added to the header; it shows your emoji once you've signed in. */
+(function(){
+  const sb=window.DCSB; if(!sb||window.DCAccount)return;
+  const SCOPE=window.DC_STAGING?'staging':'live';
+  const LS=window.localStorage;
+  // keys that follow the account: the site's own (dc.) and each game's; not admin/tracking/session bits or Supabase's own
+  const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct)/.test(k);
+  const KEEP_ON_SIGNOUT=/(\.sfx|\.music|\.musicVol|\.muted|-muted|\.theme)$/; // sound and theme stay on the device after signing out
+  const EMOJI=['😎','🦊','🐸','🐼','🐙','🦄','🐯','🐵','🐧','🦖','👾','🤖','👻','🐝','⭐','🔥','⚡','🍕','🌮','🎯','🎲','🃏','🏀','🚀'];
+  const real=u=>!!(u&&!u.is_anonymous);
+  let user=null, pulled=false;
+
+  /* ---- saved progress ---- */
+  const snapshot=()=>{const o={};for(const k of Object.keys(LS))if(SYNC(k))o[k]=LS.getItem(k);return o};
+  const S=Storage.prototype,setI=S.setItem,remI=S.removeItem;
+  let pushT=0;
+  const pushNow=async()=>{clearTimeout(pushT);if(!real(user)||!pulled)return;
+    try{await sb.from('player_state').upsert({uid:user.id,scope:SCOPE,data:snapshot(),updated_at:new Date().toISOString()})}catch(e){}};
+  const push=()=>{if(!real(user)||!pulled)return;clearTimeout(pushT);pushT=setTimeout(pushNow,2500)};
+  S.setItem=function(k,v){setI.call(this,k,v);if(this===LS&&SYNC(k))push()};
+  S.removeItem=function(k){remI.call(this,k);if(this===LS&&SYNC(k))push()};
+  addEventListener('pagehide',()=>{if(pushT)pushNow()});
+
+  // bring the account's progress onto this device: numbers keep the higher value (bests, times), anything else takes the account's copy
+  async function pull(){
+    const {data,error}=await sb.from('player_state').select('data').eq('uid',user.id).eq('scope',SCOPE).maybeSingle();
+    if(error)throw error;
+    const srv=(data&&data.data)||{};let changed=false;
+    for(const [k,v] of Object.entries(srv)){if(!SYNC(k)||typeof v!=='string')continue;const l=LS.getItem(k);let nv=v;
+      if(l!=null&&l!==''&&v!==''&&isFinite(+l)&&isFinite(+v))nv=String(Math.max(+l,+v));
+      if(l!==nv){setI.call(LS,k,nv);changed=true}}
+    pulled=true;await pushNow();
+    return changed;
+  }
+  async function loadProfile(){
+    try{const {data}=await sb.from('profiles').select('initials,emoji').eq('uid',user.id).maybeSingle();
+      if(data){if(data.emoji)setI.call(LS,'dc.emoji',data.emoji);if(data.initials)setI.call(LS,'dc.initials',data.initials)}
+      else await saveProfile()}catch(e){}
+  }
+  async function saveProfile(){
+    if(!real(user))return;
+    const ini=(LS.getItem('dc.initials')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3),emo=LS.getItem('dc.emoji')||null;
+    try{await sb.from('profiles').upsert({uid:user.id,initials:ini||null,emoji:emo,updated_at:new Date().toISOString()})}catch(e){}
+  }
+
+  async function onUser(u,fresh){
+    user=u;paintBtn();
+    if(!real(u)){pulled=false;return}
+    try{
+      await loadProfile();
+      const changed=await pull();
+      // right after signing in, reload once so every game picks up the account's progress (today's dailies, bests, hand)
+      if(fresh||sessionStorage.getItem('dc.acct.pending')){sessionStorage.removeItem('dc.acct.pending');if(changed){location.reload();return}}
+    }catch(e){console.warn('Dailycade: could not load your saved progress',e)}
+    paintBtn();if(dlg&&dlg.open)paint();
+  }
+
+  /* ---- signing in ---- */
+  const back=()=>location.origin+location.pathname;
+  async function current(){const {data:{session}}=await sb.auth.getSession();return session&&session.user}
+  async function anonUser(){let u=await current();if(!u){const r=await sb.auth.signInAnonymously();u=r.data&&r.data.user}return u}
+  async function google(){
+    sessionStorage.setItem('dc.acct.pending','google');
+    const u=await anonUser();
+    // attach Google to this device's player; if that Google account already has a Dailycade account, sign into it instead
+    if(u&&u.is_anonymous){const r=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:back()}});if(!r.error)return}
+    const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}});if(r.error)throw r.error;
+  }
+  async function emailLink(email){
+    sessionStorage.setItem('dc.acct.pending','email');
+    const u=await anonUser();
+    if(u&&u.is_anonymous){ // attach the email to this device's player (Supabase emails a confirm link)
+      const r=await sb.auth.updateUser({email},{emailRedirectTo:back()});
+      if(!r.error)return;
+      if(!/already|registered|exists/i.test(r.error.message||''))throw r.error;
+    }
+    const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:back(),shouldCreateUser:true}}); // email already has an account: sign into it
+    if(r.error)throw r.error;
+  }
+  // Google said this account is already used by another Dailycade player: sign into that account instead
+  try{const q=location.hash+location.search;if(/identity_already_exists/.test(q)&&sessionStorage.getItem('dc.acct.pending')==='google'){history.replaceState(null,'',back());sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}})}}catch(e){}
+
+  async function signOut(){
+    await pushNow();
+    try{await sb.auth.signOut()}catch(e){}
+    for(const k of Object.keys(LS))if(SYNC(k)&&!KEEP_ON_SIGNOUT.test(k))remI.call(LS,k); // your progress stays on your account, not on this device
+    location.reload();
+  }
+  async function deleteAccount(){
+    const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;
+    try{await sb.auth.signOut({scope:'local'})}catch(e){}
+    for(const k of Object.keys(LS))if(SYNC(k)&&!KEEP_ON_SIGNOUT.test(k))remI.call(LS,k);
+    location.reload();
+  }
+
+  /* ---- the sheet ---- */
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+  const css=`
+.dcac{border:0;padding:0;margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:12px;background:var(--a-bg);color:var(--a-ink);
+  font:15px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:auto;
+  --a-bg:#fff;--a-ink:#0d0d0d;--a-muted:#707070;--a-soft:#f4f4f2;--a-line:#e3e3e0}
+.dcac.dark{--a-bg:#161616;--a-ink:#f2f2f0;--a-muted:#9a9a97;--a-soft:#222;--a-line:#2e2e2e}
+.dcac::backdrop{background:rgba(0,0,0,.55)}
+.dcac *{box-sizing:border-box}
+.dcac .ah{display:flex;align-items:center;gap:10px;padding:18px 20px 4px}
+.dcac h2{margin:0;font-size:19px;font-weight:700}
+.dcac .ax{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:var(--a-soft);color:var(--a-ink);cursor:pointer;display:grid;place-items:center}
+.dcac .ax svg{width:16px;height:16px}
+.dcac .ab{padding:8px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.dcac p{margin:0;color:var(--a-muted);font-size:14px}
+.dcac .abtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dcac .abtn.g{background:var(--a-soft);color:var(--a-ink);box-shadow:inset 0 0 0 1px var(--a-line)}
+.dcac .abtn.g svg{width:20px;height:20px}
+.dcac .abtn.p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c;margin-bottom:4px}
+.dcac .abtn.p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
+.dcac .abtn[disabled]{opacity:.55;cursor:default}
+.dcac .aor{display:flex;align-items:center;gap:12px;color:var(--a-muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.dcac .aor::before,.dcac .aor::after{content:"";flex:1;height:1px;background:var(--a-line)}
+.dcac input{width:100%;height:48px;padding:0 14px;border:0;border-radius:10px;background:var(--a-soft);color:var(--a-ink);font:inherit;font-size:16px;box-shadow:inset 0 0 0 1px var(--a-line)}
+.dcac input:focus{outline:2px solid #9deba8;outline-offset:1px}
+.dcac .alab{font-size:13px;font-weight:700;margin:0 0 -6px}
+.dcac .aerr{color:#e5484d;font-size:13px;margin:-4px 0 0}
+.dcac .aava{display:flex;align-items:center;gap:14px}
+.dcac .aava b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--a-soft);font-size:36px;line-height:1;box-shadow:inset 0 0 0 1px var(--a-line);flex:none}
+.dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcac .aemo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0}
+.dcac .aemo button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #9deba8}
+.dcac .aini{text-transform:uppercase;letter-spacing:.3em;font-weight:800;max-width:140px}
+.dcac .arow{display:flex;gap:10px}
+.dcac .alink{border:0;background:none;color:var(--a-muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;align-self:center}
+.dcac .alink.red{color:#e5484d}
+.dcac .abtn.red{background:#e5484d;color:#fff}
+#dcAcctBtn .emo{font-size:19px;line-height:1}`;
+  let dlg=null, view='main', sentTo='', err='';
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const G='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function paint(){
+    if(!dlg)return;dlg.classList.toggle('dark',isDark());
+    let body='',title='Save your progress';
+    if(real(user)&&view==='delete'){title='Delete your account?';
+      body=`<p>This removes your sign-in, your saved progress and your scores. It can't be undone.</p>
+        <button class="abtn red" type="button" data-a="del">Delete my account</button><button class="alink" type="button" data-a="main">Cancel</button>`}
+    else if(real(user)){title='Your account';
+      const emo=LS.getItem('dc.emoji'),ini=LS.getItem('dc.initials')||'',who=user.email||(user.user_metadata&&user.user_metadata.email)||'';
+      body=`<div class="aava"><b>${emo?esc(emo):'🙂'}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
+        <p class="alab">Your picture</p><div class="aemo">${EMOJI.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
+        <p class="alab">Leaderboard initials</p><input class="aini" id="dcAcIni" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ini)}" aria-label="Leaderboard initials">
+        <p>Your streaks, scores and unlocks are saved to your account and follow you to any device you sign in on.</p>
+        <button class="abtn g" type="button" data-a="out">Sign out</button><button class="alink red" type="button" data-a="delete">Delete account</button>`}
+    else if(view==='sent'){title='Check your email';
+      body=`<p>We sent a sign-in link to <b>${esc(sentTo)}</b>. Open it on this device to finish. It can take a minute to arrive.</p>
+        <button class="alink" type="button" data-a="main">Use a different email</button>`}
+    else body=`<p>Sign in to keep your streaks, scores and unlocks on every device. Playing stays free, and you never have to sign in.</p>
+        <button class="abtn g" type="button" data-a="google">${G}<span>Continue with Google</span></button>
+        <div class="aor">or</div>
+        <input type="email" id="dcAcEmail" placeholder="you@email.com" autocomplete="email" inputmode="email" aria-label="Email">
+        ${err?`<p class="aerr">${esc(err)}</p>`:''}
+        <button class="abtn p" type="button" data-a="email">Email me a sign-in link</button>`;
+    dlg.innerHTML=`<div class="ah"><h2 id="dcAcT" tabindex="-1" autofocus>${title}</h2><button class="ax" type="button" aria-label="Close" data-a="close">${X}</button></div><div class="ab">${body}</div>`;
+    dlg.setAttribute('aria-labelledby','dcAcT');
+    const ini=dlg.querySelector('#dcAcIni');
+    if(ini){ini.addEventListener('input',()=>{ini.value=ini.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)});
+      ini.addEventListener('change',()=>{if(ini.value)LS.setItem('dc.initials',ini.value);saveProfile();paint()})}
+    const em=dlg.querySelector('#dcAcEmail');if(em)em.addEventListener('keydown',e=>{if(e.key==='Enter')dlg.querySelector('[data-a="email"]').click()});
+  }
+  function ensureDlg(){
+    if(dlg)return dlg;
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    dlg=document.createElement('dialog');dlg.className='dcac';document.body.appendChild(dlg);
+    dlg.addEventListener('click',async e=>{
+      if(e.target===dlg){dlg.close();return}
+      const b=e.target.closest('[data-a],[data-e]');if(!b)return;
+      if(b.dataset.e){LS.setItem('dc.emoji',b.dataset.e);saveProfile();paint();paintBtn();return}
+      const a=b.dataset.a;
+      if(a==='close')return dlg.close();
+      if(a==='main'||a==='delete'){view=a;err='';return paint()}
+      b.disabled=true;
+      try{
+        if(a==='google')await google();
+        if(a==='email'){const v=(dlg.querySelector('#dcAcEmail').value||'').trim();
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err='Enter a valid email address.';b.disabled=false;return paint()}
+          await emailLink(v);sentTo=v;view='sent';err='';paint()}
+        if(a==='out')await signOut();
+        if(a==='del')await deleteAccount();
+      }catch(x){err=(x&&x.message)||'Something went wrong. Try again.';if(a==='del'){view='delete';paint();dlg.querySelector('.ab').insertAdjacentHTML('afterbegin',`<p class="aerr">${esc(err)}</p>`)}else{view='main';paint()}}
+    });
+    return dlg;
+  }
+  function open(){ensureDlg();view='main';err='';paint();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+
+  /* ---- the header button (homepage) ---- */
+  const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+  function paintBtn(){
+    const host=document.querySelector('.nav .hicons');if(!host)return;
+    let b=document.getElementById('dcAcctBtn');
+    if(!b){b=document.createElement('button');b.id='dcAcctBtn';b.type='button';b.className='theme';b.addEventListener('click',open);host.insertBefore(b,host.firstChild)}
+    const emo=real(user)&&LS.getItem('dc.emoji');
+    b.innerHTML=emo?`<span class="emo">${esc(emo)}</span>`:PERSON;
+    b.setAttribute('aria-label',real(user)?'Your account':'Save your progress');b.title=real(user)?'Your account':'Save your progress';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
+
+  sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
+    if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){if((u&&u.id)!==(user&&user.id)||real(u)!==real(user))setTimeout(()=>onUser(u,ev!=='INITIAL_SESSION'),0)}
+    if(ev==='SIGNED_OUT'){user=null;pulled=false;paintBtn()}});
+
+  window.DCAccount={open,user:()=>real(user)?user:null};
+})();

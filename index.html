@@ -282,6 +282,7 @@ html[data-theme="dark"] .signup form button{background:#f2f2f0;color:#0d0d0d}
 html[data-theme="dark"] .tile.x{background:#f2f2f0;color:#0d0d0d}
 @media (max-width:760px){.wrap.touch{margin-top:44px}.touch h2{font-size:24px;margin-bottom:20px}}
 .nmore{display:flex;justify-content:center;margin:32px 0 8px}.nmore[hidden]{display:none}
+@media (max-width:420px){.nav .hicons{gap:0!important}.nav .hicons .theme{width:32px!important}} /* room for the account button on small phones */
 </style></head><body>
 <!DOCTYPE html>
 <html lang="en">
@@ -814,11 +815,12 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
   <p>Dailycade is an early, beta release. Games, features and this policy may change as we go, and we may reset daily challenges, scores or leaderboards while we fine-tune things. If something breaks or feels off, tap the Beta tag at the top of the homepage or Send feedback in any game, or email <a href="mailto:tiffont@gmail.com">tiffont@gmail.com</a>.</p>
   <h2>What we collect</h2>
   <ul>
-    <li><b>Leaderboard scores.</b> When you finish a daily challenge, your score, a few details of the run and any initials you choose to enter are saved so they can appear on that game's leaderboard. Each device gets a random, anonymous player ID for this; there are no accounts, and we don't ask for your name or email.</li>
+    <li><b>Leaderboard scores.</b> When you finish a daily challenge, your score, a few details of the run and any initials you choose to enter are saved so they can appear on that game's leaderboard. Each device gets a random, anonymous player ID for this. You never need an account to play.</li>
+    <li><b>Accounts (optional).</b> If you choose Save your progress, we save the email address you sign in with (or, with Google, the email and name Google shares with us), plus the leaderboard initials and emoji picture you pick, and a copy of your game progress (streaks, today's daily status, best scores, unlocks and game settings) so it follows you to other devices. Sign-in is handled by Supabase, and Google sign-in by Google. We use your email only to sign you in, unless you also sign up for email updates.</li>
     <li><b>Beta feedback.</b> If you send feedback or tap 👍/👎 after a game, we store what you wrote, your rating, the game and page you were on, your device and browser type, and today's game and score. An email is only saved if you choose to add one, and is only used to reply to you. Feedback is visible only to us and is used only to improve the games.</li>
     <li><b>Anonymous visit statistics.</b> We use Vercel Web Analytics to count page visits and see which pages and games are used. It doesn't use cookies and doesn't identify you.</li>
-    <li><b>Game settings on your device.</b> Your best score, sound settings and whether you've played today's game are kept in your browser's local storage. This stays on your device and is not sent to us.</li>
-    <li><b>Daily streaks on your device.</b> Your daily streaks and today's daily scores are kept in your browser's local storage too, not in an account. They stay on that device and browser only, aren't sent to us, and are lost if you clear your browser's site data or switch devices.</li>
+    <li><b>Game settings on your device.</b> Your best score, sound settings and whether you've played today's game are kept in your browser's local storage. Without an account, this stays on your device and is not sent to us.</li>
+    <li><b>Daily streaks on your device.</b> Your daily streaks and today's daily scores are kept in your browser's local storage too. Without an account they stay on that device and browser only, and are lost if you clear your browser's site data or switch devices. With an account, they're also saved to it.</li>
   </ul>
   <h2>Email updates</h2>
   <p>If you sign up for email updates, we save your email address and the date you signed up, and use it only to tell you about new games and big changes to Dailycade. We send these through Resend, our email provider, on our behalf. Every email has an unsubscribe link, and you can also ask us to remove your address through our <a href="#contact">contact page</a>.</p>
@@ -833,6 +835,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
     <li>Play single player and nothing is posted to a leaderboard. Leaving the initials box empty keeps your daily score on the leaderboard without a name.</li>
     <li>Clear your browser's site data to remove anything saved on your device.</li>
     <li>Ask us to delete your leaderboard entries at any time through our <a href="#contact">contact page</a>.</li>
+    <li>If you have an account, you can sign out or delete it at any time from the account button at the top of the homepage. Deleting it removes your sign-in, your saved progress and your scores.</li>
   </ul>
   <h2>Children</h2>
   <p>Dailycade isn't directed to children under 13, and we don't knowingly collect their information.</p>

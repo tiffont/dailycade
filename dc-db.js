@@ -169,3 +169,5 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
     throw new Error('Not available: '+n);
   }};
 })();
+/* player accounts (optional "Save your progress"): every page but admin */
+try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=1';document.head.appendChild(s)}}catch(e){}
