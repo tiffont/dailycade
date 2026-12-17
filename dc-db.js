@@ -170,4 +170,4 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
   }};
 })();
 /* player accounts (optional "Save your progress"): every page but admin */
-try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=3';document.head.appendChild(s)}}catch(e){}
+try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=4';document.head.appendChild(s)}}catch(e){}

@@ -141,8 +141,7 @@
 .dcac .arow{display:flex;gap:10px}
 .dcac .alink{border:0;background:none;color:var(--a-muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;align-self:center}
 .dcac .alink.red{color:#e5484d}
-.dcac .abtn.red{background:#e5484d;color:#fff}
-#dcAcctBtn .emo{display:block;font-size:19px;line-height:1;text-align:center}`;
+.dcac .abtn.red{background:#e5484d;color:#fff}`;
   const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
   let dlg=null, view='main', sentTo='', err='';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -204,6 +203,8 @@
   function open(){ensureDlg();view='main';err='';paint();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 
   /* ---- the header button (homepage) ---- */
+  // the header button's own style is added at load (not with the sheet), so the emoji is the same size before and after the sheet opens
+  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;font-size:22px;line-height:1;text-align:center}';document.head.appendChild(st)}
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
