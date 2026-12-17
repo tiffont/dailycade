@@ -18,7 +18,7 @@
   // keys that follow the account: the site's own (dc.) and each game's; not admin/tracking/session bits or Supabase's own
   const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct)/.test(k);
   const KEEP_ON_SIGNOUT=/(\.sfx|\.music|\.musicVol|\.muted|-muted|\.theme)$/; // sound and theme stay on the device after signing out
-  const EMOJI=['😎','🦊','🐸','🐼','🐙','🦄','🐯','🐵','🐧','🦖','👾','🤖','👻','🐝','⭐','🔥','⚡','🍕','🌮','🎯','🎲','🃏','🏀','🚀'];
+  const EMOJI=['😎','🦊','🐸','🐼','🐙','🦄','🐯','🐵','🐧','🦖','👾','🤖','👻','🐝','⭐','🔥','⚡','🍕','🌮','🎯','🎲','🃏','🏀'];
   const real=u=>!!(u&&!u.is_anonymous);
   let user=null, pulled=false;
 
@@ -130,17 +130,20 @@
 .dcac .alab{font-size:13px;font-weight:700;margin:0 0 -6px}
 .dcac .aerr{color:#e5484d;font-size:13px;margin:-4px 0 0}
 .dcac .aava{display:flex;align-items:center;gap:14px}
-.dcac .aava b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--a-soft);font-size:36px;line-height:1;box-shadow:inset 0 0 0 1px var(--a-line);flex:none}
+.dcac .aava b{display:block;width:64px;height:64px;border-radius:50%;background:var(--a-soft);font-size:34px;line-height:64px;text-align:center;font-weight:400;box-shadow:inset 0 0 0 1px var(--a-line);flex:none;overflow:hidden;color:var(--a-muted)}
+.dcac .aava b svg{width:34px;height:34px;margin-top:15px}
 .dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcac .aemo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0}
+.dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--a-muted)}
+.dcac .aemo button svg{width:22px;height:22px}
 .dcac .aemo button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #9deba8}
 .dcac .aini{text-transform:uppercase;letter-spacing:.3em;font-weight:800;max-width:140px}
 .dcac .arow{display:flex;gap:10px}
 .dcac .alink{border:0;background:none;color:var(--a-muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;align-self:center}
 .dcac .alink.red{color:#e5484d}
 .dcac .abtn.red{background:#e5484d;color:#fff}
-#dcAcctBtn .emo{font-size:19px;line-height:1}`;
+#dcAcctBtn .emo{display:block;font-size:19px;line-height:1;text-align:center}`;
+  const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
   let dlg=null, view='main', sentTo='', err='';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const G='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
@@ -154,8 +157,8 @@
         <button class="abtn red" type="button" data-a="del">Delete my account</button><button class="alink" type="button" data-a="main">Cancel</button>`}
     else if(real(user)){title='Your account';
       const emo=LS.getItem('dc.emoji'),ini=LS.getItem('dc.initials')||'',who=user.email||(user.user_metadata&&user.user_metadata.email)||'';
-      body=`<div class="aava"><b>${emo?esc(emo):'🙂'}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
-        <p class="alab">Your picture</p><div class="aemo">${EMOJI.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
+      body=`<div class="aava"><b>${emo?esc(emo):PERSON}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
+        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!emo}" aria-label="No emoji, use the default picture">${PERSON}</button>${EMOJI.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
         <p class="alab">Leaderboard initials</p><input class="aini" id="dcAcIni" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ini)}" aria-label="Leaderboard initials">
         <p>Your streaks, scores and unlocks are saved to your account and follow you to any device you sign in on.</p>
         <button class="abtn g" type="button" data-a="out">Sign out</button><button class="alink red" type="button" data-a="delete">Delete account</button>`}
@@ -182,7 +185,7 @@
     dlg.addEventListener('click',async e=>{
       if(e.target===dlg){dlg.close();return}
       const b=e.target.closest('[data-a],[data-e]');if(!b)return;
-      if(b.dataset.e){LS.setItem('dc.emoji',b.dataset.e);saveProfile();paint();paintBtn();return}
+      if(b.dataset.e){if(b.dataset.e==='-')LS.removeItem('dc.emoji');else LS.setItem('dc.emoji',b.dataset.e);saveProfile();paint();paintBtn();return}
       const a=b.dataset.a;
       if(a==='close')return dlg.close();
       if(a==='main'||a==='delete'){view=a;err='';return paint()}
@@ -201,7 +204,6 @@
   function open(){ensureDlg();view='main';err='';paint();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 
   /* ---- the header button (homepage) ---- */
-  const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
