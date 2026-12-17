@@ -1,7 +1,7 @@
 /* Dailycade player accounts (optional "Save your progress").
-   Every visitor is already a quiet anonymous Supabase user (dc-db.js). Signing in attaches an email or Google sign-in to
-   that same user when it can, so nothing has to be merged; on a second device it signs into the existing account and
-   merges that device's progress in.
+   Every visitor is already a quiet anonymous Supabase user (dc-db.js). An email link attaches the email to that same user
+   when the email is new; Google always signs in (Supabase joins it to the account with the same verified email).
+   Signing into an existing account merges this device's progress into it.
 
    What follows the account: every localStorage key that belongs to the site or a game (streaks, today's daily status,
    bests, unlocks, the Gambit hand, sound settings, leaderboard initials, picture). It's stored per site in
@@ -73,9 +73,8 @@
   async function anonUser(){let u=await current();if(!u){const r=await sb.auth.signInAnonymously();u=r.data&&r.data.user}return u}
   async function google(){
     sessionStorage.setItem('dc.acct.pending','google');
-    const u=await anonUser();
-    // attach Google to this device's player; if that Google account already has a Dailycade account, sign into it instead
-    if(u&&u.is_anonymous){const r=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:back()}});if(!r.error)return}
+    // always a real Google sign-in: Supabase joins it to the existing account with the same verified email (so an email-link
+    // account and Google with that email are one account), or makes a new one; this device's progress is merged in after
     const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}});if(r.error)throw r.error;
   }
   async function emailLink(email){
@@ -89,8 +88,6 @@
     const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:back(),shouldCreateUser:true}}); // email already has an account: sign into it
     if(r.error)throw r.error;
   }
-  // Google said this account is already used by another Dailycade player: sign into that account instead
-  try{const q=location.hash+location.search;if(/identity_already_exists/.test(q)&&sessionStorage.getItem('dc.acct.pending')==='google'){history.replaceState(null,'',back());sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}})}}catch(e){}
 
   async function signOut(){
     await pushNow();
