@@ -1054,7 +1054,7 @@ body.cele-on .dock{visibility:hidden}
 .mhp span.bad{background:#ff7a6b}
 .mhp span.ok.spi{background:var(--gold)} /* perfect spirals are gold, like their points */
 /* a bullseye notch is a plain bar in the bullseye's orange (gold on a perfect spiral, like the others) */
-.mhp span.x{height:4px;width:auto;border-radius:0;display:block;cursor:default;background:var(--gold-solid)} /* .x is also the close-button class, so undo its round shape */.mhp span.x::before{content:none}
+.mhp span.x{height:4px;width:auto;border-radius:0;display:block;cursor:default;background:var(--orange)} /* .x is also the close-button class, so undo its round shape */.mhp span.x::before{content:none}
 .mhp span.x.spi{background:var(--gold)}
 .scard .fm em.s{color:var(--violet)}
 .scard .fc.fs{background:var(--violet)}
@@ -1536,7 +1536,7 @@ const R3 = (() => {
 
   /* a bullseye shatters the gold centre into little cubes that rain onto the field and stay there for the rest of the
      game, so every bullseye leaves a pile under its target */
-  const GOLD = [246, 215, 122]; // the bullseye's gold
+  const GOLD = [255, 159, 90]; // the bullseye's brand orange
   const SPIRAL_GOLD = [246, 215, 122]; // a perfect-spiral bullseye bursts gold
   const cubeMesh = col => (() => { const v = (x, y, z) => [x, y, z];
     return [[v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), v(1, -1, 1)], [v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), v(-1, -1, -1)],
@@ -1746,8 +1746,8 @@ const R3 = (() => {
       hole([I, B]); cx2.fillStyle = '#e4e9e5'; cx2.fill('evenodd'); path(I); cx2.strokeStyle = 'rgba(0,0,0,.35)'; cx2.lineWidth = 1; cx2.stroke();
       // the gold bullseye; once shattered, an empty hole edged with what's left of the gold
       const d = proj(x, y, z);
-      if (!broken) { path(B); cx2.fillStyle = '#f6d77a'; cx2.fill(); cx2.strokeStyle = 'rgba(0,0,0,.4)'; cx2.lineWidth = 1; cx2.stroke(); }
-      else { path(B); cx2.strokeStyle = 'rgba(246,215,122,.75)'; cx2.lineWidth = Math.max(1.5, .025 * cam.F / d[2]); cx2.stroke(); }
+      if (!broken) { path(B); cx2.fillStyle = '#ff9f5a'; cx2.fill(); cx2.strokeStyle = 'rgba(0,0,0,.4)'; cx2.lineWidth = 1; cx2.stroke(); }
+      else { path(B); cx2.strokeStyle = 'rgba(255,159,90,.75)'; cx2.lineWidth = Math.max(1.5, .025 * cam.F / d[2]); cx2.stroke(); }
       // the zone that was hit pulses: outer ring mint, inner ring white, bullseye orange (the rim is lit below)
       const fk = flash ? flash.k : 0, glow = (col, blur) => { cx2.shadowColor = col; cx2.shadowBlur = blur; };
       if (fk > .01 && flash.ring < 3) {
@@ -1756,8 +1756,8 @@ const R3 = (() => {
           glow('rgba(157,235,168,' + fk + ')', 18 * fk); path(O); path(I); hole([O, I]); cx2.strokeStyle = 'rgba(190,255,200,' + fk + ')'; cx2.lineWidth = Math.max(2, .03 * px); cx2.stroke(); }
         if (flash.ring === 1) { glow('rgba(255,255,255,' + fk + ')', 22 * fk); hole([I, B]); cx2.fillStyle = 'rgba(255,255,255,' + (.85 * fk) + ')'; cx2.fill('evenodd');
           cx2.strokeStyle = 'rgba(255,255,255,' + fk + ')'; cx2.lineWidth = Math.max(2, .03 * px); cx2.stroke(); }
-        if (flash.ring === 0) { glow('rgba(246,215,122,' + fk + ')', 26 * fk); path(B);
-          cx2.fillStyle = broken ? 'rgba(246,215,122,' + (.7 * fk) + ')' : 'rgba(255,240,190,' + (.75 * fk) + ')'; cx2.fill();
+        if (flash.ring === 0) { glow('rgba(255,159,90,' + fk + ')', 26 * fk); path(B);
+          cx2.fillStyle = broken ? 'rgba(255,159,90,' + (.7 * fk) + ')' : 'rgba(255,205,160,' + (.75 * fk) + ')'; cx2.fill();
           cx2.strokeStyle = 'rgba(255,180,120,' + fk + ')'; cx2.lineWidth = Math.max(2.5, .05 * px * (1 + fk)); cx2.stroke(); }
         cx2.restore();
       }
