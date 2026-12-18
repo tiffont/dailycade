@@ -988,6 +988,7 @@ body.is-playing .board{background:#000}
 .mhp span.spr{color:#6e8bff}
 .mhp span.ok{background:var(--mint)}
 .mhp span.now{background:#5a5f5d}
+.mhp span.ok.white{background:#f2f4f3}
 .mn{min-width:74px}
 .mpins{display:block;flex:none;width:17px;height:19px;overflow:visible;margin-left:2px}
 .mpins circle{fill:#333;transition:fill .2s}
@@ -2099,7 +2100,7 @@ function stageBanner(st){const el=$('#sban'),ic=$('#sbanI');ic.innerHTML=st.i||B
 /* ---------- HUD: score, one cell per throw, the throw number and distance, best ---------- */
 let hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;document.getElementById(id).textContent=v}}
-const cellClass=t=>!t?'':t.ring===0?'x':t.ring>0?'ok':'bad';
+const cellClass=t=>!t?'':t.ring===0?'x':t.ring===1?'ok white':t.ring>0?'ok':'bad'; // white ring shows white; green ring and rim show green
 function updateHUD(){
   const pr=mode==='idle'?practice:(G?G.practice:practice);
   const ttl=pr?'Practice Mode':'Daily Game <span>No. '+DAY_NO+'</span>';
