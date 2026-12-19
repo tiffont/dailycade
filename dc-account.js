@@ -77,6 +77,31 @@
     // account and Google with that email are one account), or makes a new one; this device's progress is merged in after
     const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}});if(r.error)throw r.error;
   }
+  // Google's own button (Google Identity Services): the sign-in opens on our page and Google shows "continue to dailycadegames.com"
+  // instead of the Supabase address. Google hands back an ID token that Supabase checks (signInWithIdToken). If Google's script
+  // can't load (blocked, offline), our own button stays and uses the redirect sign-in above.
+  const GCID='789516497571-m6igcrsiue4mplp2v5ueqq9clj6vmhi7.apps.googleusercontent.com';
+  let gisP=null;
+  const loadGis=()=>gisP||(gisP=new Promise((ok,no)=>{if(window.google&&window.google.accounts&&window.google.accounts.id)return ok();
+    const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=()=>{gisP=null;no(new Error('gis'))};document.head.appendChild(sc)}));
+  const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  async function mountGis(box){
+    try{await loadGis()}catch(e){return}
+    if(!box.isConnected)return;
+    const raw=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const gid=window.google.accounts.id; // (window.: this file's own google() is the redirect sign-in)
+    gid.initialize({client_id:GCID,nonce:await sha256(raw),use_fedcm_for_button:true,itp_support:true,
+      callback:async res=>{
+        sessionStorage.setItem('dc.acct.pending','google');
+        const r=await sb.auth.signInWithIdToken({provider:'google',token:res.credential,nonce:raw});
+        if(r.error){sessionStorage.removeItem('dc.acct.pending');err=r.error.message||'Google sign-in failed. Try again.';view='main';paint()}
+      }});
+    if(!box.isConnected)return;
+    const w=Math.max(200,Math.min(400,Math.round(box.getBoundingClientRect().width)||320));
+    const slot=document.createElement('div');slot.className='agbtn';box.appendChild(slot);
+    gid.renderButton(slot,{type:'standard',theme:isDark()?'filled_black':'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'center',width:w});
+    box.classList.add('gis');
+  }
   async function emailLink(email){
     sessionStorage.setItem('dc.acct.pending','email');
     const u=await anonUser();
@@ -120,6 +145,7 @@
 .dcac .abtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dcac .abtn.g{background:var(--a-soft);color:var(--a-ink);box-shadow:inset 0 0 0 1px var(--a-line)}
 .dcac .abtn.g svg{width:20px;height:20px}
+.dcac .agis{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dcac .agis.gis>.abtn{display:none}.dcac .agbtn{display:flex;justify-content:center;width:100%;min-height:44px}
 .dcac .abtn.p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c;margin-bottom:4px}
 .dcac .abtn.p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
 .dcac .abtn[disabled]{opacity:.55;cursor:default}
@@ -165,7 +191,7 @@
       body=`<p>We sent a sign-in link to <b>${esc(sentTo)}</b>. Open it on this device to finish. It can take a minute to arrive.</p>
         <button class="alink" type="button" data-a="main">Use a different email</button>`}
     else body=`<p>Sign in to keep your streaks, scores and unlocks on every device. Playing stays free, and you never have to sign in.</p>
-        <button class="abtn g" type="button" data-a="google">${G}<span>Continue with Google</span></button>
+        <div class="agis"><button class="abtn g" type="button" data-a="google">${G}<span>Continue with Google</span></button></div>
         <div class="aor">or</div>
         <input type="email" id="dcAcEmail" placeholder="you@email.com" autocomplete="email" inputmode="email" aria-label="Email">
         ${err?`<p class="aerr">${esc(err)}</p>`:''}
@@ -175,6 +201,7 @@
     const ini=dlg.querySelector('#dcAcIni');
     if(ini){ini.addEventListener('input',()=>{ini.value=ini.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)});
       ini.addEventListener('change',()=>{if(ini.value)LS.setItem('dc.initials',ini.value);saveProfile();paint()})}
+    const gbox=dlg.querySelector('.agis');if(gbox)mountGis(gbox);
     const em=dlg.querySelector('#dcAcEmail');if(em)em.addEventListener('keydown',e=>{if(e.key==='Enter')dlg.querySelector('[data-a="email"]').click()});
   }
   function ensureDlg(){
