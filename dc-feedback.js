@@ -121,24 +121,28 @@ button.dcfblink.dcfblink:hover{opacity:1}`;
     const key='dc.fb.quick.'+game;let done='';try{done=localStorage.getItem(key)||''}catch(e){}
     if(done===today())return null;
     const w=document.createElement('div');w.className='dcquick';
-    w.innerHTML='<span>How was this game?</span><button type="button" data-t="up" aria-label="Thumbs up">👍</button><button type="button" data-t="down" aria-label="Thumbs down">👎</button>';
-    w.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-      const up=b.dataset.t==='up';try{localStorage.setItem(key,today())}catch(e){}
-      save(Object.assign(context(game,ctx),{kind:'quick',thumb:b.dataset.t})).catch(()=>{});
-      // right after the tap, ask why while they're still here: a short note box opens in place
+    // a thumb only counts with a reason: tapping one opens the note box, Cancel goes back to the two thumbs,
+    // and nothing is saved (or marked done for today) until they send
+    const thumbs=()=>{w.classList.remove('ask');
+      w.innerHTML='<span>How was this game?</span><button type="button" data-t="up" aria-label="Thumbs up">👍</button><button type="button" data-t="down" aria-label="Thumbs down">👎</button>';
+      w.querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.dataset.t))};
+    const ask=thumb=>{const up=thumb==='up';
       w.classList.add('ask');
       w.innerHTML='<label class="q" for="dcq'+game+'">'+(up?'Nice! What did you like?':'Sorry! What went wrong?')+'</label>'
         +'<textarea id="dcq'+game+'" rows="2" maxlength="2000" placeholder="'+(up?'Tell us what made it fun…':'Tell us what happened…')+'"></textarea>'
-        +'<div class="acts"><button type="button" class="skip">No thanks</button><button type="button" class="send" disabled>Send</button></div>';
+        +'<div class="acts"><button type="button" class="skip">Cancel</button><button type="button" class="send" disabled>Send</button></div>';
       const tx=w.querySelector('textarea'),send=w.querySelector('.send');
       tx.addEventListener('input',()=>{send.disabled=!tx.value.trim()});
-      w.querySelector('.skip').onclick=()=>{w.classList.remove('ask');w.innerHTML='<span>Thanks for the '+(up?'👍':'👎')+'</span>'};
+      w.querySelector('.skip').onclick=thumbs;
       send.onclick=async()=>{const t=tx.value.trim();if(!t)return;send.disabled=true;send.textContent='Sending…';
-        try{await save(Object.assign(context(game,ctx),{kind:'note',thumb:b.dataset.t,rating:up?3:1,text:t.slice(0,2000),email:''}));
+        try{await save(Object.assign(context(game,ctx),{kind:'note',thumb,rating:up?3:1,text:t.slice(0,2000),email:''}));
+          save(Object.assign(context(game,ctx),{kind:'quick',thumb})).catch(()=>{}); // keeps the thumbs tally in admin
+          try{localStorage.setItem(key,today())}catch(e){}
           w.classList.remove('ask');w.innerHTML='<span>Thanks, got it! 💌</span>'}
         catch(e){send.disabled=false;send.textContent='Try again'}};
       setTimeout(()=>{try{tx.focus({preventScroll:true})}catch(e){}},50);
-    });
+    };
+    thumbs();
     return w;
   }
 
