@@ -145,7 +145,8 @@
 .dcac .abtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dcac .abtn.g{background:var(--a-soft);color:var(--a-ink);box-shadow:inset 0 0 0 1px var(--a-line)}
 .dcac .abtn.g svg{width:20px;height:20px}
-.dcac .agis{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dcac .agis.gis>.abtn{display:none}.dcac .agbtn{display:flex;justify-content:center;width:100%;min-height:44px}
+.dcac .agis{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dcac .agis.gis>.abtn{display:none}.dcac .agbtn{display:flex;justify-content:center;width:100%;min-height:44px;color-scheme:light} /* Google's button is an iframe: matching color-scheme keeps its frame transparent instead of a white box in dark mode */
+.dcac .agbtn iframe{color-scheme:light;background:transparent!important}
 .dcac .abtn.p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c;margin-bottom:4px}
 .dcac .abtn.p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
 .dcac .abtn[disabled]{opacity:.55;cursor:default}
