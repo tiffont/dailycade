@@ -1818,7 +1818,11 @@ const K='spiral1.'; // local storage prefix
 const TF_DEF={size:1,move:1,spiral:1,assist:.2};const TF=Object.assign({},TF_DEF);let TF_PENDING=null;
 const PREVIEW_VALS=window.DCTune?DCTune.preview('spiral'):null,PREVIEW=!!PREVIEW_VALS; // admin test mode
 let BALL_PICK=true,BALLS_ON=null; // BALLS_ON: the balls the admin offers (null = all)
-const ballOn=id=>id==='classic'||!BALLS_ON||BALLS_ON.includes(id); // admin: players choose a ball before each game (off: everyone throws the classic ball)
+const ballOn=id=>id==='classic'||!BALLS_ON||BALLS_ON.includes(id);
+// with tokens on, the extra balls live in the market: a ball is yours once bought (classic is always free; tokens off = all free)
+const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const tkOn=()=>!!(window.DCTokens&&DCTokens.on()),ballOwned=id=>id==='classic'||!tkOn()||DCTokens.owns('spiral-ball-'+id);
+const ballPrice=id=>{const st=window.DCTokens&&DCTokens.state(),it=st&&(st.items||[]).find(i=>i.id==='spiral-ball-'+id);return it?it.price:null}; // admin: players choose a ball before each game (off: everyone throws the classic ball)
 function applyTF(v){Object.assign(TF,TF_DEF);BALL_PICK=!(v&&v.ballPick===false);BALLS_ON=v&&Array.isArray(v.balls)?v.balls:null;for(const k in TF_DEF){if(k==='assist')continue;const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}
   const as=Number(v&&v.assist);if(v&&v.assist!=null&&isFinite(as))TF.assist=Math.max(0,Math.min(1,as));TF_PENDING=null} // aim assist: 0 = none, 1 = every throw lands dead center
 if(PREVIEW)applyTF(PREVIEW_VALS);
@@ -2687,8 +2691,12 @@ function glassSmash(){if(!live())return;const t=AC.currentTime;
   const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;hp.type='highpass';hp.frequency.value=2500;g.gain.value=.35;src.connect(hp);hp.connect(g);out(g,.6,.4);src.start(t)}
 function buildPick(){const box=$('#bpick');box.replaceChildren();
   for(const id of Object.keys(BALLS)){if(!ballOn(id))continue;const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
-    b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small>'+B.sub+'</small>';b.setAttribute('aria-label',B.name+': '+B.sub);
-    b.addEventListener('click',()=>{ballId=id;lsSet('ball',ballId);R3.setBall(ballId);SFX.click();paintPick()});box.append(b)}}
+    const own=ballOwned(id),pr=own?null:ballPrice(id);
+    b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small'+(own?'':' class="rule"')+'>'+(own?B.sub:(pr!=null?pr.toLocaleString('en-US')+' tokens in the market':'In the market'))+'</small>'+(own?'':'<span class="lk">'+LOCK_SVG+'</span>');
+    b.setAttribute('aria-label',B.name+': '+(own?B.sub:'locked. Get it in the market'));if(!own)b.setAttribute('aria-disabled','true');
+    b.addEventListener('click',()=>{SFX.click();if(!ballOwned(id)){DCTokens.openMarket('spiral');return}ballId=id;lsSet('ball',ballId);R3.setBall(ballId);paintPick()});box.append(b)}}
+// bought something in the market while the picker is open: unlock it right away
+addEventListener('dc-tokens',()=>{if($('#ballm').open){buildPick();paintPick()}});
 function paintPick(){document.querySelectorAll('.bopt').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ball===ballId)))}
 function pickLoop(now){
   document.querySelectorAll('.bopt').forEach(b=>{const cv2=b.querySelector('canvas'),d=Math.min(2,devicePixelRatio||1),w=cv2.clientWidth||80,id=b.dataset.ball,K=R3.BALLS[id];
@@ -2702,7 +2710,7 @@ function pickLoop(now){
     if(id==='fire'){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(w/2,w/2,0,w/2,w/2,w*.5);g.addColorStop(0,'rgba(255,170,50,.35)');g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,w);
       for(let i=0;i<6;i++){const ph=(now/600+i/6)%1,ex=w*(.3+.4*((i*.37)%1)),ey=w*(.7-ph*.6);ctx.fillStyle='rgba(255,'+(160+i*12)+',60,'+(1-ph)*.9+')';ctx.beginPath();ctx.arc(ex,ey,1.6+(1-ph)*1.4,0,6.283);ctx.fill()}ctx.globalCompositeOperation='source-over'}});
   pickRaf=requestAnimationFrame(pickLoop)}
-function chooseBall(cb){if(!ballOn(ballId))ballId='classic';if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
+function chooseBall(cb){if(!ballOn(ballId)||!ballOwned(ballId))ballId='classic';if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
   try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
 function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{})},450)}

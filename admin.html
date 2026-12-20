@@ -114,6 +114,18 @@ body.usmode .dock{display:none!important}
 body.bkmode main>section:not(#bkCard){display:none!important}
 body.sumode main>section:not(#suCard){display:none!important}
 body.nwmode main>section:not(#nwListCard){display:none!important}
+body.tkmode main>section:not(#tkCard){display:none!important}
+body.tkmode .dock{display:none!important}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
+.tkgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tkgrid input{font:inherit;font-size:15px;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%;box-sizing:border-box}
+html[data-theme="dark"] .tkgrid input,html[data-theme="dark"] .tkitems input,html[data-theme="dark"] .tkitems select{background:#2a2a2a;border-color:#3a3a3a;color:inherit}
+.tkh{font-size:14px;margin:22px 0 4px}
+.tkgames{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tkgames label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.tkitems input,.tkitems select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;width:90px}
+.tkitems td{vertical-align:middle}
+.tkday{cursor:pointer}.tkday:hover td{filter:brightness(.97)}
 body.nwmode .dock{display:none!important}
 .nwform{display:grid;gap:12px}
 .nwform label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
@@ -484,6 +496,24 @@ html[data-theme="dark"] .shp{background:#161616}
     <div class="chips" id="stGames"></div>
     <div class="stwrap"><table class="sttable"><thead><tr><th>Day</th><th>Players</th><th>Daily started</th><th>Daily finished</th><th>Single player</th><th>Challenges sent</th><th>Challenge links opened</th><th>Challenges played</th><th>Challenges beaten</th></tr></thead><tbody id="stRows"></tbody></table></div>
   </section>
+  <section class="card" id="tkCard" aria-labelledby="tkH" hidden>
+    <h2 id="tkH">Tokens <span class="note" id="tkNote"></span></h2>
+    <p class="hint" style="margin:0 0 12px" id="tkHint"></p>
+    <div class="row"><span class="pill" id="tkPill"></span><span id="tkOnTxt"></span><button class="btn ghost small" id="tkOnBtn" type="button" style="margin-left:auto"></button></div>
+    <div class="fbsum" id="tkSum" style="margin-top:14px"></div>
+    <h3 class="tkh">Payouts</h3>
+    <p class="hint" style="margin:0">Players who finish every daily below get the base amount, plus their tier's bonus. Tiers are by daily total (each game's score as a percentile, added up). Every change applies from the next nightly run.</p>
+    <div class="tkgames" id="tkGames"></div>
+    <div class="tkgrid" id="tkForm"></div>
+    <div class="row"><button class="btn small" id="tkSave" type="button">Save payouts</button><span class="hint" style="margin:0" id="tkSaveMsg"></span></div>
+    <h3 class="tkh">Nightly runs</h3>
+    <p class="hint" style="margin:0">Runs every night at 3:05 AM Eastern for the day before. Tap a day to see its ranking.</p>
+    <div class="stwrap"><table class="sttable"><thead><tr><th>Day</th><th>Ranked</th><th>Chests</th><th>Tokens paid</th><th>Opened</th></tr></thead><tbody id="tkRuns"></tbody></table></div>
+    <div id="tkDay"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="tkRunY" type="button">Run yesterday now</button><span class="hint" style="margin:0">Only if last night's run was missed. A day is never paid twice.</span></div>
+    <h3 class="tkh">Market</h3>
+    <div class="stwrap"><table class="sttable tkitems"><thead><tr><th>Item</th><th>Game</th><th>Rarity</th><th>Price</th><th>In market</th><th>Owned by</th><th></th></tr></thead><tbody id="tkItems"></tbody></table></div>
+  </section>
   <section class="card" id="lbCard" aria-labelledby="lbH" hidden>
     <h2 id="lbH">Leaderboards <span class="note" id="lbNote"></span></h2>
     <p class="hint" style="margin:0 0 14px">Impossible scores are rejected automatically. Remove anything that still looks wrong: it deletes that player's score and blocks them from posting again.</p>
@@ -645,11 +675,12 @@ const IC={
   safe:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>',
   mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>',
   bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4.5 1.8 6.3 2.5 7H3.5C4.2 15.3 6 13.5 6 9z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
-  gauge:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.2"/></svg>'};
+  gauge:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.2"/></svg>',
+  coin:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>'};
 const PAGES=[['overview','Overview',IC.grid,'How Dailycade is doing today.'],['feedback','Feedback',IC.chat,'Notes and reactions from players.'],
   ['leaderboards','Leaderboards',IC.trophy,'Review scores and remove anything that looks wrong.'],['stats','Activity',IC.chart,'Plays counted by Dailycade, by day (New York time).'],
-  ['usage','Usage',IC.gauge,'How close each service is to its free plan limits.'],['news','Updates',IC.bell,'Draft, schedule and publish posts for the Updates page and the homepage bell.'],['signups','Email signups',IC.mail,'People who joined the email list on the homepage.'],['backups','Backups',IC.safe,'Copies of your scores, feedback and settings, and how to put one back.']];
-const curPage=()=>ovOn?'overview':fbOn?'feedback':lbOn?'leaderboards':stOn?'stats':usOn?'usage':bkOn?'backups':suOn?'signups':nwOn?'news':game;
+  ['tokens','Tokens',IC.coin,'The daily chest and the market: payouts, nightly runs and prices.'],['usage','Usage',IC.gauge,'How close each service is to its free plan limits.'],['news','Updates',IC.bell,'Draft, schedule and publish posts for the Updates page and the homepage bell.'],['signups','Email signups',IC.mail,'People who joined the email list on the homepage.'],['backups','Backups',IC.safe,'Copies of your scores, feedback and settings, and how to put one back.']];
+const curPage=()=>ovOn?'overview':fbOn?'feedback':lbOn?'leaderboards':stOn?'stats':tkOn?'tokens':usOn?'usage':bkOn?'backups':suOn?'signups':nwOn?'news':game;
 function paintTabs(){const nav=$('nav');if(!nav)return;nav.replaceChildren();const cur=curPage();
   const item=(k,label,icon,extra)=>{const b=document.createElement('button');b.type='button';b.className='nv';b.setAttribute('aria-current',String(k===cur));b.innerHTML=icon+'<span>'+label+'</span>'+(extra||'');b.onclick=()=>goPage(k);return b};
   for(const [k,l,ic] of PAGES){let ex='';if(k==='feedback'&&fbNew)ex='<em class="badge">'+fbNew+'</em>';if(k==='usage'&&usLevel)ex='<em class="dot'+(usLevel>=2?' bad':'')+'"></em>';nav.append(item(k,l,ic,ex))}
@@ -659,11 +690,11 @@ function paintTabs(){const nav=$('nav');if(!nav)return;nav.replaceChildren();con
   $('pageS').textContent=pg?pg[3]:'Change how '+GAMES[cur].name+' plays. Publish right away or schedule it for a day. Only you can publish.';
   document.title=(pg?pg[1]:GAMES[cur].name)+' · Admin · Dailycade';
   const on=nav.querySelector('[aria-current="true"]');if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,on.offsetLeft-20),behavior:'smooth'})}
-function goPage(k){ovOn=k==='overview';fbOn=k==='feedback';lbOn=k==='leaderboards';stOn=k==='stats';usOn=k==='usage';bkOn=k==='backups';suOn=k==='signups';nwOn=k==='news';
+function goPage(k){tkOn=k==='tokens';ovOn=k==='overview';fbOn=k==='feedback';lbOn=k==='leaderboards';stOn=k==='stats';usOn=k==='usage';bkOn=k==='backups';suOn=k==='signups';nwOn=k==='news';
   try{localStorage.setItem('dc.admin.tab',k)}catch(e){}
   setFb();
   if(GAMES[k]&&k!==game){game=k;load()}else paintTabs();
-  if(ovOn)openOv();if(fbOn){watchFb();markFbSeen()}if(lbOn)watchLb();if(stOn)loadSt();if(usOn)loadUsage();if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw();
+  if(ovOn)openOv();if(fbOn){watchFb();markFbSeen()}if(lbOn)watchLb();if(stOn)loadSt();if(tkOn)loadTk();if(usOn)loadUsage();if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw();
   scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)goPage(t.dataset.go)});
 
@@ -898,7 +929,75 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidd
 /* ---------- beta feedback ---------- */
 let fbOn=false, fbRows=[], fbFilter='all', fbUnsub=null;
 let lbOn=false, lbGame='gambit', lbData={gambit:[],dropface:[],slice:[],trace:[],spiral:[],frames:[],rings:[]}, lbBlocked=[], lbSubs=null;
-function setFb(){document.body.classList.toggle('ovmode',ovOn);$('ovCard').hidden=!ovOn;document.body.classList.toggle('fbmode',fbOn);$('fbCard').hidden=!fbOn;document.body.classList.toggle('lbmode',lbOn);$('lbCard').hidden=!lbOn;document.body.classList.toggle('stmode',stOn);$('stCard').hidden=!stOn;document.body.classList.toggle('usmode',usOn);$('usCard').hidden=!usOn;document.body.classList.toggle('bkmode',bkOn);$('bkCard').hidden=!bkOn;document.body.classList.toggle('sumode',suOn);$('suCard').hidden=!suOn;document.body.classList.toggle('nwmode',nwOn);$('nwListCard').hidden=!nwOn;if(!nwOn)nwClose()}
+function setFb(){document.body.classList.toggle('ovmode',ovOn);$('ovCard').hidden=!ovOn;document.body.classList.toggle('fbmode',fbOn);$('fbCard').hidden=!fbOn;document.body.classList.toggle('lbmode',lbOn);$('lbCard').hidden=!lbOn;document.body.classList.toggle('stmode',stOn);$('stCard').hidden=!stOn;document.body.classList.toggle('tkmode',tkOn);$('tkCard').hidden=!tkOn;document.body.classList.toggle('usmode',usOn);$('usCard').hidden=!usOn;document.body.classList.toggle('bkmode',bkOn);$('bkCard').hidden=!bkOn;document.body.classList.toggle('sumode',suOn);$('suCard').hidden=!suOn;document.body.classList.toggle('nwmode',nwOn);$('nwListCard').hidden=!nwOn;if(!nwOn)nwClose()}
+/* ---------- tokens: payouts, nightly runs and the market (tables token_settings, token_runs, daily_totals, chests, market_items) ---------- */
+let tkOn=false, tkS=null, tkDaySel='';
+const TK_SCOPE=()=>window.DC_STAGING?'staging':'live';
+const TK_GAMES=['gambit','dropface','slice','trace','spiral','frames','rings'];
+const tkEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tkN=n=>Number(n||0).toLocaleString('en-US');
+async function loadTk(){if(!window.DCSB)return;const sb=DCSB,sc=TK_SCOPE();
+  $('tkHint').textContent=(window.DC_STAGING?"Staging's tokens (separate from live). ":"Live tokens. ")+'Players earn tokens by finishing every daily; signed-in players get them in a chest the next morning and spend them in the market.';
+  $('tkNote').textContent='Loading…';
+  const [set,runs,items,owned,wal,led]=await Promise.all([
+    sb.from('token_settings').select('data').eq('scope',sc).maybeSingle(),
+    sb.from('token_runs').select('*').eq('scope',sc).order('play_date',{ascending:false}).limit(21),
+    sb.from('market_items').select('*').eq('scope',sc).order('game').order('sort'),
+    sb.from('owned_items').select('item_id').eq('scope',sc),
+    sb.from('wallets').select('balance').eq('scope',sc),
+    sb.from('token_ledger').select('amount,reason').eq('scope',sc).limit(5000)]);
+  if(set.error){$('tkNote').textContent="Couldn't load: "+set.error.message;return}
+  tkS=(set.data&&set.data.data)||{};$('tkNote').textContent='';
+  // on / off
+  const on=tkS.on!==false;$('tkPill').textContent=on?'On':'Off';$('tkPill').style.background=on?'#d6f5dc':'#fde3e1';
+  $('tkOnTxt').textContent=on?'Chests fill every night and the market is open on this site.':'Switched off: no chests, no market, and Spiral balls are free for everyone on this site.';
+  $('tkOnBtn').textContent=on?'Switch off':'Switch on';
+  $('tkOnBtn').onclick=async()=>{const r=await sb.from('token_settings').update({data:Object.assign({},tkS,{on:!on}),updated_at:new Date().toISOString()}).eq('scope',sc);if(r.error)alert(r.error.message);loadTk()};
+  // totals
+  const W=wal.data||[],L=led.data||[],sum=(f)=>L.filter(f).reduce((a,r)=>a+r.amount,0);
+  $('tkSum').innerHTML=[['Players with tokens',W.filter(w=>w.balance>0).length],['Tokens held',W.reduce((a,w)=>a+w.balance,0)],['Paid in chests',sum(r=>r.reason==='chest')],['Welcome + honorary',sum(r=>r.reason==='welcome'||r.reason==='honorary')],['Spent in the market',-sum(r=>r.amount<0)]]
+    .map(([k,v])=>`<div><span>${k}</span><b>${tkN(v)}</b></div>`).join('');
+  // payouts form
+  const games=tkS.games||[];
+  $('tkGames').innerHTML='<span class="hint" style="margin:0 6px 0 0">Dailies that count:</span>'+TK_GAMES.map(g=>`<label><input type="checkbox" data-g="${g}" ${games.includes(g)?'checked':''}> ${GAMES[g]?GAMES[g].name:g}</label>`).join('');
+  const tiers=(tkS.tiers||[]).slice().sort((a,b)=>a.top-b.top);while(tiers.length<4)tiers.push({top:'',bonus:''});
+  const f=(id,l,v)=>`<label>${l}<input type="number" min="0" step="1" id="${id}" value="${tkEsc(v)}"></label>`;
+  $('tkForm').innerHTML=f('tkBase','Finished every daily',tkS.base??20)+tiers.map((t,i)=>f('tkT'+i,'Tier '+(i+1)+': top %',t.top)+f('tkB'+i,'Tier '+(i+1)+': bonus',t.bonus)).join('')
+    +f('tkSF','Streak bonus from day',tkS.streakFrom??3)+f('tkSB','Streak bonus a day',tkS.streakBonus??5)+f('tkWP','Welcome: tokens per daily played',tkS.welcomePer??5)+f('tkWC','Welcome: most',tkS.welcomeCap??300);
+  $('tkSave').onclick=async()=>{const v=id=>{const x=$(id).value.trim();return x===''?null:Math.max(0,Math.round(+x))};
+    const t=[0,1,2,3].map(i=>({top:v('tkT'+i),bonus:v('tkB'+i)})).filter(t=>t.top&&t.top<=100&&t.bonus!=null);
+    const g=[...document.querySelectorAll('#tkGames input:checked')].map(i=>i.dataset.g);
+    if(!g.length){$('tkSaveMsg').textContent='Pick at least one daily.';return}
+    const data=Object.assign({},tkS,{games:g,base:v('tkBase')??20,tiers:t,streakFrom:v('tkSF')??3,streakBonus:v('tkSB')??0,welcomePer:v('tkWP')??0,welcomeCap:v('tkWC')??0});
+    const r=await sb.from('token_settings').update({data,updated_at:new Date().toISOString()}).eq('scope',sc);
+    $('tkSaveMsg').textContent=r.error?"Couldn't save: "+r.error.message:'Saved. Applies from the next nightly run.';if(!r.error)tkS=data};
+  // nightly runs
+  const R=runs.data||[];
+  let opened={};if(R.length){const c=await sb.from('chests').select('play_date,opened_at').eq('scope',sc).gte('play_date',R[R.length-1].play_date);
+    for(const x of c.data||[])if(x.opened_at)opened[x.play_date]=(opened[x.play_date]||0)+1}
+  $('tkRuns').innerHTML=R.length?R.map(r=>`<tr class="tkday" data-d="${r.play_date}"><td>${new Date(r.play_date+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}</td><td>${tkN(r.players)}</td><td>${tkN(r.chests)}</td><td>${tkN(r.tokens)}</td><td>${tkN(opened[r.play_date]||0)}</td></tr>`).join('')
+    :'<tr><td colspan="5" style="text-align:left;font-weight:400;color:var(--muted)">No runs yet. The first one happens tonight.</td></tr>';
+  document.querySelectorAll('#tkRuns .tkday').forEach(tr=>tr.onclick=()=>{tkDaySel=tkDaySel===tr.dataset.d?'':tr.dataset.d;tkDay()});
+  tkDay();
+  $('tkRunY').onclick=async()=>{const y=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));y.setDate(y.getDate()-1);
+    const d=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+    const r=await sb.rpc('run_daily_tokens',{p_scope:sc,p_date:d});if(r.error){alert(r.error.message);return}
+    alert(r.data&&r.data.skipped?'That day was already paid.':r.data&&r.data.off?'Tokens are switched off.':'Done: '+tkN(r.data.players)+' ranked, '+tkN(r.data.chests)+' chests.');loadTk()};
+  // market
+  const own={};for(const o of owned.data||[])own[o.item_id]=(own[o.item_id]||0)+1;
+  $('tkItems').innerHTML=(items.data||[]).map(it=>`<tr data-id="${tkEsc(it.id)}"><td>${tkEsc(it.name)}<small>${tkEsc(it.blurb||'')}</small></td><td>${tkEsc(GAMES[it.game]?GAMES[it.game].name:it.game)}</td>
+    <td><select data-k="rarity">${['common','rare','epic','legendary'].map(r=>`<option ${r===it.rarity?'selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="number" min="0" data-k="price" value="${it.price}"></td><td><input type="checkbox" data-k="active" ${it.active?'checked':''} style="width:auto"></td><td>${tkN(own[it.id]||0)}</td>
+    <td><button class="btn ghost small" type="button" data-save>Save</button></td></tr>`).join('');
+  document.querySelectorAll('#tkItems [data-save]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr'),q=k=>tr.querySelector('[data-k="'+k+'"]');
+    const r=await sb.from('market_items').update({price:Math.max(0,Math.round(+q('price').value||0)),rarity:q('rarity').value,active:q('active').checked}).eq('scope',sc).eq('id',tr.dataset.id);
+    b.textContent=r.error?'Error':'Saved';setTimeout(()=>b.textContent='Save',1500)});
+}
+async function tkDay(){const box=$('tkDay');document.querySelectorAll('#tkRuns .tkday').forEach(tr=>tr.style.outline=tr.dataset.d===tkDaySel?'2px solid #9deba8':'');
+  if(!tkDaySel){box.replaceChildren();return}box.innerHTML='<p class="hint">Loading…</p>';
+  const r=await DCSB.from('daily_totals').select('rank,players,total,max_total,top_pct,tier,streak,tokens,per_game,uid').eq('scope',TK_SCOPE()).eq('play_date',tkDaySel).order('rank').limit(100);
+  const ch=await DCSB.from('chests').select('uid').eq('scope',TK_SCOPE()).eq('play_date',tkDaySel);const acct=new Set((ch.data||[]).map(c=>c.uid));
+  box.innerHTML=`<div class="stwrap"><table class="sttable"><thead><tr><th>Rank</th><th>Daily total</th><th>Per game</th><th>Tier</th><th>Streak</th><th>Tokens</th><th>Player</th></tr></thead><tbody>${(r.data||[]).map(x=>`<tr><td>#${x.rank} <small>of ${x.players}</small></td><td>${tkN(Math.round(x.total))} <small>/ ${x.max_total}</small></td><td>${Object.entries(x.per_game||{}).map(([g,v])=>(GAMES[g]?GAMES[g].name:g)+' '+v).join(' · ')}</td><td>${x.tier?'Top '+x.tier.replace('top','')+'%':'–'}</td><td>${x.streak}</td><td>${tkN(x.tokens)}</td><td>${acct.has(x.uid)?'Account':'<small>Guest (not kept)</small>'}</td></tr>`).join('')}</tbody></table></div>`}
 /* ---------- stats: daily counts from the track() function ---------- */
 let stOn=false, stRows=[], stGame='all', stT=0;
 /* ---------- backups: copies kept in the database (see the backup_* functions in Supabase) ---------- */
@@ -1342,7 +1441,7 @@ async function toggleGame(g){if(!db){msg("Not connected to the database. Reload 
   if(!await ask(off?'Put '+n+' back?':'Hide '+n+'?',off?n+' comes back on the homepage and is playable again.':n+' comes off the homepage and its page shows a "taking a break" notice. Scores, settings and the daily count are kept.',off?'Put it back':'Hide it'))return;
   try{await saveHome(g,off,boardsOn);msg(n+(off?' is back on the site.':' is hidden from the site.'),'ok')}
   catch(e){msg("Couldn't save. Only the site owner can do this.",'err')}}
-try{const t=localStorage.getItem('dc.admin.tab')||'overview';if(t==='overview')ovOn=true;if(t==='feedback')fbOn=true;if(t==='leaderboards')lbOn=true;if(t==='stats')stOn=true;if(t==='usage')usOn=true;if(t==='backups')bkOn=true;if(t==='signups')suOn=true;if(t==='news')nwOn=true}catch(e){ovOn=true}
+try{const t=localStorage.getItem('dc.admin.tab')||'overview';if(t==='overview')ovOn=true;if(t==='feedback')fbOn=true;if(t==='leaderboards')lbOn=true;if(t==='stats')stOn=true;if(t==='tokens')tkOn=true;if(t==='usage')usOn=true;if(t==='backups')bkOn=true;if(t==='signups')suOn=true;if(t==='news')nwOn=true}catch(e){ovOn=true}
 setFb();
 try{const t=localStorage.getItem('dc.admin.tab');if(GAMES[t])game=t}catch(e){}
 load();
@@ -1374,7 +1473,7 @@ load();
     ready=true;
     watchFb(); // always: it powers the new-feedback badge
     if(lbOn)watchLb();
-    if(stOn)loadSt();
+    if(stOn)loadSt();if(tkOn)loadTk();
     if(ovOn)openOv();
     if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw(); // the page you reloaded on fills in once sign-in is confirmed
     loadUsage(); // also powers the warning banner on every tab

@@ -16,7 +16,7 @@
   const SCOPE=window.DC_STAGING?'staging':'live';
   const LS=window.localStorage;
   // keys that follow the account: the site's own (dc.) and each game's; not admin/tracking/session bits or Supabase's own
-  const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct)/.test(k);
+  const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct|tk)/.test(k);
   const KEEP_ON_SIGNOUT=/(\.sfx|\.music|\.musicVol|\.muted|-muted|\.theme)$/; // sound and theme stay on the device after signing out
   const EMOJI=['😎','🦊','🐸','🐼','🐙','🦄','🐯','🐵','🐧','🦖','👾','🤖','👻','🐝','⭐','🔥','⚡','🍕','🌮','🎯','🎲','🃏','🏀'];
   const real=u=>!!(u&&!u.is_anonymous);
