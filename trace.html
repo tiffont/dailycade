@@ -1432,8 +1432,8 @@ function pause(auto){
   if(!auto&&!S.practice)return; // the daily can't be paused by hand
   S.prev=S.mode; S.mode='pause'; stroke=null; if(S.cur)S.cur.on=false; setBar();
 }
+function resume(){if(S.mode!=='pause')return;S.mode=S.prev||'play';S.prev=null;last=performance.now();setBar()} // was missing, so Resume did nothing
 function endRun(){S=fresh();$('#sban').classList.remove('show');falling=[];sparks=[];trail=[];countEl.replaceChildren();$('#call').classList.remove('show');hud={};amb=null}
-function endRun(){S=fresh();falling=[];sparks=[];trail=[];countEl.replaceChildren();$('#call').classList.remove('show');hud={};amb=null}
 
 // the summary slides up over the finished game; closing it goes back to the home screen
 $('#over').addEventListener('close',()=>{if(S.mode==='ending'){S.mode='over';setBar();updateHUD()}});
