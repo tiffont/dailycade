@@ -1752,7 +1752,7 @@ setTimeout(async()=>{
     try{['gambit.r7.played','gambit.r7.playedAt','gambit.r7.daily'].concat(wipe?['gambit.r7.best','gambit.r5.abest']:[]).forEach(k=>localStorage.removeItem(k));localStorage.setItem('gambit.r7.resetAt',String(at))}catch(e){}
     if(wipe){try{best=0}catch(e){}try{abest=0}catch(e){}}
     playedDay=0;playedAt=0;daily=null;dayRec=null;try{setBar();updateHUD();paintDailyBtn()}catch(e){}},()=>{});
-  dbNS.collection('gambit_scores').orderBy('best','desc').limit(500).fields('ini','day','dayBest','dayTime','best','bestTime').onSnapshot(
+  dbNS.collection('gambit_scores').orderBy('best','desc').limit(500).fields('ini','day','dayBest','dayTime','best','bestTime','bot').onSnapshot(
     snap=>{lbRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));lbState='ready';renderLB()},
     ()=>{lbState='error';renderLB()});
 },0);
@@ -1783,7 +1783,7 @@ async function renderLB(){
     return;
   }
   const rows=(lbTab==='today'
-    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,score:r.dayBest,time:r.dayTime}))
+    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,bot:r.bot,score:r.dayBest,time:r.dayTime}))
     :lbRows.filter(r=>r.best>0).map(r=>({id:r.id,ini:r.ini,score:r.best,time:r.bestTime}))
   ).sort((a,b)=>b.score-a.score).slice(0,50);
   const ps=userNS&&rows.length?await userNS.profiles(rows.map(r=>r.id)):{};
@@ -1794,7 +1794,7 @@ async function renderLB(){
     const rk=document.createElement('span'); rk.className='rk'; rk.textContent=i+1; li.style.setProperty('--c',i===0?'var(--amber)':i===1?'var(--steel)':i===2?'var(--orange)':'#3a3a3a');
     const nm=document.createElement('div'); nm.className='nm';
     const nmTxt=r.ini||(ps[r.id]&&ps[r.id].name)||(me?'You':'Someone');
-    const n=document.createElement('span'); n.textContent=nmTxt;
+    const n=document.createElement('span'); n.textContent=nmTxt; if(r.bot&&window.DCBot)DCBot.label(n,r.bot);
     const sm=document.createElement('small'); sm.textContent=(me&&nmTxt!=='You'?'You · ':'')+'Lasted '+fmtT(r.time||0);
     nm.append(n,sm);
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=fmtN(r.score);

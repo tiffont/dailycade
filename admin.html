@@ -518,6 +518,7 @@ html[data-theme="dark"] .shp{background:#161616}
     <h2 id="lbH">Leaderboards <span class="note" id="lbNote"></span></h2>
     <p class="hint" style="margin:0 0 14px">Impossible scores are rejected automatically. Remove anything that still looks wrong: it deletes that player's score and blocks them from posting again.</p>
     <div class="row" hidden style="margin:0 0 16px"><span class="pill" id="bdPill"></span><span id="bdTxt"></span><button class="btn ghost small" id="bdBtn" type="button" style="margin-left:auto"></button></div>
+    <div class="row" style="margin:0 0 16px;flex-wrap:wrap"><span class="pill" id="hbPill"></span><span id="hbTxt"></span><span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center"><label class="hint" style="margin:0">Sit out at <input id="hbRetire" type="number" min="1" style="width:56px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:7px"> real players</label><button class="btn ghost small" id="hbBtn" type="button"></button></span></div>
     <div class="chips" id="lbGames"></div>
     <div class="lbcols"><div><h3>Today</h3><div id="lbToday"></div></div><div><h3>All time</h3><div id="lbAll"></div></div></div>
     <h3 style="margin:22px 0 4px;font-size:14px">Blocked players</h3><div id="lbBlocked"></div>
@@ -1289,7 +1290,16 @@ const LB={gambit:{name:'Gambit',col:'gambit_scores',today:()=>dayFrom(epochs.gam
     day:r=>r.dayBest,dayOk:(r,t)=>r.day===t&&r.dayBest>0,best:r=>r.best,meta:(r,d)=>{const x=d?r.dayStrikes:r.bestStrikes,s=d?r.daySpares:r.bestSpares;return [x?x+' Strike'+(x===1?'':'s'):'',s?s+' Spare'+(s===1?'':'s'):''].filter(Boolean).join(', ')},at:r=>r.updatedAt},
   rings:{name:'Rings',col:'rings_scores',today:()=>dayFrom(epochs.rings),
     day:r=>r.dayBest,dayOk:(r,t)=>r.day===t&&r.dayBest>0,best:r=>r.best,meta:(r,d)=>{const h=d?r.dayHundreds:r.bestHundreds,f=d?r.dayFifties:r.bestFifties;return [h?h+' Hundred'+(h===1?'':'s'):'',f?f+' Fift'+(f===1?'y':'ies'):''].filter(Boolean).join(', ')},at:r=>r.updatedAt}};
-function watchLb(){if(lbSubs||!db)return;lbSubs=[];$('lbNote').textContent='Loading…';
+// house bots (Rookie, Steady and Ace Bot): post a labeled daily score in each live game until enough real players have played (server job bot_tick, every 15 minutes)
+async function paintBots(){if(!window.DCSB)return;const sc=window.DC_STAGING?'staging':'live';
+  const r=await DCSB.from('bot_config').select('data').eq('scope',sc).maybeSingle();const d=(r.data&&r.data.data)||{};const on=!!d.on;
+  $('hbPill').textContent=on?'Bots on':'Bots off';$('hbPill').style.background=on?'#d6f5dc':'#eee';
+  $('hbTxt').textContent=on?'Rookie, Steady and Ace Bot post a labeled score in each daily between 9 AM and 9 PM Eastern. They earn no tokens.':'House bots are off: leaderboards show real players only.';
+  $('hbRetire').value=d.retireAt||10;$('hbBtn').textContent=on?'Turn off':'Turn on';
+  const save=async nd=>{const x=await DCSB.from('bot_config').update({data:nd,updated_at:new Date().toISOString()}).eq('scope',sc);if(x.error)msg("Couldn't save: "+x.error.message,'err');paintBots()};
+  $('hbBtn').onclick=()=>save(Object.assign({},d,{on:!on}));
+  $('hbRetire').onchange=()=>{const v=Math.max(1,Math.round(+$('hbRetire').value||10));save(Object.assign({},d,{retireAt:v}))}}
+function watchLb(){if(lbSubs||!db)return;lbSubs=[];paintBots();$('lbNote').textContent='Loading…';
   for(const k of Object.keys(LB))lbSubs.push(db.collection(LB[k].col).orderBy('best','desc').limit(500).onSnapshot(r=>{lbData[k]=r.docs.map(d=>Object.assign({_id:d.id},d.data()));paintLb()},e=>{$('lbNote').textContent="Couldn't load: "+(e&&e.message||e)}));
   // each game's start day, so "today" and the No. match what players see (a reset moves it)
   for(const k of Object.keys(LB))lbSubs.push(db.doc(k+'_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==epochs[k]){epochs[k]=e;paintLb();if(k===game)paintToday()}},()=>{}));
@@ -1303,7 +1313,7 @@ function paintLb(){queueOv();const g=LB[lbGame],rows=lbData[lbGame],t=g.today();
   const ch=$('lbGames');ch.replaceChildren();for(const k of Object.keys(LB)){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=LB[k].name;b.setAttribute('aria-pressed',String(k===lbGame));b.onclick=()=>{lbGame=k;paintLb()};ch.append(b)}
   const list=(el,items,score,daily)=>{el.replaceChildren();if(!items.length){el.append(Object.assign(document.createElement('p'),{className:'hint',textContent:'No scores yet.'}));return}
     items.slice(0,25).forEach((r,i)=>{const d=document.createElement('div');d.className='lbrow';
-      d.append(Object.assign(document.createElement('span'),{className:'rk',textContent:i+1}),Object.assign(document.createElement('span'),{className:'ini'+(r.ini?'':' none'),textContent:r.ini||'Nameless'}));
+      d.append(Object.assign(document.createElement('span'),{className:'rk',textContent:i+1}),Object.assign(document.createElement('span'),{className:'ini'+(r.ini||r.bot?'':' none'),textContent:r.bot?((window.DCBot&&DCBot.names[r.bot])||'Bot')+' (bot)':r.ini||'Nameless'}));
       const ba=r.bestAt?when(r.bestAt):(g.at(r)&&g.day(r)===g.best(r)?when(g.at(r)):'earlier'),m=[g.meta(r,daily),daily?(g.at(r)?when(g.at(r)):''):ba].filter(Boolean).join(' · ');d.append(Object.assign(document.createElement('span'),{className:'meta',textContent:m}));
       d.append(Object.assign(document.createElement('span'),{className:'sc',textContent:fmtN(score(r))}));
       const x=Object.assign(document.createElement('button'),{type:'button',textContent:'Remove'});x.onclick=()=>lbRemove(lbGame,r);d.append(x);el.append(d)})};

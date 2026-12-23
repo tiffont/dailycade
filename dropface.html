@@ -1611,7 +1611,7 @@ let db=null, user=null, myId=null, board=[], todayBoard=[], lbState='loading', c
   db.collection('dropface_scores').orderBy('best','desc').limit(50).fields('ini','best','dayScore','games','day').onSnapshot(
     s=>{ board=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>(Number(r.best)||0)>0); lbState='ok'; renderLb(); },
     ()=>{ lbState='off'; renderLb(); });
-  db.collection('dropface_scores').where('day','==',TODAY).orderBy('dayScore','desc').limit(50).fields('ini','best','dayScore','games','day').onSnapshot(
+  db.collection('dropface_scores').where('day','==',TODAY).orderBy('dayScore','desc').limit(50).fields('ini','best','dayScore','games','day','dropsUsed','bot').onSnapshot(
     s=>{ todayBoard=s.docs.map(d=>({id:d.id,...d.data()})); renderLb(); if(!busy) renderDay(); }, ()=>{});
   // already played today on another device? lock the Daily Drop here too
   if(myId){ try{ const sn=await db.doc('dropface_scores/'+myId).get(), d=sn.exists?sn.data():null;
@@ -1641,7 +1641,7 @@ async function renderLb(){
     const li=document.createElement('li'); if(me) li.className='me';
     const rk=document.createElement('span'); rk.className='rk'; rk.textContent=i+1; if(i<3) li.style.setProperty('--c',['var(--amber)','var(--steel)','var(--orange)'][i]);
     const nm=document.createElement('div'); nm.className='nm';
-    const n=document.createElement('span'); n.textContent=r.ini||names[r.id]?.name||'Player';
+    const n=document.createElement('span'); n.textContent=r.ini||names[r.id]?.name||'Player'; if(r.bot&&window.DCBot)DCBot.label(n,r.bot);
     const g=document.createElement('small'); const du=Number(r.dropsUsed)||1; g.textContent=(me?'You \u00b7 ':'')+(today?`${du} of ${PER_DAY} drops`:`${games} day${games===1?'':'s'} played`);
     nm.append(n,g);
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=best.toLocaleString();

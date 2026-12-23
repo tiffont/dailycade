@@ -1316,7 +1316,7 @@ setTimeout(async()=>{
     try{['trace.played','trace.playedAt','trace.daily'].concat(wipe?['trace.best','trace.abest']:[]).forEach(k=>localStorage.removeItem(k));localStorage.setItem('trace.resetAt',String(at))}catch(e){}
     if(wipe){best=0;abest=0}
     playedDay=0;playedAt=0;daily=null;dayRec=null;clearProg();try{setBar();updateHUD()}catch(e){}},()=>{});
-  dbNS.collection('trace_scores').orderBy('best','desc').limit(500).fields('ini','day','dayBest','dayPerf','dayAvg','best','bestPerf','bestAvg').onSnapshot(
+  dbNS.collection('trace_scores').orderBy('best','desc').limit(500).fields('ini','day','dayBest','dayPerf','dayAvg','best','bestPerf','bestAvg','bot').onSnapshot(
     snap=>{lbRows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));lbState='ready';renderLB()},
     ()=>{lbState='error';renderLB()});
 },0);
@@ -1348,7 +1348,7 @@ async function renderLB(){
     return;
   }
   const rows=(lbTab==='today'
-    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,score:r.dayBest,meta:lbMeta(r.dayPerf,r.dayAvg)}))
+    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,bot:r.bot,score:r.dayBest,meta:lbMeta(r.dayPerf,r.dayAvg)}))
     :lbRows.filter(r=>r.best>0).map(r=>({id:r.id,ini:r.ini,score:r.best,meta:lbMeta(r.bestPerf,r.bestAvg)}))
   ).sort((a,b)=>b.score-a.score).slice(0,50);
   const mi=rows.findIndex(r=>r.id===myId);
@@ -1358,7 +1358,7 @@ async function renderLB(){
     const rk=document.createElement('span'); rk.className='rk'; rk.textContent=i+1; li.style.setProperty('--c',i===0?'var(--amber)':i===1?'var(--steel)':i===2?'var(--orange)':'#3a3a3a');
     const nm=document.createElement('div'); nm.className='nm';
     const nmTxt=r.ini||(me?'You':'Someone');
-    const n=document.createElement('span'); n.textContent=nmTxt;
+    const n=document.createElement('span'); n.textContent=nmTxt; if(r.bot&&window.DCBot)DCBot.label(n,r.bot);
     const sm=document.createElement('small'); sm.textContent=(me&&nmTxt!=='You'?'You · ':'')+r.meta;
     nm.append(n,sm);
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=fmtN(r.score);

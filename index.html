@@ -1141,19 +1141,19 @@ tick();setInterval(tick,30000);
   const set=(id,rows,key)=>{const pn=$(id);let best=null;for(const r of rows){const v=Number(r[key])||0;if(v>0&&(!best||v>(Number(best[key])||0)))best=r}
     const top=best?Number(best[key]):0;pn.querySelector('[data-k="top"]').textContent=top?fmt(top):'–';
     const pl=pn.querySelector('[data-k="player"]'),ini=best&&typeof best.ini==='string'?best.ini.trim():'';
-    pl.textContent=!best?'–':ini||'Nameless';pl.classList.toggle('nameless',!!best&&!ini)};
+    pl.textContent=!best?'–':ini||'Nameless';pl.classList.toggle('nameless',!!best&&!ini&&!best.bot);if(best&&best.bot&&window.DCBot)DCBot.label(pl,best.bot)};
   let gEpoch='2026-11-09';const gDay=()=>{const d=new Date(),[y,m,dd]=gEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let gSub=null;const gWatch=()=>{try{if(gSub)gSub();gSub=db.collection('gambit_scores').where('day','==',gDay()).fields('ini','dayBest').onSnapshot(s=>set('gambit',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let gSub=null;const gWatch=()=>{try{if(gSub)gSub();gSub=db.collection('gambit_scores').where('day','==',gDay()).fields('ini','dayBest','bot').onSnapshot(s=>set('gambit',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
   const dDay=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
   gWatch();
   try{db.doc('gambit_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==gEpoch){gEpoch=e;$('gambit').dataset.base=e;tick();gWatch()}},()=>{})}catch(e){}
-  try{db.collection('dropface_scores').where('day','==',dDay()).fields('ini','dayScore').onSnapshot(s=>set('dropface',s.docs.map(x=>x.data()),'dayScore'),()=>{})}catch(e){}
+  try{db.collection('dropface_scores').where('day','==',dDay()).fields('ini','dayScore','bot').onSnapshot(s=>set('dropface',s.docs.map(x=>x.data()),'dayScore'),()=>{})}catch(e){}
   let sEpoch='2026-11-14';const sDay=()=>{const d=new Date(),[y,m,dd]=sEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let sSub=null;const sWatch=()=>{try{if(sSub)sSub();sSub=db.collection('slice_scores').where('day','==',sDay()).fields('ini','dayBest').onSnapshot(s=>set('slice',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let sSub=null;const sWatch=()=>{try{if(sSub)sSub();sSub=db.collection('slice_scores').where('day','==',sDay()).fields('ini','dayBest','bot').onSnapshot(s=>set('slice',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
   sWatch();
   try{db.doc('slice_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==sEpoch){sEpoch=e;$('slice').dataset.base=e;tick();sWatch()}},()=>{})}catch(e){}
   let tEpoch='2026-11-23';const tDay=()=>{const d=new Date(),[y,m,dd]=tEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
-  let tSub=null;const tWatch=()=>{try{if(tSub)tSub();tSub=db.collection('trace_scores').where('day','==',tDay()).fields('ini','dayBest').onSnapshot(s=>set('trace',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
+  let tSub=null;const tWatch=()=>{try{if(tSub)tSub();tSub=db.collection('trace_scores').where('day','==',tDay()).fields('ini','dayBest','bot').onSnapshot(s=>set('trace',s.docs.map(x=>x.data()),'dayBest'),()=>{})}catch(e){}};
   tWatch();
   try{db.doc('trace_config/game').onSnapshot(sn=>{const e=sn.exists&&sn.data().epoch;if(typeof e==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&e!==tEpoch){tEpoch=e;$('trace').dataset.base=e;tick();tWatch()}},()=>{})}catch(e){}
   let pEpoch='2026-11-24';const pDay=()=>{const d=new Date(),[y,m,dd]=pEpoch.split('-').map(Number);return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(y,m-1,dd))/864e5)+1)};
