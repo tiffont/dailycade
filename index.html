@@ -533,10 +533,13 @@ html[data-theme="dark"] #dcAcctBtn .mpav:not(.emo):not(.ico){background:#f2f2f0;
 #dcAcctBtn .medot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 2px #fff;font-style:normal}
 html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0e0f0f}
 #dcAcctBtn .medot[hidden]{display:none}
-.memenu{width:min(360px,calc(100vw - 24px));padding:0!important;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
+.memenu{width:min(360px,calc(100vw - 24px));padding:0!important;max-height:calc(100dvh - 100px);overflow:hidden;flex-direction:column;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
 html[data-theme="dark"] .memenu{color:#f2f2f0;--mf-bg:rgba(24,26,26,.96)}
 .memenu .msep.mfsep{position:sticky;bottom:44px;z-index:2}
 .memenu button{all:unset;box-sizing:border-box;cursor:pointer}
+.memenu:not([hidden]){display:flex}
+.memenu .mscroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.memenu .mfoot{flex:none}
 .memenu .mtop{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
 .memenu .msep{height:1px;background:rgba(127,127,127,.3);margin:0}
 .memenu .mtok{display:flex;align-items:center;gap:8px;padding:0 16px 14px 60px;font-size:14px}
@@ -585,7 +588,7 @@ html[data-theme="dark"] .memenu .mcard{background:#f2f2f0}
 .memenu .mcard .mcb{display:flex;align-items:center;gap:10px;margin-top:8px}
 .memenu .mcard button.mcta{background:#0d0d0d;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700}
 .memenu .mcard .mcs{font-size:13px;color:#666}
-.memenu .mfoot{border-top:1px solid rgba(127,127,127,.3);position:sticky;bottom:0;z-index:2;background:transparent;display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13px;white-space:nowrap}
+.memenu .mfoot{border-top:1px solid rgba(127,127,127,.3);background:transparent;display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13px;white-space:nowrap}
 .memenu .mfoot .mth{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
 .memenu .mfoot .mth:hover{background:rgba(127,127,127,.14);text-decoration:none}
 .memenu .mfoot .mth svg{width:18px;height:18px}
@@ -658,6 +661,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
     <div class="hhmenu nmenu" id="newsMenu" hidden role="region" aria-labelledby="newsH"><div class="nhead"><h2 id="newsH">Updates</h2></div><div class="nlist" id="newsList"></div><a class="nall" id="newsSeeAll" href="/updates">See all updates</a></div>
     <div class="hhmenu nmenu" id="streakMenu" hidden role="region" aria-labelledby="streakH"><div class="nhead"><h2 id="streakH">Daily streaks</h2></div><div class="nlist" id="streakList"></div></div>
     <div class="hhmenu nmenu memenu" id="meMenu" hidden role="region" aria-label="Your dailies and account">
+      <div class="mscroll">
       <div class="mtop"><span class="mav" id="meAv" aria-hidden="true"></span><span class="mid"><b id="meTitle">Guest</b><small id="meSub">Sign in to save your progress</small></span><button type="button" class="medit" data-a="edit" id="meEdit">Sign in</button></div>
       <div class="mtok" id="meTok" hidden></div>
       <div class="msep"></div>
@@ -665,6 +669,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
       <div class="msep" id="meCardSep" hidden></div>
       <div class="mprog"><p><span id="meProgT">0 of 4 dailies played</span><span id="meProgN">0/4</span></p><div class="mbar" id="meBar"></div></div>
       <nav class="mgames" id="meGames" aria-label="Today's dailies"></nav>
+      </div>
       <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" data-a="stats" id="meStats">Stats</button><span class="dot" aria-hidden="true">·</span><button type="button" data-a="settings" id="meSet">Settings</button><span class="dot" id="meSoDot" aria-hidden="true">·</span><button type="button" class="mso" data-a="signout" id="meSo">Sign out</button></div>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
