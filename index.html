@@ -525,31 +525,35 @@ main .panel[hidden],.dots button[hidden],.games a[hidden]{display:none!important
    streaks, tokens and account links; the header keeps all games, updates and the pill */
 .nav .hicons #streakBtn,.nav .hicons #themeBtn{display:none!important}
 #dcAcctBtn{position:relative}
-#dcAcctBtn.mepill{width:auto!important;height:40px;padding:0 10px 0 4px!important;gap:7px;display:inline-flex!important;align-items:center;border-radius:999px;background:rgba(127,127,127,.12);font:700 14px/1 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:inherit}
-#dcAcctBtn.mepill:hover{background:rgba(127,127,127,.2)}
-#dcAcctBtn .mpav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink,#0d0d0d);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;flex:none;overflow:hidden}
-#dcAcctBtn .mpav.emo{background:rgba(127,127,127,.18);font-size:19px}
-#dcAcctBtn .mpav svg{width:18px;height:18px}
-html[data-theme="dark"] #dcAcctBtn .mpav:not(.emo){background:#f2f2f0;color:#0d0d0d}
-#dcAcctBtn .mpchev{width:14px;height:14px;transition:transform .2s;flex:none}
-#dcAcctBtn[aria-expanded="true"] .mpchev{transform:rotate(180deg)}
-#dcAcctBtn .medot{position:absolute;top:0;left:28px;width:10px;height:10px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 2px #fff}
+#dcAcctBtn .mpav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink,#0d0d0d);color:#fff;font-size:9.5px;font-weight:800;font-style:normal;letter-spacing:.02em;overflow:hidden}
+#dcAcctBtn .mpav.emo{background:none;font-size:22px}
+#dcAcctBtn .mpav.ico{background:none;color:inherit}
+#dcAcctBtn .mpav svg{width:22px;height:22px}
+html[data-theme="dark"] #dcAcctBtn .mpav:not(.emo):not(.ico){background:#f2f2f0;color:#0d0d0d}
+#dcAcctBtn .medot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 2px #fff;font-style:normal}
 html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0e0f0f}
 #dcAcctBtn .medot[hidden]{display:none}
-@media (max-width:420px){#dcAcctBtn .mplbl{display:none}#dcAcctBtn.mepill{padding:0 6px 0 4px!important;gap:3px}}
 .memenu{width:min(360px,calc(100vw - 24px));padding:0!important;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
 html[data-theme="dark"] .memenu{color:#f2f2f0}
 .memenu button{all:unset;box-sizing:border-box;cursor:pointer}
-.memenu .mtop{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
-.memenu .mav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink,#0d0d0d);color:#fff;font-size:13px;font-weight:800;flex:none;overflow:hidden}
+.memenu .mtop{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+.memenu .msep{height:1px;background:rgba(127,127,127,.3);margin:0}
+.memenu .mtok{display:flex;align-items:center;gap:8px;padding:0 16px 14px 68px;font-size:14px}
+.memenu .mtok[hidden]{display:none}
+.memenu .mtok svg{width:18px;height:18px;flex:none}
+.memenu .mtok b{font-weight:800}
+.memenu .mtok button{margin-left:auto;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
+.memenu .mtok button svg{width:14px;height:14px}
+.memenu .mtok button.gold{background:#f2b632;color:#3a2600}
+.memenu .mav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink,#0d0d0d);color:#fff;font-size:13px;font-weight:800;font-style:normal;flex:none;overflow:hidden}
 .memenu .mav.emo{background:rgba(127,127,127,.16);font-size:23px}
 .memenu .mav svg{width:22px;height:22px}
 html[data-theme="dark"] .memenu .mav:not(.emo){background:#f2f2f0;color:#0d0d0d}
-.memenu .mid{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.memenu .mid{display:flex;flex-direction:column;gap:0;min-width:0;flex:1;line-height:1.25}
 .memenu .mid b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memenu .mid small{font-size:13px;opacity:.62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memenu .medit{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;flex:none}
-.memenu .mprog{padding:6px 16px 12px}
+.memenu .mprog{padding:14px 16px 12px}
 .memenu .mprog p{margin:0 0 9px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .memenu .mprog p span:last-child{font-variant-numeric:tabular-nums;opacity:.6}
 .memenu .mbar{display:flex;gap:4px}
@@ -570,7 +574,7 @@ html[data-theme="dark"] .memenu .mav:not(.emo){background:#f2f2f0;color:#0d0d0d}
 .memenu .mgr svg{width:14px;height:14px}
 .memenu .mg.done .mgr{opacity:1;font-weight:800;font-variant-numeric:tabular-nums}
 .memenu .mg.done .mgr svg{color:#3fae55}
-.memenu .mcard{margin:4px 12px 12px;padding:16px;border-radius:12px;background:#f4f4f2;color:#0d0d0d;display:flex;flex-direction:column;gap:6px}
+.memenu .mcard{margin:12px;padding:16px;border-radius:12px;background:#f4f4f2;color:#0d0d0d;display:flex;flex-direction:column;gap:6px}
 html[data-theme="dark"] .memenu .mcard{background:#f2f2f0}
 .memenu .mcard[hidden]{display:none}
 .memenu .mcard .mck{font-size:12.5px;font-weight:800;color:#2f9e47;display:inline-flex;align-items:center;gap:6px}
@@ -580,7 +584,7 @@ html[data-theme="dark"] .memenu .mcard{background:#f2f2f0}
 .memenu .mcard .mcb{display:flex;align-items:center;gap:10px;margin-top:8px}
 .memenu .mcard button.mcta{background:#0d0d0d;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700}
 .memenu .mcard .mcs{font-size:13px;color:#666}
-.memenu .mfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-top:1px solid rgba(127,127,127,.2);font-size:13px;white-space:nowrap}
+.memenu .mfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;font-size:13px;white-space:nowrap}
 .memenu .mfoot .mth{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
 .memenu .mfoot .mth:hover{background:rgba(127,127,127,.14);text-decoration:none}
 .memenu .mfoot .mth svg{width:18px;height:18px}
@@ -653,10 +657,14 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
     <div class="hhmenu nmenu" id="newsMenu" hidden role="region" aria-labelledby="newsH"><div class="nhead"><h2 id="newsH">Updates</h2></div><div class="nlist" id="newsList"></div><a class="nall" id="newsSeeAll" href="/updates">See all updates</a></div>
     <div class="hhmenu nmenu" id="streakMenu" hidden role="region" aria-labelledby="streakH"><div class="nhead"><h2 id="streakH">Daily streaks</h2></div><div class="nlist" id="streakList"></div></div>
     <div class="hhmenu nmenu memenu" id="meMenu" hidden role="region" aria-label="Your dailies and account">
-      <div class="mtop"><i class="mav" id="meAv" aria-hidden="true"></i><span class="mid"><b id="meTitle">Guest</b><small id="meSub">Sign in to save your progress</small></span><button type="button" class="medit" data-a="acct" id="meEdit">Sign in</button></div>
+      <div class="mtop"><span class="mav" id="meAv" aria-hidden="true"></span><span class="mid"><b id="meTitle">Guest</b><small id="meSub">Sign in to save your progress</small></span><button type="button" class="medit" data-a="acct" id="meEdit">Sign in</button></div>
+      <div class="mtok" id="meTok" hidden></div>
+      <div class="msep"></div>
       <div class="mprog"><p><span id="meProgT">0 of 4 dailies played</span><span id="meProgN">0/4</span></p><div class="mbar" id="meBar"></div></div>
       <nav class="mgames" id="meGames" aria-label="Today's dailies"></nav>
+      <div class="msep" id="meCardSep" hidden></div>
       <div class="mcard" id="meCard" hidden></div>
+      <div class="msep"></div>
       <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" class="mth" data-a="theme" id="meTheme" aria-label="Dark mode"></button><button type="button" data-a="acct" id="meSet">Settings</button><span class="dot" id="meSoDot" aria-hidden="true">·</span><button type="button" class="mso" data-a="signout" id="meSo">Sign out</button></div>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
@@ -677,16 +685,16 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
   const btn=()=>$m('dcAcctBtn');
   const who=()=>{const u=window.DCAccount&&DCAccount.user(),emo=u&&localStorage.getItem('dc.emoji'),ini=(localStorage.getItem('dc.initials')||'').trim().toUpperCase();
     const md=(u&&u.user_metadata)||{};return {u,emo,ini,name:md.full_name||md.name||ini||'Player'}};
-  const avHTML=(w,cls)=>w.emo?`<i class="${cls} emo" aria-hidden="true">${esc(w.emo)}</i>`:w.u&&w.ini?`<i class="${cls}" aria-hidden="true">${esc(w.ini)}</i>`:`<i class="${cls}" aria-hidden="true">${PERSON}</i>`;
+  const avHTML=(w,cls,bare)=>w.emo?`<span class="${cls} emo" aria-hidden="true">${esc(w.emo)}</span>`:w.u&&w.ini?`<span class="${cls}" aria-hidden="true">${esc(w.ini)}</span>`:`<span class="${cls}${bare?' ico':''}" aria-hidden="true">${PERSON}</span>`;
   const resetTxt=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.round((m-n)/6e4));return 'Resets in '+Math.floor(s/60)+'h '+(s%60)+'m'};
   function paintBtn(info){const b=btn();if(!b)return;const w=who(),T=window.DCTokens,chest=!!(T&&T.hasChest&&T.hasChest());
     const left=info.filter(g=>!g.done).length;
-    b.classList.add('mepill');
-    b.innerHTML=avHTML(w,'mpav')+`<span class="mplbl">${info.length&&!left?'All done':'Daily'}</span>`+CHEV+'<i class="medot"'+(chest?'':' hidden')+'></i>';
+    b.classList.remove('mepill');
+    b.innerHTML=avHTML(w,'mpav',true)+'<span class="medot"'+(chest?'':' hidden')+'></span>';
     b.setAttribute('aria-label',(left?left+(left===1?' daily':' dailies')+' left today':'All dailies done today')+(chest?'. Your chest is ready':'')+'. Open your dailies and account')}
   function paint(){menu=menu||$m('meMenu');const info=window.dcDailyInfo?dcDailyInfo():[];paintBtn(info);if(!menu)return;
     const w=who(),n=info.length,done=info.filter(g=>g.done).length;
-    $m('meAv').outerHTML=avHTML(w,'mav').replace('<i class="mav','<i id="meAv" class="mav');
+    $m('meAv').outerHTML=avHTML(w,'mav').replace('<span class="mav','<span id="meAv" class="mav');
     $m('meTitle').textContent=w.u?w.name:'Guest';$m('meSub').textContent=w.u?(w.u.email||''):'Sign in to save your progress';
     $m('meEdit').textContent=w.u?'Edit':'Sign in';
     $m('meProgT').textContent=done+' of '+n+(n===1?' daily':' dailies')+' played';$m('meProgN').textContent=done+'/'+n;
@@ -694,12 +702,13 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     $m('meGames').innerHTML=info.map(g=>{const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1 day':g.streak+' days'}</small>`:`<small>${FLAME}${g.best?'Best '+g.best:'No streak yet'}</small>`;
       const r=g.done?`<span class="mgr">${g.score!=null?Number(g.score).toLocaleString('en-US'):'Done'}${CHECK}</span>`:`<span class="mgr">Play${ARROW}</span>`;
       return `<a class="mg${g.done?' done':''}" href="/${esc(g.id)}"><span class="mgico" style="--shape:${g.shape};--blob:${g.blob};--tilt:${g.tilt}">${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span><span class="mgn"><b>${esc(g.name)}</b>${sk}</span>${r}</a>`}).join('');
-    // the card: chest > tokens > save your progress
-    const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),card=$m('meCard');let h='';
-    if(on&&T.hasChest())h=`<span class="mck">${COIN}Tokens</span><h3>Your chest is ready</h3><p>Open it to see what you earned from yesterday's dailies.</p><div class="mcb"><button type="button" class="mcta" data-a="chest">Open your chest</button></div>`;
-    else if(on&&st&&!st.guest)h=`<span class="mck">${COIN}${Number(st.balance||0).toLocaleString('en-US')} tokens</span><h3>Fill tomorrow's chest</h3><p>Finish every daily today. The better your daily total, the more tokens you get.</p><div class="mcb"><button type="button" class="mcta" data-a="market">Visit the market</button></div>`;
-    else if(!w.u)h=`<span class="mck">${on?COIN+'Tokens':'Free'}</span><h3>Save your progress</h3><p>${on?'Sign in to keep your streaks on every device and collect tokens every morning.':'Sign in to keep your streaks and scores on every device.'}</p><div class="mcb"><button type="button" class="mcta" data-a="acct">Sign in</button><span class="mcs">Playing stays free</span></div>`;
-    card.innerHTML=h;card.hidden=!h;
+    // tokens under the name (signed in); the card below is for the chest, or for guests to sign in
+    const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),card=$m('meCard'),tok=$m('meTok');let h='';
+    const chest=on&&T.hasChest();
+    if(on&&st&&!st.guest){tok.innerHTML=`${COIN}<span><b>${Number(st.balance||0).toLocaleString('en-US')}</b> tokens</span>`+(chest?`<button type="button" class="gold" data-a="chest">Open chest${ARROW}</button>`:`<button type="button" data-a="market">Market${ARROW}</button>`);tok.hidden=false}
+    else tok.hidden=true;
+    if(!w.u)h=`<span class="mck">${on?COIN+'Tokens':'Free'}</span><h3>Save your progress</h3><p>${on?'Sign in to keep your streaks on every device and collect tokens every morning.':'Sign in to keep your streaks and scores on every device.'}</p><div class="mcb"><button type="button" class="mcta" data-a="acct">Sign in</button><span class="mcs">Playing stays free</span></div>`;
+    card.innerHTML=h;card.hidden=!h;$m('meCardSep').hidden=!h;
     $m('meReset').textContent=resetTxt();
     {const d=document.documentElement.dataset.theme==='dark',t=$m('meTheme');t.innerHTML=d?SUN:MOON;t.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');t.title=t.getAttribute('aria-label')}
     $m('meSo').hidden=$m('meSoDot').hidden=!w.u;$m('meSet').textContent=w.u?'Settings':'Sign in';}
