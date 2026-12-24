@@ -51,6 +51,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .dots i{width:6px;height:6px;border-radius:3px;background:#3a3d3c;transition:width .25s,background .25s}
 .dots i.on{width:18px;background:var(--fg)}
 /* sections */
+.lede{margin:0 18px 14px;color:var(--muted);font-size:14px;line-height:1.5}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin:24px 18px 10px}
 .sh h3{margin:0;font:400 17px/1 var(--font-display);text-transform:uppercase;letter-spacing:.02em}
 .sh button{border:0;background:none;color:var(--muted);font:700 13px/1 var(--font-body);cursor:pointer;padding:4px 0}
@@ -121,17 +122,13 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
     <span class="bal" id="bal" title="Your tokens" hidden></span>
   </header>
   <main class="scroll" id="main">
+    <p class="lede">Earn tokens by finishing every daily challenge. Each night your daily total is ranked against everyone's, and the next morning your chest holds more tokens the better you did.</p>
     <button class="feat" type="button" id="feat"><span class="fx"><span class="k" id="fK"></span><h2 id="fName"></h2><p id="fBlurb"></p><span class="fp"><b id="fPrice"></b><span id="fCta">View</span></span></span><canvas id="fCv" aria-hidden="true"></canvas></button>
     <div class="dots" id="fDots" aria-hidden="true"></div>
     <div class="sh"><h3>Games</h3></div>
     <nav class="cats" id="cats" aria-label="Shop by game"></nav>
     <div class="sh"><h3 id="secT">Recently added</h3><button type="button" id="secAll" hidden>See all</button></div>
     <div class="items" id="items"></div>
-    <section class="earn">
-      <h3>How to earn tokens</h3>
-      <ol><li>Finish every daily challenge.</li><li>Overnight, your daily total is ranked against everyone's.</li><li>Open your chest the next morning. The better your total, the more tokens inside.</li></ol>
-      <a class="btn" href="/">Play today's dailies</a>
-    </section>
     <p class="fine">Items are just for fun: daily challenges stay the same for everyone. Tokens can't be bought.</p>
   </main>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sName">
