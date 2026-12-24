@@ -1,0 +1,187 @@
+/* Dailycade account hub: a big sheet with Stats and Settings (homepage). Opened from the account menu.
+   DCHub.open('stats' | 'settings')
+   Stats: today's reset, dailies played, streaks, tokens, a "today's dailies" card and one card per game
+          (dailies, best, average, best rank from the server's my_stats; streaks from this device).
+   Settings: leaderboard initials, picture, dark mode; account (email, how you sign in, sign out, delete); help and legal. */
+(function(){
+  if(window.DCHub)return;
+  const sb=window.DCSB, SCOPE=window.DC_STAGING?'staging':'live', LS=localStorage;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=n=>Number(n||0).toLocaleString('en-US');
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const ARROW='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  const CHEV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+  const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
+  const BLURB={gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half...perfectly.',trace:'Trace the shape as fast and close as you can.'};
+
+  const css=`
+.dchub{border:0;padding:0;margin:auto;width:min(980px,calc(100vw - 32px));height:min(720px,calc(100dvh - 32px));border-radius:16px;overflow:hidden;
+  background:var(--h-bg);color:var(--h-ink);font:15px/1.45 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);
+  --h-bg:#fff;--h-ink:#0d0d0d;--h-muted:#6f6f6c;--h-card:#f4f4f2;--h-line:#e4e4e1;--h-side:#fafaf8}
+.dchub.dark{--h-bg:#0e0f0f;--h-ink:#f2f2f0;--h-muted:#9a9a97;--h-card:#1b1c1c;--h-line:#2a2b2b;--h-side:#0a0b0b}
+.dchub::backdrop{background:rgba(0,0,0,.55)}
+.dchub *{box-sizing:border-box}
+.dchub .hw{display:grid;grid-template-columns:240px 1fr;height:100%}
+.dchub .hs{background:var(--h-side);border-right:1px solid var(--h-line);padding:32px 22px;display:flex;flex-direction:column;gap:4px}
+.dchub .hs h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+.dchub .hs .em{font-size:13px;color:var(--h-muted);margin:6px 0 22px;overflow-wrap:anywhere}
+.dchub .hs button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--h-muted)}
+.dchub .hs button:hover{color:var(--h-ink)}
+.dchub .hs button[aria-current="page"]{color:var(--h-ink);background:var(--h-card);box-shadow:inset 0 0 0 1.5px var(--h-ink)}
+.dchub .hm{overflow:auto;padding:36px 40px 40px;position:relative}
+.dchub .hx{position:absolute;top:18px;right:18px;width:40px;height:40px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
+.dchub .hx svg{width:16px;height:16px}
+.dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.dchub .lbl{font-size:12.5px;font-weight:700;color:var(--h-muted);margin:26px 0 8px;text-transform:lowercase}
+.dchub .rst{font-size:13px;color:var(--h-muted);display:flex;align-items:center;gap:8px}
+.dchub .rst::before{content:"";width:6px;height:6px;border-radius:50%;background:#9deba8}
+.dchub .rst b{color:var(--h-ink);font-variant-numeric:tabular-nums}
+.dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
+.dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.dchub .kpi span{font-size:13px;color:var(--h-muted)}
+.dchub .today{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;background:var(--h-card)}
+.dchub .today .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--h-muted)}
+.dchub .today h3{margin:2px 0;font-size:17px}
+.dchub .today p{margin:0;font-size:13.5px;color:var(--h-muted)}
+.dchub .today .tx{flex:1;min-width:0}
+.dchub .gico{width:48px;height:48px;display:grid;place-items:center;position:relative;flex:none}
+.dchub .gico::before{content:"";position:absolute;inset:4px;background:var(--shape);border-radius:var(--blob);transform:rotate(var(--tilt))}
+.dchub .gico img{position:relative;height:48px;width:auto}
+.dchub .cta{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:var(--h-ink);color:var(--h-bg);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}
+.dchub .cta svg{width:14px;height:14px}
+.dchub .cta.soft{background:rgba(127,127,127,.16);color:var(--h-ink);font-weight:600;padding:8px 14px;font-size:13.5px}
+.dchub .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dchub .gc{padding:18px;border-radius:14px;background:var(--h-card);display:flex;flex-direction:column;gap:12px}
+.dchub .gc .gh{display:flex;align-items:center;gap:12px}
+.dchub .gc .gh b{font-size:17px}
+.dchub .gc .gh small{font-size:12.5px;color:var(--h-muted);display:flex;align-items:center;gap:4px;margin-top:2px}
+.dchub .gc .gh small svg{width:13px;height:13px}
+.dchub .gc .gh small.hot{color:#e8890c}
+.dchub .gc .gs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--h-line)}
+.dchub .gc .gs b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.dchub .gc .gs span{font-size:12px;color:var(--h-muted)}
+.dchub .gc.new p{margin:0;font-size:13.5px;color:var(--h-muted)}
+.dchub .gc.new .cta{align-self:flex-start}
+.dchub .note{font-size:12.5px;color:var(--h-muted);margin-top:14px}
+/* settings */
+.dchub .grp{border-radius:14px;background:var(--h-card);overflow:hidden}
+.dchub .row{display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:60px}
+.dchub .row+.row,.dchub .emos+.row{border-top:1px solid var(--h-line)}
+.dchub .row .rt{flex:1;min-width:0}
+.dchub .row .rt b{display:block;font-weight:700}
+.dchub .row .rt small{display:block;font-size:13px;color:var(--h-muted)}
+.dchub .row .rv{color:var(--h-muted);font-size:14px;text-align:right;overflow-wrap:anywhere}
+.dchub .row button.rb{all:unset;cursor:pointer;flex:1;font-weight:700}
+.dchub .row button.rb.red{color:#e5484d}
+.dchub .row a.rl{display:flex;align-items:center;gap:8px;flex:1;color:inherit;text-decoration:none;font-weight:700}
+.dchub .row a.rl svg,.dchub .row button.rl svg{width:14px;height:14px;margin-left:auto;color:var(--h-muted)}
+.dchub .row button.rl{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;font-weight:700}
+.dchub .sw{all:unset;cursor:pointer;width:46px;height:28px;border-radius:999px;background:rgba(127,127,127,.35);position:relative;flex:none;transition:background .2s}
+.dchub .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.dchub .sw[aria-checked="true"]{background:#3fae55}
+.dchub .sw[aria-checked="true"]::after{transform:translateX(18px)}
+.dchub .ini{width:78px;height:40px;border-radius:9px;border:1px solid var(--h-line);background:var(--h-bg);color:var(--h-ink);font:800 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.dchub .emos{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 16px}
+.dchub .emos button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--h-bg)}
+.dchub .emos button[aria-pressed="true"]{box-shadow:0 0 0 2px #9deba8}
+.dchub .emos button svg{width:18px;height:18px}
+.dchub .saved{font-size:12.5px;color:#3fae55;min-width:44px}
+.dchub .guestbox{padding:18px;display:flex;align-items:center;gap:14px}
+.dchub .guestbox p{margin:0;flex:1;color:var(--h-muted);font-size:14px}
+@media (max-width:720px){
+  .dchub{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+  .dchub .hw{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .dchub .hs{padding:18px 18px 10px;border-right:0;border-bottom:1px solid var(--h-line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .dchub .hs h2{font-size:22px;width:100%;padding-right:48px}.dchub .hs .em{width:100%;margin:0 0 6px}
+  .dchub .hm{padding:22px 18px 30px}.dchub .hx{top:14px;right:14px}
+  .dchub .kpis{grid-template-columns:repeat(2,1fr)}.dchub .kpi b{font-size:32px}
+  .dchub .hgrid{grid-template-columns:1fr}
+  .dchub .today{flex-wrap:wrap}.dchub .today .cta{width:100%;justify-content:center}
+}`;
+  let dlg=null, tab='stats', timer=null, stats=null;
+  const isDark=()=>document.documentElement.dataset.theme==='dark';
+  function ensure(){if(dlg)return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    dlg=document.createElement('dialog');dlg.className='dchub';dlg.setAttribute('aria-label','Your stats and settings');document.body.appendChild(dlg);
+    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>clearInterval(timer))}
+  const who=()=>{const u=window.DCAccount&&DCAccount.user(),md=(u&&u.user_metadata)||{},ini=(LS.getItem('dc.initials')||'').trim().toUpperCase();
+    return {u,ini,emo:u&&LS.getItem('dc.emoji'),name:md.full_name||md.name||ini||'Player'}};
+  const reset=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'};
+
+  function shell(){const w=who();
+    const hi=w.u?(w.ini||w.name.split(' ')[0]):'there';
+    dlg.className='dchub'+(isDark()?' dark':'');
+    dlg.innerHTML=`<div class="hw"><aside class="hs"><h2>Hi, ${esc(hi)}</h2><p class="em">${w.u?esc(w.u.email||''):'Playing as a guest'}</p>
+      <button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button><button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Settings</button></aside>
+      <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
+    dlg.querySelector('[data-x]').onclick=()=>dlg.close();
+    dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  }
+  function render(){shell();clearInterval(timer);(tab==='settings'?settings:statsView)(dlg.querySelector('#hubBody'))}
+
+  /* ---- stats ---- */
+  async function loadStats(){try{const r=await sb.rpc('my_stats',{p_scope:SCOPE});if(!r.error)stats=r.data||{}}catch(e){}}
+  function statsView(el){
+    const info=window.dcDailyInfo?dcDailyInfo():[], S=stats||{};
+    const played=Object.values(S).reduce((a,g)=>a+(g.games||0),0);
+    const act=info.filter(g=>g.streak>0).length, bestSt=Math.max(0,...info.map(g=>g.best||0),(window.DCStreak&&DCStreak.get('*').best)||0);
+    const T=window.DCTokens,ton=T&&T.on(),tst=ton&&T.state(),toks=ton&&tst&&!tst.guest?tst.balance:null;
+    const next=info.find(g=>!g.done), done=info.filter(g=>g.done).length;
+    const ico=g=>`<span class="gico" style="--shape:${g.shape};--blob:${g.blob};--tilt:${g.tilt}">${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span>`;
+    const today=next?`<div class="today">${ico(next)}<div class="tx"><span class="k">Today's dailies</span><h3>${done?done+' of '+info.length+' played. Keep going':"Today's boards are open"}</h3><p>${done?'Finish every daily to fill tomorrow\'s chest and keep your streaks.':'Nothing played yet today. One round gets you on the board.'}</p></div><a class="cta" href="/${esc(next.id)}">Play ${esc(next.name)}${CHEV}</a></div>`
+      :`<div class="today"><div class="tx"><span class="k">Today's dailies</span><h3>All done for today</h3><p>Come back after the reset for new dailies.</p></div></div>`;
+    const card=g=>{const s=S[g.id];const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1-day streak':g.streak+'-day streak'}</small>`:`<small>${FLAME}${g.best?'Best streak '+g.best:'No streak yet'}</small>`;
+      if(!s||!s.games)return `<div class="gc new"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b><small>${esc(BLURB[g.id]||'')}</small></div></div><a class="cta soft" href="/${esc(g.id)}">Play ${esc(g.name)}${CHEV}</a></div>`;
+      return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>${fmt(s.games)}</b><span>${s.games===1?'daily':'dailies'}</span></div><div><b>${s.best?fmt(s.best):'–'}</b><span>best score</span></div><div><b>${s.bestRank?'#'+fmt(s.bestRank):'–'}</b><span>best rank</span></div></div></div>`};
+    el.innerHTML=`<p class="rst">Today's dailies reset in <b id="hubRst">${reset()}</b></p>
+      <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>dailies played</span></div><div class="kpi"><b>${act}</b><span>active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>best streak</span></div>
+      ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>played today</span></div>`}</div>
+      ${today}
+      <p class="lbl">your games</p><div class="hgrid">${info.map(card).join('')}</div>
+      <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
+    timer=setInterval(()=>{const r=el.querySelector('#hubRst');if(r)r.textContent=reset()},1000);
+  }
+
+  /* ---- settings ---- */
+  function settings(el){
+    const w=who(),A=window.DCAccount,dark=isDark();
+    const emos=(A&&A.emojis)||[];
+    const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+    el.innerHTML=`<h1>Settings</h1>
+      <p class="lbl">preferences</p>
+      <div class="grp">
+        <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" aria-label="No emoji" aria-pressed="${!w.emo}">${PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
+        <div class="row"><div class="rt"><b>Dark mode</b><small>How Dailycade looks on this device.</small></div><button class="sw" type="button" role="switch" id="hDark" aria-checked="${dark}" aria-label="Dark mode"></button></div>
+      </div>
+      <p class="lbl">account</p>
+      <div class="grp">${w.u?`
+        <div class="row"><div class="rt"><b>Email</b></div><span class="rv">${esc(w.u.email||'')}</span></div>
+        <div class="row"><div class="rt"><b>Signed in with</b></div><span class="rv">${esc(A&&A.provider?A.provider():'')}</span></div>
+        <div class="row"><button class="rb" type="button" id="hOut">Sign out</button></div>
+        <div class="row"><button class="rb red" type="button" id="hDel">Delete account</button></div>`
+        :`<div class="guestbox"><p>You're playing as a guest. Sign in to keep your streaks, scores and tokens on every device.</p><button class="cta" type="button" id="hIn">Save your progress</button></div>`}
+      </div>
+      <p class="lbl">help and legal</p>
+      <div class="grp">
+        <div class="row"><button class="rl" type="button" id="hFb">Send feedback${CHEV}</button></div>
+        <div class="row"><a class="rl" href="/updates">Updates${CHEV}</a></div>
+        <div class="row"><a class="rl" href="/#privacy" id="hPriv">Privacy policy${CHEV}</a></div>
+      </div>`;
+    const ini=el.querySelector('#hIni'),ok=el.querySelector('#hIniOk');let t=null;
+    ini.addEventListener('input',()=>{const v=ini.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);if(ini.value!==v)ini.value=v;clearTimeout(t);
+      t=setTimeout(()=>{try{if(v)LS.setItem('dc.initials',v);else LS.removeItem('dc.initials')}catch(e){}A&&A.saveProfile&&A.saveProfile();ok.textContent='Saved';setTimeout(()=>ok.textContent='',1500);window.DCMeMenu&&DCMeMenu.paint()},500)});
+    el.querySelectorAll('.emos button').forEach(b=>b.onclick=()=>{const e=b.dataset.e;try{if(e==='-')LS.removeItem('dc.emoji');else LS.setItem('dc.emoji',e)}catch(x){}
+      el.querySelectorAll('.emos button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));A&&A.saveProfile&&A.saveProfile();A&&A.repaint&&A.repaint();window.DCMeMenu&&DCMeMenu.paint()});
+    el.querySelector('#hDark').onclick=()=>{const tb=document.getElementById('themeBtn');if(tb)tb.click();else{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{LS.setItem('dc.theme',r.dataset.theme)}catch(e){}}
+      dlg.classList.toggle('dark',isDark());el.querySelector('#hDark').setAttribute('aria-checked',String(isDark()));window.DCMeMenu&&DCMeMenu.paint()};
+    const o=el.querySelector('#hOut');if(o)o.onclick=()=>A.signOut();
+    const d=el.querySelector('#hDel');if(d)d.onclick=()=>{dlg.close();A.open('delete')};
+    const i=el.querySelector('#hIn');if(i)i.onclick=()=>{dlg.close();A&&A.open()};
+    el.querySelector('#hFb').onclick=()=>{dlg.close();window.DCFeedback&&DCFeedback.open({game:'site'})};
+    el.querySelector('#hPriv').onclick=()=>dlg.close();
+  }
+
+  function open(t){ensure();tab=t==='settings'?'settings':'stats';render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+    if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}
+  window.DCHub={open};
+})();

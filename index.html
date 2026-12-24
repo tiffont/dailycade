@@ -534,7 +534,8 @@ html[data-theme="dark"] #dcAcctBtn .mpav:not(.emo):not(.ico){background:#f2f2f0;
 html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0e0f0f}
 #dcAcctBtn .medot[hidden]{display:none}
 .memenu{width:min(360px,calc(100vw - 24px));padding:0!important;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
-html[data-theme="dark"] .memenu{color:#f2f2f0}
+html[data-theme="dark"] .memenu{color:#f2f2f0;--mf-bg:rgba(24,26,26,.96)}
+.memenu .msep.mfsep{position:sticky;bottom:44px;z-index:2}
 .memenu button{all:unset;box-sizing:border-box;cursor:pointer}
 .memenu .mtop{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
 .memenu .msep{height:1px;background:rgba(127,127,127,.3);margin:0}
@@ -584,7 +585,7 @@ html[data-theme="dark"] .memenu .mcard{background:#f2f2f0}
 .memenu .mcard .mcb{display:flex;align-items:center;gap:10px;margin-top:8px}
 .memenu .mcard button.mcta{background:#0d0d0d;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700}
 .memenu .mcard .mcs{font-size:13px;color:#666}
-.memenu .mfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;font-size:13px;white-space:nowrap}
+.memenu .mfoot{border-top:1px solid rgba(127,127,127,.3);position:sticky;bottom:0;z-index:2;background:var(--mf-bg,rgba(255,255,255,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13px;white-space:nowrap}
 .memenu .mfoot .mth{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
 .memenu .mfoot .mth:hover{background:rgba(127,127,127,.14);text-decoration:none}
 .memenu .mfoot .mth svg{width:18px;height:18px}
@@ -657,15 +658,14 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
     <div class="hhmenu nmenu" id="newsMenu" hidden role="region" aria-labelledby="newsH"><div class="nhead"><h2 id="newsH">Updates</h2></div><div class="nlist" id="newsList"></div><a class="nall" id="newsSeeAll" href="/updates">See all updates</a></div>
     <div class="hhmenu nmenu" id="streakMenu" hidden role="region" aria-labelledby="streakH"><div class="nhead"><h2 id="streakH">Daily streaks</h2></div><div class="nlist" id="streakList"></div></div>
     <div class="hhmenu nmenu memenu" id="meMenu" hidden role="region" aria-label="Your dailies and account">
-      <div class="mtop"><span class="mav" id="meAv" aria-hidden="true"></span><span class="mid"><b id="meTitle">Guest</b><small id="meSub">Sign in to save your progress</small></span><button type="button" class="medit" data-a="acct" id="meEdit">Sign in</button></div>
+      <div class="mtop"><span class="mav" id="meAv" aria-hidden="true"></span><span class="mid"><b id="meTitle">Guest</b><small id="meSub">Sign in to save your progress</small></span><button type="button" class="medit" data-a="edit" id="meEdit">Sign in</button></div>
       <div class="mtok" id="meTok" hidden></div>
       <div class="msep"></div>
       <div class="mprog"><p><span id="meProgT">0 of 4 dailies played</span><span id="meProgN">0/4</span></p><div class="mbar" id="meBar"></div></div>
       <nav class="mgames" id="meGames" aria-label="Today's dailies"></nav>
       <div class="msep" id="meCardSep" hidden></div>
       <div class="mcard" id="meCard" hidden></div>
-      <div class="msep"></div>
-      <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" class="mth" data-a="theme" id="meTheme" aria-label="Dark mode"></button><button type="button" data-a="acct" id="meSet">Settings</button><span class="dot" id="meSoDot" aria-hidden="true">·</span><button type="button" class="mso" data-a="signout" id="meSo">Sign out</button></div>
+      <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" data-a="stats" id="meStats">Stats</button><span class="dot" aria-hidden="true">·</span><button type="button" data-a="settings" id="meSet">Settings</button><span class="dot" id="meSoDot" aria-hidden="true">·</span><button type="button" class="mso" data-a="signout" id="meSo">Sign out</button></div>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
   </div>
@@ -710,8 +710,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     if(!w.u)h=`<span class="mck">${on?COIN+'Tokens':'Free'}</span><h3>Save your progress</h3><p>${on?'Sign in to keep your streaks on every device and collect tokens every morning.':'Sign in to keep your streaks and scores on every device.'}</p><div class="mcb"><button type="button" class="mcta" data-a="acct">Sign in</button><span class="mcs">Playing stays free</span></div>`;
     card.innerHTML=h;card.hidden=!h;$m('meCardSep').hidden=!h;
     $m('meReset').textContent=resetTxt();
-    {const d=document.documentElement.dataset.theme==='dark',t=$m('meTheme');t.innerHTML=d?SUN:MOON;t.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');t.title=t.getAttribute('aria-label')}
-    $m('meSo').hidden=$m('meSoDot').hidden=!w.u;$m('meSet').textContent=w.u?'Settings':'Sign in';}
+    $m('meSo').hidden=$m('meSoDot').hidden=!w.u;}
   function open(on){menu=menu||$m('meMenu');if(!menu)return;if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.()}
     menu.hidden=!on;if(on)paint();const b=btn();if(b)b.setAttribute('aria-expanded',String(on));
     clearInterval(tick);if(on)tick=setInterval(()=>{$m('meReset').textContent=resetTxt()},30000)}
@@ -723,6 +722,9 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
       if(k==='theme'){inner=true;$m('themeBtn').click();inner=false;paint();return}
       open(false);
       if(k==='acct')window.DCAccount&&DCAccount.open();
+      else if(k==='edit'){if(window.DCAccount&&DCAccount.user()&&window.DCHub)DCHub.open('settings');else window.DCAccount&&DCAccount.open()}
+      else if(k==='stats')window.DCHub&&DCHub.open('stats');
+      else if(k==='settings')window.DCHub&&DCHub.open('settings');
       else if(k==='signout')window.DCAccount&&DCAccount.signOut();
       else if(k==='market')window.DCTokens&&DCTokens.openMarket();
       else if(k==='chest')window.DCTokens&&DCTokens.openChest();
@@ -1028,6 +1030,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
+<script src="dc-hub.js" defer></script>
 <script src="dc-feedback.js"></script>
 <script>
 (()=>{

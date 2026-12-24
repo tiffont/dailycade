@@ -228,7 +228,7 @@
     });
     return dlg;
   }
-  function open(){ensureDlg();view='main';err='';paint();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+  function open(v){ensureDlg();view=(v==='delete'&&real(user))?'delete':'main';err='';paint();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 
   /* ---- the header button (homepage) ---- */
   // the header button's own style is added at load (not with the sheet), so the emoji is the same size before and after the sheet opens
@@ -251,5 +251,6 @@
     if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){if((u&&u.id)!==(user&&user.id)||real(u)!==real(user))setTimeout(()=>onUser(u,ev!=='INITIAL_SESSION'),0)}
     if(ev==='SIGNED_OUT'){user=null;pulled=false;paintBtn()}});
 
-  window.DCAccount={open,signOut,user:()=>real(user)?user:null,repaint:()=>paintBtn()};
+  window.DCAccount={open,signOut,user:()=>real(user)?user:null,repaint:()=>paintBtn(),emojis:EMOJI,saveProfile,
+    provider:()=>{const u=real(user)&&user;if(!u)return '';const ids=(u.identities||[]).map(i=>i.provider);return ids.includes('google')?(ids.includes('email')?'Google and email link':'Google'):'Email link'}};
 })();
