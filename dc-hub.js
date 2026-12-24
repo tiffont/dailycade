@@ -32,11 +32,17 @@
 .dchub .hx{position:absolute;top:18px;right:18px;width:40px;height:40px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
 .dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
-.dchub .lbl{font-size:12.5px;font-weight:700;color:var(--h-muted);margin:26px 0 8px;text-transform:lowercase}
-.dchub .rst{font-size:13px;color:var(--h-muted);display:flex;align-items:center;gap:8px}
-.dchub .rst::before{content:"";width:6px;height:6px;border-radius:50%;background:#9deba8}
-.dchub .rst b{color:var(--h-ink);font-variant-numeric:tabular-nums}
-.dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 22px}
+.dchub .lbl{font-size:12.5px;font-weight:700;color:var(--h-muted);margin:26px 0 8px}
+@property --hang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.dchub .htimer{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:14px;color:var(--h-ink);border:3px solid transparent;width:max-content;max-width:100%;box-sizing:border-box;
+  background:linear-gradient(var(--h-bg),var(--h-bg)) padding-box,conic-gradient(from var(--hang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box;animation:hRing 3s linear infinite}
+@keyframes hRing{to{--hang:360deg}}
+.dchub .htimer svg{width:37px;height:37px;flex:none;stroke-width:1.7}
+.dchub .htimer span{display:flex;flex-direction:column;line-height:1.1}
+.dchub .htimer small{font-size:12px;font-weight:600}
+.dchub .htimer time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){.dchub .htimer{animation:none}}
+.dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 22px}
 .dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .dchub .kpi span{font-size:13px;color:var(--h-muted)}
 .dchub .today{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;background:var(--h-card)}
@@ -96,7 +102,7 @@
   .dchub .hm{padding:22px 18px 30px}.dchub .hx{top:14px;right:14px}
   .dchub .kpis{grid-template-columns:repeat(2,1fr)}.dchub .kpi b{font-size:32px}
   .dchub .hgrid{grid-template-columns:1fr}
-  .dchub .today{flex-wrap:wrap}.dchub .today .cta{width:100%;justify-content:center}
+  .dchub .htimer{width:100%}.dchub .htimer span{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.dchub .htimer small{font-size:14px}.dchub .htimer svg{width:28px;height:28px}
 }`;
   let dlg=null, tab='stats', timer=null, stats=null;
   const isDark=()=>document.documentElement.dataset.theme==='dark';
@@ -105,7 +111,7 @@
     dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>clearInterval(timer))}
   const who=()=>{const u=window.DCAccount&&DCAccount.user(),md=(u&&u.user_metadata)||{},ini=(LS.getItem('dc.initials')||'').trim().toUpperCase();
     return {u,ini,emo:u&&LS.getItem('dc.emoji'),name:md.full_name||md.name||ini||'Player'}};
-  const reset=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'};
+  const reset=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
   function shell(){const w=who();
     const hi=w.u?(w.ini||w.name.split(' ')[0]):'there';
@@ -127,16 +133,13 @@
     const T=window.DCTokens,ton=T&&T.on(),tst=ton&&T.state(),toks=ton&&tst&&!tst.guest?tst.balance:null;
     const next=info.find(g=>!g.done), done=info.filter(g=>g.done).length;
     const ico=g=>`<span class="gico" style="--shape:${g.shape};--blob:${g.blob};--tilt:${g.tilt}">${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span>`;
-    const today=next?`<div class="today">${ico(next)}<div class="tx"><span class="k">Today's dailies</span><h3>${done?done+' of '+info.length+' played. Keep going':"Today's boards are open"}</h3><p>${done?'Finish every daily to fill tomorrow\'s chest and keep your streaks.':'Nothing played yet today. One round gets you on the board.'}</p></div><a class="cta" href="/${esc(next.id)}">Play ${esc(next.name)}${CHEV}</a></div>`
-      :`<div class="today"><div class="tx"><span class="k">Today's dailies</span><h3>All done for today</h3><p>Come back after the reset for new dailies.</p></div></div>`;
     const card=g=>{const s=S[g.id];const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1-day streak':g.streak+'-day streak'}</small>`:`<small>${FLAME}${g.best?'Best streak '+g.best:'No streak yet'}</small>`;
       if(!s||!s.games)return `<div class="gc new"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b><small>${esc(BLURB[g.id]||'')}</small></div></div><a class="cta soft" href="/${esc(g.id)}">Play ${esc(g.name)}${CHEV}</a></div>`;
-      return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>${fmt(s.games)}</b><span>${s.games===1?'daily':'dailies'}</span></div><div><b>${s.best?fmt(s.best):'–'}</b><span>best score</span></div><div><b>${s.bestRank?'#'+fmt(s.bestRank):'–'}</b><span>best rank</span></div></div></div>`};
-    el.innerHTML=`<p class="rst">Today's dailies reset in <b id="hubRst">${reset()}</b></p>
-      <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>dailies played</span></div><div class="kpi"><b>${act}</b><span>active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>best streak</span></div>
-      ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>played today</span></div>`}</div>
-      ${today}
-      <p class="lbl">your games</p><div class="hgrid">${info.map(card).join('')}</div>
+      return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>${fmt(s.games)}</b><span>${s.games===1?'Daily':'Dailies'}</span></div><div><b>${s.best?fmt(s.best):'–'}</b><span>Best score</span></div><div><b>${s.bestRank?'#'+fmt(s.bestRank):'–'}</b><span>Best rank</span></div></div></div>`};
+    el.innerHTML=`<div class="htimer" role="timer" aria-live="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span><small>Next daily challenges in</small><time id="hubRst">${reset()}</time></span></div>
+      <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
+      ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
+      <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
     timer=setInterval(()=>{const r=el.querySelector('#hubRst');if(r)r.textContent=reset()},1000);
   }
@@ -147,13 +150,13 @@
     const emos=(A&&A.emojis)||[];
     const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
     el.innerHTML=`<h1>Settings</h1>
-      <p class="lbl">preferences</p>
+      <p class="lbl">Preferences</p>
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
         ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" aria-label="No emoji" aria-pressed="${!w.emo}">${PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
         <div class="row"><div class="rt"><b>Dark mode</b><small>How Dailycade looks on this device.</small></div><button class="sw" type="button" role="switch" id="hDark" aria-checked="${dark}" aria-label="Dark mode"></button></div>
       </div>
-      <p class="lbl">account</p>
+      <p class="lbl">Account</p>
       <div class="grp">${w.u?`
         <div class="row"><div class="rt"><b>Email</b></div><span class="rv">${esc(w.u.email||'')}</span></div>
         <div class="row"><div class="rt"><b>Signed in with</b></div><span class="rv">${esc(A&&A.provider?A.provider():'')}</span></div>
@@ -161,7 +164,7 @@
         <div class="row"><button class="rb red" type="button" id="hDel">Delete account</button></div>`
         :`<div class="guestbox"><p>You're playing as a guest. Sign in to keep your streaks, scores and tokens on every device.</p><button class="cta" type="button" id="hIn">Save your progress</button></div>`}
       </div>
-      <p class="lbl">help and legal</p>
+      <p class="lbl">Help and legal</p>
       <div class="grp">
         <div class="row"><button class="rl" type="button" id="hFb">Send feedback${CHEV}</button></div>
         <div class="row"><a class="rl" href="/updates">Updates${CHEV}</a></div>
