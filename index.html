@@ -1190,7 +1190,7 @@ let panels=allPanels.slice(),dots=allDots.slice();
 
 /* sticky glass header (phones and desktop); on phones the menus move into the tray */
 (()=>{const nav=document.querySelector('header.nav'),mq=matchMedia('(max-width:760px)');let stuck=false,H=0;
-  const menus=[document.getElementById('newsMenu'),document.getElementById('streakMenu'),document.getElementById('hhMenu')],home=document.querySelector('.nav .hicons');
+  const menus=[document.getElementById('newsMenu'),document.getElementById('streakMenu'),document.getElementById('hhMenu'),document.getElementById('meMenu')],home=document.querySelector('.nav .hicons');
   const place=()=>{if(stuck)nav.append(...menus);else home.append(...menus)}; // stuck: the menus hang from the tray (inside it on phones, just under it on desktop)
   const set=on=>{if(on===stuck)return;stuck=on;
     if(on){H=nav.offsetHeight;document.body.style.setProperty('--navH',H+'px');document.body.classList.add('navstuck');nav.classList.add('stuck')}
