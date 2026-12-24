@@ -63,10 +63,6 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .cat b{font-size:14px;position:relative}
 .cat small{font:700 11.5px/1 var(--font-mono);color:var(--muted);position:relative}
 .cat[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--fg)}
-.cat.all{justify-content:center}
-.cat.all .gridi{width:46px;height:46px;margin:14px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:5px;position:relative}
-.cat.all .gridi i{border-radius:4px;background:var(--panel2)}
-.cat.all .gridi i:nth-child(1){background:#f2c14e}.cat.all .gridi i:nth-child(2){background:#c49bff}.cat.all .gridi i:nth-child(3){background:#7cc8ff}.cat.all .gridi i:nth-child(4){background:#ff9f5a}
 /* items */
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px}
 .it{border:0;text-align:left;border-radius:14px;background:var(--panel);color:var(--fg);padding:8px 12px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;position:relative;font:inherit}
@@ -129,7 +125,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
     <div class="dots" id="fDots" aria-hidden="true"></div>
     <div class="sh"><h3>Games</h3></div>
     <nav class="cats" id="cats" aria-label="Shop by game"></nav>
-    <div class="sh"><h3 id="secT">Featured items</h3><button type="button" id="secAll" hidden>See all</button></div>
+    <div class="sh"><h3 id="secT">Recently added</h3><button type="button" id="secAll" hidden>See all</button></div>
     <div class="items" id="items"></div>
     <section class="earn">
       <h3>How to earn tokens</h3>
@@ -215,8 +211,8 @@ const owned=id=>id==='spiral-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).inc
 const on=()=>!!(st&&st.on);
 // featured: the real items you don't own yet (priciest first), then the best examples
 const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x,y)=>y.price-x.price),soon=a.filter(i=>i.soon&&(i.rarity==='epic'||i.rarity==='legendary'));return [...real,...soon].slice(0,5)};
-// the shelf under the categories: a mix across games, real first (or one game's items)
-const shelf=()=>{if(cat)return itemsOf(cat);const a=all(),real=a.filter(i=>!i.free&&i.real),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
+// the shelf under the categories: recently added across games, newest first (or one game's items)
+const shelf=()=>{if(cat)return itemsOf(cat);const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
 /* ---- drawing ---- */
 const views=new Map();let yaw=0,drag=null;
 const pose=it=>({ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
@@ -240,13 +236,12 @@ function paintFeat(){const F=featured();if(!F.length)return;fi=fi%F.length;const
   const c=GCOL[f.game]||'#ff9f5a';$('feat').style.background=`radial-gradient(90% 120% at 78% 40%,${c}55,transparent 60%),linear-gradient(135deg,#1d1f1e 0%,#141515 60%,#121212 100%)`;
   $('feat').onclick=()=>openItem(f);$('fDots').innerHTML=F.map((_,i)=>`<i class="${i===fi?'on':''}"></i>`).join('')}
 function paintCats(){const box=$('cats');box.innerHTML='';
-  const a=document.createElement('button');a.type='button';a.className='cat all';a.setAttribute('aria-pressed',String(!cat));a.innerHTML='<span class="gridi"><i></i><i></i><i></i><i></i></span><b>All</b><small>'+all().length+' items</small>';
-  a.onclick=()=>{cat='';history.replaceState(null,'',location.pathname);paintShelf();paintCats()};box.append(a);
   for(const g of ORDER){const b=document.createElement('button');b.type='button';b.className='cat';b.style.setProperty('--c',GCOL[g]);b.setAttribute('aria-pressed',String(cat===g));
     const n=itemsOf(g).length;b.innerHTML=`<img src="/handheld-${g}.webp" alt=""><b>${GAMES[g]}</b><small>${n} item${n===1?'':'s'}</small>`;
-    b.onclick=()=>{cat=g;history.replaceState(null,'','#'+g);paintShelf();paintCats();const m=$('main');m.scrollTo({top:$('secT').getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-12,behavior:'smooth'})};box.append(b)}}
+    b.onclick=()=>{if(cat===g){cat='';history.replaceState(null,'',location.pathname);paintShelf();paintCats();return} // tap again to go back to recently added
+      cat=g;history.replaceState(null,'','#'+g);paintShelf();paintCats();const m=$('main');m.scrollTo({top:$('secT').getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-12,behavior:'smooth'})};box.append(b)}}
 function paintShelf(){[...views.keys()].forEach(cv=>{if(!cv.closest('#sheet'))views.delete(cv)});
-  $('secT').textContent=cat?GAMES[cat]+' items':'Featured items';$('secAll').hidden=!cat;
+  $('secT').textContent=cat?GAMES[cat]+' items':'Recently added';$('secAll').hidden=!cat;
   const box=$('items');box.innerHTML='';for(const it of shelf())box.append(tile(it,!cat))}
 $('secAll').onclick=()=>{cat='';history.replaceState(null,'',location.pathname);paintShelf();paintCats()};
 function render(){paintTop();paintFeat();paintCats();paintShelf();if(open)paintItem()}
