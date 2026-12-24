@@ -27,7 +27,7 @@
 .dchub .hs .em{font-size:13px;color:var(--h-muted);margin:6px 0 22px;overflow-wrap:anywhere}
 .dchub .hs button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--h-muted)}
 .dchub .hs button:hover{color:var(--h-ink)}
-.dchub .hs button[aria-current="page"]{color:var(--h-ink);background:var(--h-card);box-shadow:inset 0 0 0 1.5px var(--h-ink)}
+.dchub .hs button[aria-current="page"]{color:var(--h-ink);background:rgba(127,127,127,.14)}
 .dchub .hm{overflow:auto;padding:36px 40px 40px;position:relative}
 .dchub .hx{position:absolute;top:18px;right:18px;width:40px;height:40px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
@@ -44,7 +44,7 @@
 @media (prefers-reduced-motion:reduce){.dchub .htimer{animation:none}}
 .dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 22px}
 .dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.dchub .kpi span{font-size:13px;color:var(--h-muted)}
+.dchub .kpi span{font-size:13px;color:var(--h-ink)}
 .dchub .today{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;background:var(--h-card)}
 .dchub .today .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--h-muted)}
 .dchub .today h3{margin:2px 0;font-size:17px}
@@ -55,7 +55,7 @@
 .dchub .gico img{position:relative;height:48px;width:auto}
 .dchub .cta{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:var(--h-ink);color:var(--h-bg);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}
 .dchub .cta svg{width:14px;height:14px}
-.dchub .cta.soft{background:rgba(127,127,127,.16);color:var(--h-ink);font-weight:600;padding:8px 14px;font-size:13.5px}
+.dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
 .dchub .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dchub .gc{padding:18px;border-radius:14px;background:var(--h-card);display:flex;flex-direction:column;gap:12px}
 .dchub .gc .gh{display:flex;align-items:center;gap:12px}
@@ -76,6 +76,7 @@
 .dchub .row .rt{flex:1;min-width:0}
 .dchub .row .rt b{display:block;font-weight:700}
 .dchub .row .rt small{display:block;font-size:13px;color:var(--h-muted)}
+.dchub .row .ri{width:22px;height:22px;flex:none;color:var(--h-ink)}
 .dchub .row .rv{color:var(--h-muted);font-size:14px;text-align:right;overflow-wrap:anywhere}
 .dchub .row button.rb{all:unset;cursor:pointer;flex:1;font-weight:700}
 .dchub .row button.rb.red{color:#e5484d}
@@ -154,7 +155,7 @@
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
         ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" aria-label="No emoji" aria-pressed="${!w.emo}">${PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
-        <div class="row"><div class="rt"><b>Dark mode</b><small>How Dailycade looks on this device.</small></div><button class="sw" type="button" role="switch" id="hDark" aria-checked="${dark}" aria-label="Dark mode"></button></div>
+        <div class="row"><svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><div class="rt"><b>Dark mode</b><small>How Dailycade looks on this device.</small></div><button class="sw" type="button" role="switch" id="hDark" aria-checked="${dark}" aria-label="Dark mode"></button></div>
       </div>
       <p class="lbl">Account</p>
       <div class="grp">${w.u?`
