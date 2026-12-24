@@ -51,7 +51,14 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .dots i{width:6px;height:6px;border-radius:3px;background:#3a3d3c;transition:width .25s,background .25s}
 .dots i.on{width:18px;background:var(--fg)}
 /* sections */
-.lede{margin:0 18px 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.top{position:relative}
+.help{margin-left:auto;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.help:hover,.help[aria-expanded="true"]{color:var(--fg);background:var(--panel)}
+.help svg{width:22px;height:22px}
+.help+.bal{margin-left:0}
+.pop{position:absolute;top:calc(100% - 4px);right:18px;left:18px;z-index:25;background:var(--panel2);border-radius:12px;padding:14px 16px;box-shadow:0 16px 40px -10px rgba(0,0,0,.7);font-size:14px;line-height:1.5}
+.pop b{display:block;font:400 14px/1.2 var(--font-display);text-transform:uppercase;margin-bottom:6px}
+.pop p{margin:0;color:#c9cdcb}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin:24px 18px 10px}
 .sh h3{margin:0;font:400 17px/1 var(--font-display);text-transform:uppercase;letter-spacing:.02em}
 .sh button{border:0;background:none;color:var(--muted);font:700 13px/1 var(--font-body);cursor:pointer;padding:4px 0}
@@ -119,10 +126,11 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
   <header class="top">
     <a class="back" href="/" aria-label="Back to Dailycade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <h1>Market</h1>
+    <button class="help" type="button" id="helpBtn" aria-label="How to earn tokens" aria-expanded="false" aria-controls="helpPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
     <span class="bal" id="bal" title="Your tokens" hidden></span>
+    <div class="pop" id="helpPop" role="dialog" aria-label="How to earn tokens" hidden><b>How to earn tokens</b><p>Earn tokens by finishing every daily challenge. Each night your daily total is ranked against everyone's, and the next morning your chest holds more tokens the better you did.</p></div>
   </header>
   <main class="scroll" id="main">
-    <p class="lede">Earn tokens by finishing every daily challenge. Each night your daily total is ranked against everyone's, and the next morning your chest holds more tokens the better you did.</p>
     <button class="feat" type="button" id="feat"><span class="fx"><span class="k" id="fK"></span><h2 id="fName"></h2><p id="fBlurb"></p><span class="fp"><b id="fPrice"></b><span id="fCta">View</span></span></span><canvas id="fCv" aria-hidden="true"></canvas></button>
     <div class="dots" id="fDots" aria-hidden="true"></div>
     <div class="sh"><h3>Games</h3></div>
@@ -271,6 +279,9 @@ $('sBtn').onclick=async()=>{const it=open;if(!it||it.soon||owned(it.id)||busy)re
   busy=false;confirmId='';render()};
 const cv=$('sCv');cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)/60});cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+// the how-to popover
+{const hb=$('helpBtn'),hp=$('helpPop');const show=v=>{hp.hidden=!v;hb.setAttribute('aria-expanded',String(v))};
+  hb.onclick=e=>{e.stopPropagation();show(hp.hidden)};document.addEventListener('click',e=>{if(!hp.hidden&&!hp.contains(e.target))show(false)});addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})}
 // the featured block rotates through a few items
 setInterval(()=>{if(!open&&!document.hidden){fi++;paintFeat()}},6000);
 addEventListener('dc-tokens',e=>{st=e.detail||st;render()});
