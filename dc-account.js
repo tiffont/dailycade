@@ -236,10 +236,14 @@
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
-    if(!b){b=document.createElement('button');b.id='dcAcctBtn';b.type='button';b.className='theme';b.addEventListener('click',open);host.insertBefore(b,host.firstChild)}
+    if(!b){b=document.createElement('button');b.id='dcAcctBtn';b.type='button';b.className='theme';
+      // homepage: the button opens the account menu (tokens, games, dark mode, account) and sits last in the header
+      if(window.DCMeMenu){b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.addEventListener('click',e=>{e.stopPropagation();DCMeMenu.toggle()});host.insertBefore(b,host.querySelector('.hhmenu'))}
+      else{b.addEventListener('click',open);host.insertBefore(b,host.firstChild)}}
     const emo=real(user)&&LS.getItem('dc.emoji');
     b.innerHTML=emo?`<span class="emo">${esc(emo)}</span>`:PERSON;
-    b.setAttribute('aria-label',real(user)?'Your account':'Save your progress');b.title=real(user)?'Your account':'Save your progress';
+    if(window.DCMeMenu){b.setAttribute('aria-label','Menu');b.title='Menu';b.insertAdjacentHTML('beforeend','<i class="medot" hidden></i>');DCMeMenu.paint()}
+    else{b.setAttribute('aria-label',real(user)?'Your account':'Save your progress');b.title=real(user)?'Your account':'Save your progress'}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
 
@@ -247,5 +251,5 @@
     if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){if((u&&u.id)!==(user&&user.id)||real(u)!==real(user))setTimeout(()=>onUser(u,ev!=='INITIAL_SESSION'),0)}
     if(ev==='SIGNED_OUT'){user=null;pulled=false;paintBtn()}});
 
-  window.DCAccount={open,user:()=>real(user)?user:null};
+  window.DCAccount={open,user:()=>real(user)?user:null,repaint:()=>paintBtn()};
 })();

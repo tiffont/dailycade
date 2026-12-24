@@ -521,6 +521,31 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6p
 @media (max-width:940px){.cab.tv{aspect-ratio:auto;width:100%;max-width:300px;justify-self:center;margin:0 auto}.cab.tv .cabimg{display:block}.cab.tv .crt{display:none}}
 @media (prefers-reduced-motion:reduce){.float{position:relative;z-index:1;animation:none}}
 main .panel[hidden],.dots button[hidden],.games a[hidden]{display:none!important}
+/* account menu: the avatar opens tokens, all games, dark mode and the account (keeps the header to streaks, updates and the avatar) */
+.nav .hicons #appsBtn,.nav .hicons #themeBtn{display:none!important}
+#dcAcctBtn{position:relative}
+#dcAcctBtn .medot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 2px var(--bg,#fff)}
+html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0d0d0d}
+#dcAcctBtn .medot[hidden]{display:none}
+.memenu{width:min(300px,calc(100vw - 32px));padding:8px!important}
+.memenu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:9px;cursor:pointer;font:600 15px/1.3 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
+.memenu button:hover,.memenu button:focus-visible{background:rgba(127,127,127,.12)}
+.memenu button[hidden]{display:none}
+.memenu svg{width:22px;height:22px;flex:none}
+.memenu .mehead{padding:10px 12px 12px}
+.memenu .meav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.14);font-size:24px;flex:none}
+.memenu .meav svg{width:22px;height:22px}
+.memenu .mehead span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.memenu .mehead small{font-weight:500;font-size:13px;opacity:.65}
+.memenu .mesep{height:1px;background:rgba(127,127,127,.2);margin:2px 8px 6px}
+.memenu .meval{margin-left:auto;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.memenu .mechest{background:rgba(242,182,50,.16)}
+.memenu .mechest:hover{background:rgba(242,182,50,.26)}
+.memenu .sw{margin-left:auto;width:40px;height:24px;border-radius:999px;background:rgba(127,127,127,.35);position:relative;flex:none;transition:background .2s}
+.memenu .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+html[data-theme="dark"] .memenu .sw{background:#9deba8}
+html[data-theme="dark"] .memenu .sw::after{transform:translateX(16px)}
+html[data-theme="dark"] .memenu button{color:#f2f2f0}
 /* all-games menu: 9-dot button drops down a glass grid of the games' handhelds, four per row */
 .hicons{position:relative}
 .hhmenu{position:absolute;top:calc(100% + 14px);right:0;z-index:60;width:max-content;max-width:calc(100vw - 32px);padding:16px;border-radius:12px;
@@ -584,9 +609,54 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
     <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <div class="hhmenu nmenu" id="newsMenu" hidden role="region" aria-labelledby="newsH"><div class="nhead"><h2 id="newsH">Updates</h2></div><div class="nlist" id="newsList"></div><a class="nall" id="newsSeeAll" href="/updates">See all updates</a></div>
     <div class="hhmenu nmenu" id="streakMenu" hidden role="region" aria-labelledby="streakH"><div class="nhead"><h2 id="streakH">Daily streaks</h2></div><div class="nlist" id="streakList"></div></div>
+    <div class="hhmenu nmenu memenu" id="meMenu" hidden role="menu" aria-label="Menu">
+      <button type="button" class="mehead" data-a="acct" role="menuitem"><i class="meav" aria-hidden="true"></i><span><b id="meTitle">Save your progress</b><small id="meSub">Sign in to keep streaks on every device</small></span></button>
+      <div class="mesep"></div>
+      <button type="button" class="mechest" data-a="chest" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#d99a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg><span>Your chest is ready</span></button>
+      <button type="button" data-a="market" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2b632"/><circle cx="12" cy="12" r="7.4" fill="#ffd45e" stroke="#d99a16" stroke-width="1.2"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#d99a16"/></svg><span>Tokens and market</span><span class="meval" id="meBal"></span></button>
+      <button type="button" data-a="games" role="menuitem"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>All games</span></button>
+      <button type="button" data-a="theme" role="menuitemcheckbox" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark mode</span><i class="sw" aria-hidden="true"></i></button>
+    </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
   </div>
 </header>
+<script>
+/* account menu (homepage): the avatar button made by dc-account.js opens it. Tokens and the chest come from dc-tokens.js. */
+window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null;
+  const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  const btn=()=>$m('dcAcctBtn');
+  function paint(){menu=menu||$m('meMenu');if(!menu)return;
+    const u=window.DCAccount&&DCAccount.user(),emo=u&&localStorage.getItem('dc.emoji'),ini=(localStorage.getItem('dc.initials')||'').trim();
+    menu.querySelector('.meav').innerHTML=emo?emo:PERSON;
+    $m('meTitle').textContent=u?(ini?ini+' · Your account':'Your account'):'Save your progress';
+    $m('meSub').textContent=u?'Picture, initials, sign out':'Sign in to keep streaks on every device';
+    const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),chest=on&&T.hasChest();
+    menu.querySelector('[data-a="market"]').hidden=!on;menu.querySelector('[data-a="chest"]').hidden=!chest;
+    if(on)$m('meBal').innerHTML=st&&!st.guest?Number(st.balance||0).toLocaleString('en-US'):'';
+    const d=document.documentElement.dataset.theme==='dark';menu.querySelector('[data-a="theme"]').setAttribute('aria-checked',String(d));
+    const b=btn(),dot=b&&b.querySelector('.medot');if(dot)dot.hidden=!chest;
+    if(b)b.setAttribute('aria-label',chest?'Menu: your chest is ready':'Menu')}
+  function open(on){menu=menu||$m('meMenu');if(!menu)return;if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.();paint()}
+    menu.hidden=!on;const b=btn();if(b)b.setAttribute('aria-expanded',String(on))}
+  function toggle(){menu=menu||$m('meMenu');open(menu.hidden)}
+  let inner=false;
+  document.addEventListener('click',e=>{const m=$m('meMenu');if(inner||!m||m.hidden)return;
+    const a=e.target.closest('#meMenu [data-a]');
+    if(a){const k=a.dataset.a;
+      if(k==='theme'){inner=true;$m('themeBtn').click();inner=false;paint();return} // stays open so you can see the switch
+      open(false);
+      if(k==='acct')window.DCAccount&&DCAccount.open();
+      else if(k==='market')window.DCTokens&&DCTokens.openMarket();
+      else if(k==='chest')window.DCTokens&&DCTokens.openChest();
+      else if(k==='games')setTimeout(()=>$m('appsBtn').click(),0);
+      return}
+    if(!m.contains(e.target))open(false)});
+  document.addEventListener('keydown',e=>{const m=$m('meMenu');if(e.key==='Escape'&&m&&!m.hidden){open(false);btn()&&btn().focus()}});
+  addEventListener('dc-tokens',paint);
+  window.dcCloseMe=()=>open(false);
+  return {toggle,paint,open}})();
+</script>
+
 
 <main id="top">
   <section class="hero">
@@ -1015,7 +1085,7 @@ let panels=allPanels.slice(),dots=allDots.slice();
     try{const r=await DCSB.from('news').select('id,slug,title,body,content,link_url,link_text,publish_at,image_url,featured,tags').eq('scope',window.DC_STAGING?'staging':'live').eq('status','published').lte('publish_at',new Date().toISOString()).order('publish_at',{ascending:false}).limit(300);
       if(r.error)throw r.error;posts=r.data||[];if(previewUnread!=null){const p=posts[previewUnread];try{localStorage.setItem(SEEN,String(p?+new Date(p.publish_at):0))}catch(e){}previewUnread=null}newIds=new Set(fresh().map(p=>p.id));paintDot();paintAll();loaded=true;if(want)showPost(want)}catch(e){if(!loaded){loaded=true;if(want)showPost(want)}}}
   const games=$('hhMenu'),gbtn=$('appsBtn');
-  const open=on=>{if(on){games.hidden=true;gbtn.setAttribute('aria-expanded','false');window.dcCloseStreak?.(); // one menu at a time
+  const open=on=>{if(on){games.hidden=true;gbtn.setAttribute('aria-expanded','false');window.dcCloseStreak?.();window.dcCloseMe?.(); // one menu at a time
       const f=fresh();list.replaceChildren();
       if(f.length){f.slice(0,5).forEach((p,i)=>{const it=item(p,i);it.classList.add('unread');list.append(it)}); // unread first, then a few already read
         posts.filter(p=>!f.includes(p)).slice(0,Math.max(0,5-f.length)).forEach((p,i)=>list.append(item(p,f.length+i)))}
@@ -1074,7 +1144,7 @@ inp.focus()};
     let pic;if(src){pic=document.createElement('img');pic.src='/'+src.getAttribute('src').replace(/^\//,'');pic.alt='';pic.decoding='async'}
     else{pic=document.createElement('span');pic.className='hhblob';const cs=getComputedStyle(p);for(const v of ['--shape','--blob','--tilt'])pic.style.setProperty(v,cs.getPropertyValue(v))}
     const nm=document.createElement('span');nm.textContent=p.getAttribute('aria-label');a.append(pic,nm);row.append(a)});
-  const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseStreak?.()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
+  const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseMe?.()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseGames=()=>{if(!menu.hidden)open(false)};
   btn.onclick=e=>{e.stopPropagation();open(menu.hidden)};
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest('#themeBtn'))open(false)}); // switching dark mode keeps the menu open
@@ -1111,7 +1181,7 @@ inp.focus()};
       else if(st.today)sc.innerHTML='<em>Done</em><br>Today';
       else sc.innerHTML='<span class="btn sbtn">Play game<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
       a.append(ico,mid,sc);list.append(a)})};
-  const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
+  const open=on=>{if(on){window.dcCloseNews?.();window.dcCloseGames?.();window.dcCloseMe?.();paint()}menu.hidden=!on;btn.setAttribute('aria-expanded',String(on))};
   window.dcCloseStreak=()=>{if(!menu.hidden)open(false)};
   btn.onclick=e=>{e.stopPropagation();open(menu.hidden)};
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest('#themeBtn'))open(false)});

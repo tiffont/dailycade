@@ -224,7 +224,8 @@
 
   /* ---- homepage: a token pill in the header; the chest pops up on the first visit after it's filled ---- */
   function paintBtn(){
-    if(!HOME)return;const host=document.querySelector('.nav .hicons');if(!host)return;
+    if(!HOME)return;if(window.DCMeMenu){DCMeMenu.paint();return} // the account menu shows tokens instead of a pill
+    const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcTkBtn');
     if(!st||!st.on){if(b)b.remove();return}
     style();
@@ -244,7 +245,7 @@
     if(st.guest&&st.would&&st.would.tokens>0){const k='dc.tk.seen.'+st.would.date;try{if(sessionStorage.getItem(k)||LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}guestView()}
   }
 
-  window.DCTokens={ready,on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
+  window.DCTokens={ready,openChest:()=>{if(st&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0)),on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
 
   let lastUid=null,shown=false;
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
