@@ -171,11 +171,11 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
 })();
 /* player accounts (optional "Save your progress"): every page but admin */
 try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=7';document.head.appendChild(s);const t=document.createElement('script');t.src='/dc-tokens.js?v=1';document.head.appendChild(t)}}catch(e){}
-/* house bots: labeled bot players that post a daily score when few people have played (server job bot_tick).
-   Leaderboards show them by name with a BOT tag; they earn no tokens and never appear on all-time boards. */
-window.DCBot={names:{rookie:'Rookie Bot',steady:'Steady Bot',ace:'Ace Bot'},
-  label(el,key){if(!el)return;el.textContent=this.names[key]||'House Bot';el.classList.add('dcbotn');
-    const t=document.createElement('span');t.className='dcbot';t.textContent='BOT';t.title='A house bot: it plays every daily so there is always someone to beat';el.append(t);
+/* house bot: one labeled bot player ("CPU") posts a daily score in each live game through the day when few people have played
+   (server job bot_tick). Game leaderboards add a BOT tag; it earns no tokens and never appears on all-time boards. */
+window.DCBot={
+  label(el,key){if(!el||el.querySelector('.dcbot'))return;if(!el.textContent.trim()||/^(Someone|Player|Nameless)$/.test(el.textContent))el.textContent='CPU';
+    const t=document.createElement('span');t.className='dcbot';t.textContent='BOT';t.title='A house bot: it plays every daily so there is always a score to beat';el.append(t);
     if(!document.getElementById('dcBotCss')){const s=document.createElement('style');s.id='dcBotCss';
       s.textContent='.dcbot{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;font:800 9.5px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;vertical-align:2px;background:rgba(127,127,127,.22);color:inherit;opacity:.85}';
       document.head.appendChild(s)}}};

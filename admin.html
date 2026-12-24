@@ -1290,11 +1290,11 @@ const LB={gambit:{name:'Gambit',col:'gambit_scores',today:()=>dayFrom(epochs.gam
     day:r=>r.dayBest,dayOk:(r,t)=>r.day===t&&r.dayBest>0,best:r=>r.best,meta:(r,d)=>{const x=d?r.dayStrikes:r.bestStrikes,s=d?r.daySpares:r.bestSpares;return [x?x+' Strike'+(x===1?'':'s'):'',s?s+' Spare'+(s===1?'':'s'):''].filter(Boolean).join(', ')},at:r=>r.updatedAt},
   rings:{name:'Rings',col:'rings_scores',today:()=>dayFrom(epochs.rings),
     day:r=>r.dayBest,dayOk:(r,t)=>r.day===t&&r.dayBest>0,best:r=>r.best,meta:(r,d)=>{const h=d?r.dayHundreds:r.bestHundreds,f=d?r.dayFifties:r.bestFifties;return [h?h+' Hundred'+(h===1?'':'s'):'',f?f+' Fift'+(f===1?'y':'ies'):''].filter(Boolean).join(', ')},at:r=>r.updatedAt}};
-// house bots (Rookie, Steady and Ace Bot): post a labeled daily score in each live game until enough real players have played (server job bot_tick, every 15 minutes)
+// house bot (CPU): posts a labeled daily score in each live game until enough real players have played (server job bot_tick, every 15 minutes)
 async function paintBots(){if(!window.DCSB)return;const sc=window.DC_STAGING?'staging':'live';
   const r=await DCSB.from('bot_config').select('data').eq('scope',sc).maybeSingle();const d=(r.data&&r.data.data)||{};const on=!!d.on;
-  $('hbPill').textContent=on?'Bots on':'Bots off';$('hbPill').style.background=on?'#d6f5dc':'#eee';
-  $('hbTxt').textContent=on?'Rookie, Steady and Ace Bot post a labeled score in each daily between 9 AM and 9 PM Eastern. They earn no tokens.':'House bots are off: leaderboards show real players only.';
+  $('hbPill').textContent=on?'CPU bot on':'CPU bot off';$('hbPill').style.background=on?'#d6f5dc':'#eee';
+  $('hbTxt').textContent=on?'The CPU bot posts a score in each daily at a random time between 9 AM and 9 PM Eastern, labeled BOT on game leaderboards. It earns no tokens.':'The CPU bot is off: leaderboards show real players only.';
   $('hbRetire').value=d.retireAt||10;$('hbBtn').textContent=on?'Turn off':'Turn on';
   const save=async nd=>{const x=await DCSB.from('bot_config').update({data:nd,updated_at:new Date().toISOString()}).eq('scope',sc);if(x.error)msg("Couldn't save: "+x.error.message,'err');paintBots()};
   $('hbBtn').onclick=()=>save(Object.assign({},d,{on:!on}));
@@ -1313,7 +1313,7 @@ function paintLb(){queueOv();const g=LB[lbGame],rows=lbData[lbGame],t=g.today();
   const ch=$('lbGames');ch.replaceChildren();for(const k of Object.keys(LB)){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=LB[k].name;b.setAttribute('aria-pressed',String(k===lbGame));b.onclick=()=>{lbGame=k;paintLb()};ch.append(b)}
   const list=(el,items,score,daily)=>{el.replaceChildren();if(!items.length){el.append(Object.assign(document.createElement('p'),{className:'hint',textContent:'No scores yet.'}));return}
     items.slice(0,25).forEach((r,i)=>{const d=document.createElement('div');d.className='lbrow';
-      d.append(Object.assign(document.createElement('span'),{className:'rk',textContent:i+1}),Object.assign(document.createElement('span'),{className:'ini'+(r.ini||r.bot?'':' none'),textContent:r.bot?((window.DCBot&&DCBot.names[r.bot])||'Bot')+' (bot)':r.ini||'Nameless'}));
+      d.append(Object.assign(document.createElement('span'),{className:'rk',textContent:i+1}),Object.assign(document.createElement('span'),{className:'ini'+(r.ini||r.bot?'':' none'),textContent:r.bot?(r.ini||'CPU')+' (bot)':r.ini||'Nameless'}));
       const ba=r.bestAt?when(r.bestAt):(g.at(r)&&g.day(r)===g.best(r)?when(g.at(r)):'earlier'),m=[g.meta(r,daily),daily?(g.at(r)?when(g.at(r)):''):ba].filter(Boolean).join(' · ');d.append(Object.assign(document.createElement('span'),{className:'meta',textContent:m}));
       d.append(Object.assign(document.createElement('span'),{className:'sc',textContent:fmtN(score(r))}));
       const x=Object.assign(document.createElement('button'),{type:'button',textContent:'Remove'});x.onclick=()=>lbRemove(lbGame,r);d.append(x);el.append(d)})};
