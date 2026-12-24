@@ -220,7 +220,9 @@
       busy=false;marketView()});
     if(mkGame){const h=dlg.querySelector('#dcTkG-'+CSS.escape(mkGame));if(h)setTimeout(()=>h.scrollIntoView({block:'start'}),30);mkGame=''}
   }
-  function openMarket(game){confirmId='';mkErr='';mkGame=game||'';marketView();show();refresh().then(()=>{if(dlg&&dlg.open&&dlg.classList.contains('mk'))marketView()})}
+  // the market is its own game-style page (market.html); it switches on like a game
+  function openMarket(game){if(/^\/market/.test(location.pathname)){if(game)location.hash=game;return}
+    try{sessionStorage.setItem('dc.crton','1')}catch(e){}location.href='/market'+(game?'#'+game:'')}
 
   /* ---- homepage: a token pill in the header; the chest pops up on the first visit after it's filled ---- */
   function paintBtn(){
