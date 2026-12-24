@@ -42,7 +42,7 @@
 .dchub .htimer small{font-size:12px;font-weight:600}
 .dchub .htimer time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.dchub .htimer{animation:none}}
-.dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 22px}
+.dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}
 .dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .dchub .kpi span{font-size:13px;color:var(--h-ink)}
 .dchub .today{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;background:var(--h-card)}
@@ -137,12 +137,11 @@
     const card=g=>{const s=S[g.id];const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1-day streak':g.streak+'-day streak'}</small>`:`<small>${FLAME}${g.best?'Best streak '+g.best:'No streak yet'}</small>`;
       if(!s||!s.games)return `<div class="gc new"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b><small>${esc(BLURB[g.id]||'')}</small></div></div><a class="cta soft" href="/${esc(g.id)}">Play ${esc(g.name)}${CHEV}</a></div>`;
       return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>${fmt(s.games)}</b><span>${s.games===1?'Daily':'Dailies'}</span></div><div><b>${s.best?fmt(s.best):'–'}</b><span>Best score</span></div><div><b>${s.bestRank?'#'+fmt(s.bestRank):'–'}</b><span>Best rank</span></div></div></div>`};
-    el.innerHTML=`<div class="htimer" role="timer" aria-live="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span><small>Next daily challenges in</small><time id="hubRst">${reset()}</time></span></div>
+    el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
-    timer=setInterval(()=>{const r=el.querySelector('#hubRst');if(r)r.textContent=reset()},1000);
   }
 
   /* ---- settings ---- */
