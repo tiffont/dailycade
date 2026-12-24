@@ -561,7 +561,7 @@ html[data-theme="dark"] .memenu .mav:not(.emo){background:#f2f2f0;color:#0d0d0d}
 .memenu .mid{display:flex;flex-direction:column;gap:0;min-width:0;flex:1;line-height:1.25}
 .memenu .mid b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memenu .mid small{font-size:13px;opacity:.62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.memenu .medit{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;flex:none}
+.memenu .medit{font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;flex:none}
 .memenu .mprog{padding:16px 18px 12px}
 .memenu .mprog p{margin:0 0 9px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .memenu .mprog p span:last-child{font-variant-numeric:tabular-nums;opacity:.6}
@@ -675,7 +675,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
       <div class="mprog"><p><span id="meProgT">0 of 4 dailies played</span><span id="meProgN">0/4</span></p><div class="mbar" id="meBar"></div></div>
       <nav class="mgames" id="meGames" aria-label="Today's dailies"></nav>
       </div>
-      <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" data-a="stats" id="meStats">Stats</button><span class="dot" aria-hidden="true">·</span><button type="button" data-a="settings" id="meSet">Settings</button><span class="dot" id="meSoDot" aria-hidden="true">·</span><button type="button" class="mso" data-a="signout" id="meSo">Sign out</button></div>
+      <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" data-a="stats" id="meStats">Stats</button><span class="dot" aria-hidden="true">·</span><button type="button" data-a="settings" id="meSet">Settings</button></div>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
   </div>
@@ -706,7 +706,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     const w=who(),n=info.length,done=info.filter(g=>g.done).length;
     $m('meAv').outerHTML=avHTML(w,'mav').replace('<span class="mav','<span id="meAv" class="mav');
     $m('meTitle').textContent=w.u?w.name:'Guest';$m('meSub').textContent=w.u?(w.u.email||''):'';$m('meSub').hidden=!w.u;
-    $m('meEdit').textContent=w.u?'Edit':'Sign in';
+    $m('meEdit').textContent=w.u?'Sign out':'Sign in';
     $m('meProgT').textContent=done+' of '+n+(n===1?' daily':' dailies')+' played';$m('meProgN').textContent=done+'/'+n;
     $m('meBar').innerHTML=info.map(g=>`<i class="${g.done?'on':''}"></i>`).join('');
     $m('meGames').innerHTML=info.map(g=>{const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1 day':g.streak+' days'}</small>`:`<small>${FLAME}${g.best?'Best '+g.best:'No streak yet'}</small>`;
@@ -720,7 +720,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     if(!w.u)h=`<h3>Save your progress</h3><p>${on?'Sign in to keep your streaks on every device and collect tokens every morning.':'Sign in to keep your streaks and scores on every device.'}</p><div class="mcb"><button type="button" class="mcta" data-a="acct">Sign in</button></div>`;
     card.innerHTML=h;card.hidden=!h;$m('meCardSep').hidden=!h;
     $m('meReset').textContent=resetTxt();
-    $m('meSo').hidden=$m('meSoDot').hidden=!w.u;}
+}
   function open(on){menu=menu||$m('meMenu');if(!menu)return;if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.()}
     menu.hidden=!on;if(on)paint();const b=btn();if(b)b.setAttribute('aria-expanded',String(on));
     clearInterval(tick);if(on)tick=setInterval(()=>{$m('meReset').textContent=resetTxt()},30000)}
@@ -732,7 +732,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
       if(k==='theme'){inner=true;$m('themeBtn').click();inner=false;paint();return}
       open(false);
       if(k==='acct')window.DCAccount&&DCAccount.open();
-      else if(k==='edit'){if(window.DCAccount&&DCAccount.user()&&window.DCHub)DCHub.open('settings');else window.DCAccount&&DCAccount.open()}
+      else if(k==='edit'){if(window.DCAccount&&DCAccount.user())DCAccount.signOut();else window.DCAccount&&DCAccount.open()}
       else if(k==='stats')window.DCHub&&DCHub.open('stats');
       else if(k==='settings')window.DCHub&&DCHub.open('settings');
       else if(k==='signout')window.DCAccount&&DCAccount.signOut();
