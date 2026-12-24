@@ -715,7 +715,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     // tokens under the name (signed in); the card below is for the chest, or for guests to sign in
     const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),card=$m('meCard'),tok=$m('meTok');let h='';
     const chest=on&&T.hasChest();
-    if(on&&st&&!st.guest){tok.innerHTML=`${COIN}<span class="mtt"><span class="mtn"><b>${Number(st.balance||0).toLocaleString('en-US')}</b>tokens</span><small>${chest?'Your chest is ready':'Spend them in the market'}</small></span>`+(chest?`<button type="button" class="gold" data-a="chest">Open chest${ARROW}</button>`:`<button type="button" data-a="market">Market${ARROW}</button>`);tok.hidden=false}
+    if(on&&st&&!st.guest){tok.innerHTML=`${COIN}<span class="mtt"><span class="mtn"><b>${Number(st.balance||0).toLocaleString('en-US')}</b>tokens</span>${chest?'<small>Your chest is ready</small>':''}</span>`+(chest?`<button type="button" class="gold" data-a="chest">Open chest${ARROW}</button>`:`<button type="button" data-a="market">Go to market${ARROW}</button>`);tok.hidden=false}
     else tok.hidden=true;
     if(!w.u)h=`<h3>Save your progress</h3><p>${on?'Sign in to keep your streaks on every device and collect tokens every morning.':'Sign in to keep your streaks and scores on every device.'}</p><div class="mcb"><button type="button" class="mcta" data-a="acct">Sign in</button></div>`;
     card.innerHTML=h;card.hidden=!h;$m('meCardSep').hidden=!h;
