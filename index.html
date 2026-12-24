@@ -521,12 +521,13 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6p
 @media (max-width:940px){.cab.tv{aspect-ratio:auto;width:100%;max-width:300px;justify-self:center;margin:0 auto}.cab.tv .cabimg{display:block}.cab.tv .crt{display:none}}
 @media (prefers-reduced-motion:reduce){.float{position:relative;z-index:1;animation:none}}
 main .panel[hidden],.dots button[hidden],.games a[hidden]{display:none!important}
-/* account menu: the avatar opens tokens, all games, dark mode and the account (keeps the header to streaks, updates and the avatar) */
-.nav .hicons #appsBtn,.nav .hicons #themeBtn{display:none!important}
+/* account menu: the avatar opens streaks, tokens, dark mode and the account (the header keeps all games, updates and the avatar) */
+.nav .hicons #streakBtn,.nav .hicons #themeBtn{display:none!important}
 #dcAcctBtn{position:relative}
 #dcAcctBtn .medot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 2px var(--bg,#fff)}
 html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0d0d0d}
 #dcAcctBtn .medot[hidden]{display:none}
+#dcAcctBtn .medot.num{width:auto;min-width:16px;height:16px;top:2px;right:0;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#e8890c;color:#fff;font-size:10px;font-weight:700;line-height:16px;font-style:normal;text-align:center}
 .memenu{width:min(300px,calc(100vw - 32px));padding:8px!important}
 .memenu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:9px;cursor:pointer;font:600 15px/1.3 "Plus Jakarta Sans",-apple-system,system-ui,sans-serif;color:var(--ink,#0d0d0d)}
 .memenu button:hover,.memenu button:focus-visible{background:rgba(127,127,127,.12)}
@@ -538,6 +539,8 @@ html[data-theme="dark"] #dcAcctBtn .medot{box-shadow:0 0 0 2px #0d0d0d}
 .memenu .mehead span{display:flex;flex-direction:column;gap:1px;min-width:0}
 .memenu .mehead small{font-weight:500;font-size:13px;opacity:.65}
 .memenu .mesep{height:1px;background:rgba(127,127,127,.2);margin:2px 8px 6px}
+.memenu .meleft{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#e8890c;color:#fff;font-size:12.5px;font-weight:800;display:inline-grid;place-items:center}
+.memenu .meleft[hidden]{display:none}
 .memenu .meval{margin-left:auto;font-weight:800;display:inline-flex;align-items:center;gap:5px}
 .memenu .mechest{background:rgba(242,182,50,.16)}
 .memenu .mechest:hover{background:rgba(242,182,50,.26)}
@@ -614,7 +617,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
       <div class="mesep"></div>
       <button type="button" class="mechest" data-a="chest" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#d99a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg><span>Your chest is ready</span></button>
       <button type="button" data-a="market" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2b632"/><circle cx="12" cy="12" r="7.4" fill="#ffd45e" stroke="#d99a16" stroke-width="1.2"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#d99a16"/></svg><span>Tokens and market</span><span class="meval" id="meBal"></span></button>
-      <button type="button" data-a="games" role="menuitem"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>All games</span></button>
+      <button type="button" data-a="streak" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg><span>Daily streaks</span><span class="meleft" id="meLeft" hidden></span></button>
       <button type="button" data-a="theme" role="menuitemcheckbox" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark mode</span><i class="sw" aria-hidden="true"></i></button>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
@@ -633,8 +636,10 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null;
     const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),chest=on&&T.hasChest();
     menu.querySelector('[data-a="market"]').hidden=!on;menu.querySelector('[data-a="chest"]').hidden=!chest;
     if(on)$m('meBal').innerHTML=st&&!st.guest?Number(st.balance||0).toLocaleString('en-US'):'';
+    const sn=$m('streakN'),ml=$m('meLeft');if(sn&&ml){ml.hidden=sn.hidden;ml.textContent=sn.textContent;ml.title=sn.hidden?'':sn.textContent+' left today'}
     const d=document.documentElement.dataset.theme==='dark';menu.querySelector('[data-a="theme"]').setAttribute('aria-checked',String(d));
-    const b=btn(),dot=b&&b.querySelector('.medot');if(dot)dot.hidden=!chest;
+    // the avatar carries the nudges the header icons used to: gold dot = chest ready, otherwise the number of dailies left today
+    const b=btn(),dot=b&&b.querySelector('.medot');if(dot){const left=sn&&!sn.hidden?sn.textContent:'';dot.hidden=!chest&&!left;dot.textContent=chest?'':left;dot.classList.toggle('num',!chest&&!!left)}
     if(b)b.setAttribute('aria-label',chest?'Menu: your chest is ready':'Menu')}
   function open(on){menu=menu||$m('meMenu');if(!menu)return;if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.();paint()}
     menu.hidden=!on;const b=btn();if(b)b.setAttribute('aria-expanded',String(on))}
@@ -648,7 +653,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null;
       if(k==='acct')window.DCAccount&&DCAccount.open();
       else if(k==='market')window.DCTokens&&DCTokens.openMarket();
       else if(k==='chest')window.DCTokens&&DCTokens.openChest();
-      else if(k==='games')setTimeout(()=>$m('appsBtn').click(),0);
+      else if(k==='streak')setTimeout(()=>$m('streakBtn').click(),0);
       return}
     if(!m.contains(e.target))open(false)});
   document.addEventListener('keydown',e=>{const m=$m('meMenu');if(e.key==='Escape'&&m&&!m.hidden){open(false);btn()&&btn().focus()}});
@@ -1159,7 +1164,7 @@ inp.focus()};
     const left=allPanels.filter(p=>p.dataset.base&&!p.hidden&&todayScore(p)==null&&!DCStreak.get(p.id).today).length;
     n.hidden=!left;n.textContent=left;btn.classList.toggle('on',!!st.cur);
     btn.setAttribute('aria-label','Your daily streaks'+(left?': '+left+(left===1?' daily':' dailies')+' left today':': all dailies done today'))};
-  window.dcStreakBadge=paintBtn;
+  window.dcStreakBadge=()=>{paintBtn();window.DCMeMenu&&DCMeMenu.paint()};
   // today's daily score as each game saved it on this device (finished dailies only)
   const KEYS={gambit:'gambit.r7.daily',slice:'slice.daily',trace:'trace.daily',spiral:'spiral1.daily',frames:'frames1.daily',rings:'rings1.daily'};
   const dayNo=p=>{const [y,m,d]=p.dataset.base.split('-').map(Number),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.max(1,Math.round((t-new Date(y,m-1,d))/864e5)+1)};
