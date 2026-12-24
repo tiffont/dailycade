@@ -251,5 +251,5 @@
     if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){if((u&&u.id)!==(user&&user.id)||real(u)!==real(user))setTimeout(()=>onUser(u,ev!=='INITIAL_SESSION'),0)}
     if(ev==='SIGNED_OUT'){user=null;pulled=false;paintBtn()}});
 
-  window.DCAccount={open,user:()=>real(user)?user:null,repaint:()=>paintBtn()};
+  window.DCAccount={open,signOut,user:()=>real(user)?user:null,repaint:()=>paintBtn()};
 })();
