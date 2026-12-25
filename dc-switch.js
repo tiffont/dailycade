@@ -62,6 +62,7 @@
   #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#f4f4f2;color:#0d0d0d} /* light on the dark page */
   #gamesm .gtok[hidden]{display:none}
   #gamesm .gtok svg.gcoin{width:38px;height:38px;flex:none}
+  #gamesm .gtok svg.gbell{width:26px;height:26px;flex:none;margin:0 4px 0 6px}
   #gamesm .gtok .gtt{display:flex;flex-direction:column;gap:2px;line-height:1.1;min-width:0}
   #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:#4a4f4d;font-size:13px}
   #gamesm .gtok .gtn b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
@@ -128,18 +129,21 @@
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
     d.querySelector('#gmHome').onclick=()=>{track('switch_home');d.close();go('/')};
     d.querySelector('#gmTok').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.close();
-      if(b.dataset.a==='chest'){window.DCTokens&&DCTokens.openChest();return}track('switch_market');try{sessionStorage.setItem('dc.crton','1')}catch(e){}go('/market')});
+      if(b.dataset.a==='chest'){window.DCTokens&&DCTokens.openChest();return}
+      if(b.dataset.a==='updates'){track('switch_updates');go('/updates');return}track('switch_market');try{sessionStorage.setItem('dc.crton','1')}catch(e){}go('/market')});
     return dlg=d;
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
     d.querySelector('#gmLeft').innerHTML=(!done?'<span><b>'+L.length+' daily challenges</b> today</span>':left?'<span><b>'+done+' of '+L.length+'</b> daily challenges done today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>') /* what's done, like the bar */
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
-    {const T=window.DCTokens,on=!MK&&!!(T&&T.on&&T.on()),t=d.querySelector('#gmTok');t.hidden=!on;
-      if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest()),ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    {const t=d.querySelector('#gmTok'),ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+     if(MK){t.hidden=false;t.innerHTML='<svg class="gbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4.5 1.8 6.3 2.5 7H3.5C4.2 15.3 6 13.5 6 9z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">What\'s new</span><small>Latest news</small></span><button type="button" data-a="updates">See updates'+ARR+'</button>'}
+     else{const T=window.DCTokens,on=!!(T&&T.on&&T.on());t.hidden=!on;
+      if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest());
         t.innerHTML=COIN+(s.guest||s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Market</span><small>Earn tokens daily</small></span>'
           :'<span class="gtt"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
-          +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'<button type="button" data-a="market">Go to market'+ARR+'</button>')}}
+          +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'<button type="button" data-a="market">Go to market'+ARR+'</button>')}}}
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
