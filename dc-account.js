@@ -251,6 +251,10 @@
     if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){if((u&&u.id)!==(user&&user.id)||real(u)!==real(user))setTimeout(()=>onUser(u,ev!=='INITIAL_SESSION'),0)}
     if(ev==='SIGNED_OUT'){user=null;pulled=false;paintBtn()}});
 
-  window.DCAccount={open,signOut,user:()=>real(user)?user:null,repaint:()=>paintBtn(),emojis:EMOJI,saveProfile,
+  // a colour for the initials circle, picked from the player's id so it stays the same on every device;
+  // all light enough for dark initials, and different players with the same initials usually differ
+  const AVC=['#9deba8','#f2c14e','#ff8ad8','#c49bff','#7cc8ff','#ffa45c','#5fe0c8','#ff9b9e','#b8e986','#ffd36e','#8fb3ff','#e9a6ff'];
+  const avColor=id=>{id=String(id||'');let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return AVC[(h>>>0)%AVC.length]};
+  window.DCAccount={open,signOut,user:()=>real(user)?user:null,color:()=>avColor(real(user)&&user.id),repaint:()=>paintBtn(),emojis:EMOJI,saveProfile,
     provider:()=>{const u=real(user)&&user;if(!u)return '';const ids=(u.identities||[]).map(i=>i.provider);return ids.includes('google')?(ids.includes('email')?'Google and email link':'Google'):'Email link'}};
 })();
