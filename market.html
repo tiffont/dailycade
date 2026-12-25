@@ -21,7 +21,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
   body{width:var(--appw);height:var(--apph);margin:calc((100dvh - var(--apph)) / 2) auto 0;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);transform:translateZ(0)}
   .app{height:100%;min-height:0}
 }
-.app{min-height:100dvh;height:100dvh;overscroll-behavior:none;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.app{min-height:100dvh;height:100dvh;overscroll-behavior:none;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip}
 .scroll{flex:1;overflow:auto;padding:0 0 28px;overscroll-behavior:contain}
 .pad{padding:0 18px}
 .crt{position:absolute;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);animation:flick 4s steps(60) infinite}
@@ -72,7 +72,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .cat small{font:700 11.5px/1 var(--font-mono);color:var(--muted);position:relative}
 .cat[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--fg)}
 /* items */
-.cpage{position:absolute;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.cpage{position:absolute;inset:0;z-index:15;overflow:hidden;overflow:clip;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .cpage.on{transform:none}
 .cpage .top h1{flex:1}
 .cpage .bal{margin-left:auto}
@@ -107,7 +107,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .btn.off:active{transform:none;box-shadow:0 4px 0 #161717}
 .earn .btn{align-self:flex-start;margin-top:6px}
 /* item page: slides up over the market */
-.sheet{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.sheet{position:absolute;inset:0;z-index:20;overflow:hidden;overflow:clip;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
 .sheet .stage{position:relative;margin:0 18px;border-radius:16px;background:radial-gradient(90% 80% at 50% 35%,#25302b 0%,var(--panel) 65%)}
 .sheet canvas{display:block;width:100%;height:min(46vh,340px);cursor:grab;touch-action:pan-y}
@@ -273,13 +273,15 @@ function paintCat(){if(!cat)return;const g=cat,n=itemsOf(g).length;[...views.key
   $('cCount').textContent=n+' item'+(n===1?'':'s');$('cImg').src='/handheld-'+g+'.webp';
   const box=$('cItems');box.innerHTML='';for(const it of itemsOf(g))box.append(tile(it,false))}
 function openCat(g,push){cat=g;paintCat();paintCats();const c=$('cpage');c.hidden=false;$('cScroll').scrollTop=0;requestAnimationFrame(()=>c.classList.add('on'));
-  if(push)history.pushState({cat:g},'','#'+g);setTimeout(()=>$('cBack').focus(),50)}
+  if(push)history.pushState({cat:g},'','#'+g);setTimeout(()=>$('cBack').focus({preventScroll:true}),50)}
 function closeCat(){cat='';const c=$('cpage');c.classList.remove('on');setTimeout(()=>{if(!cat)c.hidden=true},320);[...views.keys()].forEach(cv=>{if(cv.closest('#cpage'))views.delete(cv)});paintCats()}
 $('cBack').onclick=()=>{if(history.state&&history.state.cat)history.back();else{history.replaceState(null,'',location.pathname);closeCat()}};
 addEventListener('popstate',()=>{const g=(location.hash.slice(1)||'').toLowerCase();if(ORDER.includes(g))openCat(g,false);else if(cat)closeCat()});
 function render(){paintTop();paintFeat();paintCats();paintShelf();paintCat();if(open)paintItem()}
 /* ---- an item's page ---- */
-function openItem(it){open=it;confirmId='';msg='';err=false;yaw=0;paintItem();$('sheet').classList.add('on');$('sheet').querySelector('.sbody').scrollTop=0;setTimeout(()=>$('sBack').focus(),50)}
+function openItem(it){open=it;confirmId='';msg='';err=false;yaw=0;paintItem();$('sheet').classList.add('on');fixScroll();$('sheet').querySelector('.sbody').scrollTop=0;setTimeout(()=>{$('sBack').focus({preventScroll:true});fixScroll()},50);setTimeout(fixScroll,360)}
+// some browsers scroll a clipped container to reach a focused element in a sliding panel: undo that
+function fixScroll(){for(const el of [document.documentElement,document.body,document.querySelector('.app'),$('sheet'),$('cpage')])if(el){el.scrollTop=0;el.scrollLeft=0}}
 function closeItem(){open=null;$('sheet').classList.remove('on');[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)})}
 function paintItem(){const it=open;if(!it)return;paintTop();
   $('sRar').className='rar '+(it.soon?'soon':it.rarity);$('sRar').textContent=it.soon?'Coming soon':it.free?'Free':it.rarity;
