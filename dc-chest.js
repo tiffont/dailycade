@@ -26,7 +26,7 @@
   .dcch .x svg{width:18px;height:18px}
   .dcch .hd{position:relative;z-index:3;text-align:center;margin-top:calc(env(safe-area-inset-top,0px) + 64px);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
   .dcch .eb{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9deba8}
-  .dcch h2{margin:8px 0 0;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-weight:400;font-size:clamp(22px,7vw,30px);line-height:1.05;text-transform:uppercase;padding:0 56px}
+  .dcch h2{margin:8px 0 0;font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;letter-spacing:.01em;font-size:clamp(22px,7vw,30px);line-height:1.05;text-transform:uppercase;padding:0 56px}
   .dcch .sub{margin:8px 0 0;color:rgba(255,255,255,.62);font-size:15px}
   .dcch .stage{position:relative;z-index:2;width:min(360px,92vw);aspect-ratio:1;margin-top:6px;display:grid;place-items:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
   .dcch canvas{width:100%;height:100%;display:block;cursor:pointer;position:relative;z-index:2}
@@ -89,14 +89,15 @@
   .dcch.done .stage,.dcch.done .tap,.dcch.done .hd{display:none}
   .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
   .dcch .pt{display:none}
-  .dcch.done .pt{display:block;flex:none;width:calc(100% - 40px);max-width:440px;margin:calc(env(safe-area-inset-top,0px) + 22px) 0 0;padding:0 56px 0 0;text-align:left;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .pt,.dcch.rv h2{font-size:1.15rem;line-height:1.05}
+  .dcch.done .pt{display:block;flex:none;width:calc(100% - 40px);max-width:440px;margin:calc(env(safe-area-inset-top,0px) + 27px) 0 0;padding:0 56px 0 0;text-align:left;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:22px;padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
   .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcch .pg small{font-size:11px;color:rgba(255,255,255,.55);font-weight:700}.dcch .pg b{font:800 16px/1 "JetBrains Mono",ui-monospace,Menlo,monospace}
-  .dcch.rv .rvh{position:relative;z-index:3;width:100%;max-width:480px;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 8px}
+  .dcch.rv .rvh{position:relative;z-index:3;width:100%;max-width:480px;padding:calc(env(safe-area-inset-top,0px) + 19px) 20px 8px}
   .dcch.rv h2{padding:0;text-align:left}.dcch.rv .eb{text-align:left}
   .dcch.rv .chips{position:relative;z-index:3;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;padding:6px 20px 10px;scrollbar-width:none}
   .dcch.rv .chips::-webkit-scrollbar{display:none}
@@ -107,7 +108,9 @@
   .dcch .none{color:rgba(255,255,255,.65);font-size:15px;line-height:1.5}
   @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
   @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
-  let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
+  let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+    // the games' wide heading face (as on their How to play sheets)
+    if(!document.querySelector('link[href*="family=Archivo:wdth"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&display=swap';document.head.appendChild(l)}};
   const need3d=()=>window.DC3D?Promise.resolve():new Promise(r=>{const s=document.createElement('script');s.src='/dc-mini3d.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
 
   // the chest, built like the games' meshes: every surface is a grid of small panels (so it sorts cleanly and shows the
