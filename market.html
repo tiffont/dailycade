@@ -214,7 +214,9 @@ const all=()=>ORDER.flatMap(itemsOf);
 const owned=id=>id==='spiral-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
 const on=()=>!!(st&&st.on);
 // featured: the real items you don't own yet (priciest first), then the best examples
-const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x,y)=>y.price-x.price),soon=a.filter(i=>i.soon&&(i.rarity==='epic'||i.rarity==='legendary'));return [...real,...soon].slice(0,3)};
+const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x,y)=>y.price-x.price),soon=a.filter(i=>i.soon&&(i.rarity==='epic'||i.rarity==='legendary'));const rest=a.filter(i=>!real.includes(i)&&!soon.includes(i)),seen=new Set(),out=[];
+  for(const i of [...real,...soon,...rest]){if(out.length>=3)break;if(seen.has(i.game))continue;seen.add(i.game);out.push(i)}
+  return out}; // one item from each of three different games
 // the shelf under the categories: recently added across games, newest first (or one game's items)
 const shelf=()=>{if(cat)return itemsOf(cat);const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
 /* ---- drawing ---- */
