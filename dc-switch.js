@@ -52,14 +52,14 @@
   .dcsw-sc{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff} /* today's score */
   .dcsw-st svg{width:16px;height:16px}
   /* compact rows */
-  .dcsw-list{gap:8px}
-  .dcsw-row{padding:10px 12px 10px 10px;gap:12px}
+  .dcsw-list{gap:10px}
+  .dcsw-row{padding:16px 16px 16px 14px;gap:14px}
   .dcsw-ico{width:40px;height:40px}.dcsw-ico img{width:31px;top:4px}
   .dcsw-mid{gap:3px}
   .dcsw-play{flex:none;padding:6px 12px;border-radius:999px;background:#fff;color:#0d0d0d;font-size:.78rem;font-weight:800}
   .dcsw-row.here .dcsw-play{background:rgba(255,255,255,.14);color:#fff}
   /* tokens and the market, like the account menu's card */
-  #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#f4f4f2;color:#0d0d0d}
+  #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#dfe1df;color:#0d0d0d}
   #gamesm .gtok[hidden]{display:none}
   #gamesm .gtok svg.gcoin{width:38px;height:38px;flex:none}
   #gamesm .gtok .gtt{display:flex;flex-direction:column;gap:2px;line-height:1.1;min-width:0}
