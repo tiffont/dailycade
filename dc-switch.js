@@ -15,7 +15,7 @@
   const NEW=['trace','spiral','frames','rings']; // the newest games: tagged "New" for each player until they've played it
   const tried=id=>{const s=st(id);if((s.best||0)>0||s.today)return true;try{return localStorage.getItem('dc.coach.'+id)==='1'}catch(e){return false}}; // finished a daily, or started a game (the guided round is seen on the first play)
   const HERE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
-  const DF=HERE==='dropface'; // Dropface's pages use their own modal markup
+  const DF=HERE==='dropface',MK=HERE==='market'; // Dropface's pages use their own modal markup
   const hidden=()=>{try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'null');if(Array.isArray(h))return h}catch(e){}return['spiral','frames','rings']};
   const live=()=>{const h=hidden();return ALL.filter(([id])=>id===HERE||!h.includes(id))};
   const st=id=>{try{return window.DCStreak?DCStreak.get(id):{}}catch(e){return{}}};
@@ -56,23 +56,36 @@
   .dcsw-row{padding:10px 12px 10px 10px;gap:12px}
   .dcsw-ico{width:40px;height:40px}.dcsw-ico img{width:31px;top:4px}
   .dcsw-mid{gap:3px}
-  .dcsw-here{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:system-ui,sans-serif;font-stretch:100%;font-size:.62rem;font-weight:800;letter-spacing:.04em}
   .dcsw-play{flex:none;padding:6px 12px;border-radius:999px;background:#fff;color:#0d0d0d;font-size:.78rem;font-weight:800}
   .dcsw-row.here .dcsw-play{background:rgba(255,255,255,.14);color:#fff}
-  /* where else to go: two tiles at the bottom */
-  #gamesm .gnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  #gamesm .gnav.one{grid-template-columns:1fr}
-  #gamesm .gtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#fff;color:#0d0d0d;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-  #gamesm .gtile[hidden]{display:none}
-  #gamesm .gtile:active{transform:scale(.98)}
-  #gamesm .gtile.dark{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-  #gamesm .gtile .gi{width:34px;height:34px;flex:none;display:grid;place-items:center}
-  #gamesm .gtile .gi svg{width:22px;height:28px}
-  #gamesm .gtile .gi svg.gcoin{width:34px;height:34px}
-  #gamesm .gtile span.gt{display:flex;flex-direction:column;gap:2px;min-width:0}
-  #gamesm .gtile b{font-weight:800;font-size:.95rem;line-height:1.1}
-  #gamesm .gtile small{font-size:.78rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #gamesm .gtile:focus-visible{outline:2px solid #9deba8;outline-offset:2px}
+  /* tokens and the market, like the account menu's card */
+  #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#f4f4f2;color:#0d0d0d}
+  #gamesm .gtok[hidden]{display:none}
+  #gamesm .gtok svg.gcoin{width:38px;height:38px;flex:none}
+  #gamesm .gtok .gtt{display:flex;flex-direction:column;gap:2px;line-height:1.1;min-width:0}
+  #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:#4a4f4d;font-size:13px}
+  #gamesm .gtok .gtn b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
+  #gamesm .gtok small{font-size:12.5px;color:#666}
+  #gamesm .gtok button{all:unset;cursor:pointer;margin-left:auto;flex:none;white-space:nowrap;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
+  #gamesm .gtok button.gold{background:#f2b632;color:#3a2600}
+  #gamesm .gtok button svg{width:14px;height:14px}
+  #gamesm .gtok button:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+  #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+  #gamesm .ghome svg{width:17px;height:22px}
+  /* on the market page, which has none of the games' own sheet styles */
+  #gamesm.mk{border:0;padding:0;color:var(--fg);background:var(--bg);border-radius:12px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  #gamesm.mk::backdrop{background:rgba(0,0,0,.65)}
+  #gamesm.mk .shead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:16px 16px 10px 24px;background:var(--bg)}
+  #gamesm.mk .shead h2{flex:1;min-width:0;margin:0;font:400 1.15rem/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+  #gamesm.mk .sbtn{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:#1c1c1c;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+  #gamesm.mk .sbtn svg{width:22px;height:22px}
+  #gamesm.mk .sbody{display:flex;flex-direction:column;gap:28px;padding:20px 24px 24px}
+  #gamesm.mk .ghome{width:100%;height:60px;border:0;border-radius:6px;background:#fff;color:#0b0b0b;font:600 1.05rem/1 var(--font-body);box-shadow:0 4px 0 #9a9a9a;cursor:pointer}
+  #gamesm.mk .ghome:active{transform:translateY(3px);box-shadow:0 1px 0 #9a9a9a}
+  @keyframes dcswUp{from{transform:translateY(100%)}to{transform:none}}@keyframes dcswDown{to{transform:translateY(100%)}}
+  @media (max-width:600px){#gamesm.mk{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
+    #gamesm.mk .shead{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}#gamesm.mk .sbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+    #gamesm.mk[open]{animation:dcswUp .32s cubic-bezier(.2,.8,.2,1)}#gamesm.mk[open].closing{animation:dcswDown .26s cubic-bezier(.4,0,1,1) forwards}}
   /* Dropface's version: same spacing as the other games' pages, and the list scrolls under a fixed header */
   #gamesm.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
   #gamesm.dfm .x svg{width:20px;height:20px}
@@ -91,7 +104,7 @@
     el.addEventListener('click',e=>{e.preventDefault();onGo(id)});
     const streak=s.cur?(s.cur===1?'1-day streak':s.cur+'-day streak'):s.best?'Best streak '+s.best:'No streak yet'; // every row shows the streak, like the homepage's
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
-      +'<span class="dcsw-mid"><b>'+name+(here?'<span class="dcsw-here">PLAYING</span>':NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
+      +'<span class="dcsw-mid"><b>'+name+(!here&&NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
       +'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span></span>'
       +(s.today?'<span class="dcsw-st done"><span class="dcsw-sc">'+(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+'</span></span>':'<span class="dcsw-play">'+(here?'Keep playing':'Play')+'</span>');
     return el;
@@ -107,22 +120,26 @@
   function build(){
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
-    const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><nav class="gnav" id="gmNav" aria-label="More of Dailycade"><button class="gtile" type="button" id="gmMkt" hidden><span class="gi">'+COIN+'</span><span class="gt"><b>Market</b><small id="gmBal">Spend your tokens</small></span></button><button class="gtile dark" type="button" id="gmHome"><span class="gi">'+MARK()+'</span><span class="gt"><b>Dailycade</b><small>Home page</small></span></button></nav>';
+    const body='<div class="gtok" id="gmTok" hidden></div><p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
     if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
     d.querySelector('#gmHome').onclick=()=>{track('switch_home');d.close();go('/')};
-    d.querySelector('#gmMkt').onclick=()=>{track('switch_market');d.close();try{sessionStorage.setItem('dc.crton','1')}catch(e){}go('/market')};
+    d.querySelector('#gmTok').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.close();
+      if(b.dataset.a==='chest'){window.DCTokens&&DCTokens.openChest();return}track('switch_market');try{sessionStorage.setItem('dc.crton','1')}catch(e){}go('/market')});
     return dlg=d;
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
     d.querySelector('#gmLeft').innerHTML=(!done?'<span><b>'+L.length+' daily challenges</b> today</span>':left?'<span><b>'+done+' of '+L.length+'</b> daily challenges done today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>') /* what's done, like the bar */
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
-    {const T=window.DCTokens,on=!!(T&&T.on&&T.on()),s=on&&T.state&&T.state(),m=d.querySelector('#gmMkt');m.hidden=!on;d.querySelector('#gmNav').classList.toggle('one',!on);
-      d.querySelector('#gmBal').textContent=s&&!s.guest&&s.balance!=null?Number(s.balance).toLocaleString('en-US')+' tokens':'Spend your tokens'}
+    {const T=window.DCTokens,on=!MK&&!!(T&&T.on&&T.on()),t=d.querySelector('#gmTok');t.hidden=!on;
+      if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest()),ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+        t.innerHTML=COIN+(s.guest||s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Market</span><small>Earn tokens daily</small></span>'
+          :'<span class="gtt"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
+          +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'<button type="button" data-a="market">Go to market'+ARR+'</button>')}}
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
