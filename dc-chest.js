@@ -174,10 +174,8 @@
   const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
-    const pg=c.perGame||{},games=Object.keys(pg);
     let h=`<div class="rt">${esc(day(c))}</div>
       <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
-    if(games.length)h+=`<div class="ln"><div class="kv" style="padding-bottom:4px"><span>Percentile in each game</span></div></div><div class="ln pg">${games.map(g=>`<span><small>${esc(GN[g]||g)}</small><b>${fmt(Math.round(pg[g]))}</b></span>`).join('')}</div>`;
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
       <div class="ln">${dist(P,rank,T)}</div>`;
     h+=`<div class="ln al">`+[['Finished every daily',c.base],T&&c.tierBonus?[T[1]+' bonus',c.tierBonus]:null,c.streakBonus?[c.streak+'-day streak',c.streakBonus]:null,...(gifts||[])]
@@ -185,11 +183,11 @@
     return h}
   const reveal=ro=>{const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:220)))};
   // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
-  function dist(P,rank,T){const N=Math.min(P,40),me=Math.min(N-1,Math.floor((rank-1)/P*N));
+  function dist(P,rank,T){const N=40;let myPct=(rank-.5)/P*100;if(T)myPct=Math.min(myPct,T[2]*.9); // the tier decides the zone (small days round oddly)
+    const me=Math.min(N-1,Math.floor(myPct/100*N)); // always 40 bars: the same chart however many played
     const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(255,255,255,.22)'};
     let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
     const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Finished',100,'rgba(255,255,255,.3)']];let prev=0,z='';
-    const myPct=(rank-.5)/P*100;
     for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`}prev=s[1]}
     return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
       <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
