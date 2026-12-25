@@ -23,7 +23,7 @@
 .dchub *{box-sizing:border-box}
 .dchub .hw{display:grid;grid-template-columns:240px 1fr;height:100%}
 .dchub .hs{background:var(--h-side);border-right:1px solid var(--h-line);padding:32px 22px;display:flex;flex-direction:column;gap:4px}
-.dchub .hs h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+.dchub .hs h2{margin:0 0 22px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
 .dchub .hs .em{font-size:13px;color:var(--h-muted);margin:6px 0 22px;overflow-wrap:anywhere}
 .dchub .hs button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--h-muted)}
 .dchub .hs button:hover{color:var(--h-ink)}
@@ -58,6 +58,35 @@
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
 .dchub .ro1{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
 .dchub .ro1>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:17px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
+.dchub .rodays{display:flex;gap:8px;overflow-x:auto;margin:4px -2px 18px;padding:2px;scrollbar-width:none}
+.dchub .rodays::-webkit-scrollbar{display:none}
+.dchub .rodays button{all:unset;flex:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 13px;border-radius:10px;background:var(--h-card);color:var(--h-muted);font-size:13px;font-weight:700;line-height:1.1}
+.dchub .rodays button small{font-size:11.5px;color:#2f9a48}
+.dchub .rodays button[aria-selected="true"]{background:var(--h-ink);color:var(--h-bg)}
+.dchub.dark .rodays button small{color:#9deba8}.dchub.dark .rodays button[aria-selected="true"] small{color:#2f7a3d}
+.dchub .rowin{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px;border-radius:16px;background:var(--h-card);margin-bottom:18px}
+.dchub .ronum{display:flex;align-items:center;gap:10px}.dchub .ronum b{font:400 48px/1 "Archivo Black","Arial Black",system-ui,sans-serif}
+.dchub .roc svg{width:46px;height:46px;display:block}
+.dchub .rostamp{display:inline-block;padding:5px 12px;border-radius:8px;border:3px solid currentColor;font:400 17px/1 "Archivo Black","Arial Black",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-5deg)}
+.dchub .rolines .ln{opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}.dchub .rolines .ln.on{opacity:1;transform:none}
+.dchub .rolines .rt{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2f9a48;margin-bottom:8px}
+.dchub.dark .rolines .rt{color:#9deba8}
+.dchub .rolines .rt::after{content:"";flex:1;height:1px;background:rgba(127,127,127,.25)}
+.dchub .rolines .kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;color:var(--h-muted)}
+.dchub .rolines .kv b{color:var(--h-ink);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;display:inline-flex;align-items:center;gap:6px}
+.dchub .rolines .kv b svg{width:18px;height:18px}
+.dchub .rolines .bar{height:8px;border-radius:4px;background:rgba(127,127,127,.18);overflow:hidden;margin:2px 0 8px}
+.dchub .rolines .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#9deba8,#f2c14e,#ff8ad8,#c49bff,#7cc8ff);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.dchub .rolines .dist{position:relative;display:flex;align-items:flex-end;gap:3px;height:64px;margin:8px 0 4px}
+.dchub .rolines .dist i{flex:1;border-radius:3px 3px 0 0;background:var(--c);opacity:.5;transform-origin:bottom;transform:scaleY(0);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.dchub .rolines .dist i.me{opacity:1;box-shadow:0 0 0 2px var(--h-ink)}
+.dchub .rolines .dist.on i{transform:none}
+.dchub .rolines .you{position:absolute;bottom:72px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--h-ink);color:var(--h-bg);padding:3px 7px;border-radius:6px;white-space:nowrap}
+.dchub .rolines .zones{display:flex;gap:3px;margin:0 0 6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--h-muted)}
+.dchub .rolines .zones span{border-top:2px solid var(--c);padding-top:4px;white-space:nowrap;min-width:0}.dchub .rolines .zones span.me{color:var(--h-ink)}
+.dchub .rolines .al{margin-top:10px;border-radius:12px;background:var(--h-card);padding:4px 14px}
+.dchub .rolines .al .kv+.kv{border-top:1px solid rgba(127,127,127,.18)}
+.dchub .rolines .al .tot{color:var(--h-ink);font-weight:800}.dchub .rolines .al .tot b{font-size:19px}
 .dchub .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dchub .gc{padding:18px;border-radius:14px;background:var(--h-card);display:flex;flex-direction:column;gap:12px}
 .dchub .gc .gh{display:flex;align-items:center;gap:12px}
@@ -102,7 +131,7 @@
   .dchub{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
   .dchub .hw{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .dchub .hs{padding:18px 18px 10px;border-right:0;border-bottom:1px solid var(--h-line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
-  .dchub .hs h2{font-size:22px;width:100%;padding-right:48px}.dchub .hs .em{width:100%;margin:0 0 6px}
+  .dchub .hs h2{font-size:22px;width:100%;padding-right:48px;margin:0 0 6px}.dchub .hs .em{width:100%;margin:0 0 6px}
   .dchub .hm{padding:22px 18px 30px}.dchub .hx{top:14px;right:14px}
   .dchub .kpis{grid-template-columns:repeat(2,1fr)}.dchub .kpi b{font-size:32px}
   .dchub .hgrid{grid-template-columns:1fr}
@@ -120,13 +149,14 @@
   function shell(){const w=who();
     const hi=w.u?(w.ini||w.name.split(' ')[0]):'there';
     dlg.className='dchub'+(isDark()?' dark':'');
-    dlg.innerHTML=`<div class="hw"><aside class="hs"><h2>Hi, ${esc(hi)}</h2><p class="em">${w.u?esc(w.u.email||''):'Playing as a guest'}</p>
-      <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Settings</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button></aside>
+    const T=window.DCTokens,tk=!!(T&&T.on&&T.on());
+    dlg.innerHTML=`<div class="hw"><aside class="hs"><h2>Settings</h2>
+      <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Account</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button>${tk?`<button type="button" data-t="readout" ${tab==='readout'?'aria-current="page"':''}>Readout</button>`:''}</aside>
       <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
     dlg.querySelector('[data-x]').onclick=()=>dlg.close();
     dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   }
-  function render(){shell();clearInterval(timer);(tab==='settings'?settings:statsView)(dlg.querySelector('#hubBody'))}
+  function render(){shell();clearInterval(timer);(tab==='settings'?settings:tab==='readout'?readoutView:statsView)(dlg.querySelector('#hubBody'))}
 
   /* ---- stats ---- */
   async function loadStats(){try{const r=await sb.rpc('my_stats',{p_scope:SCOPE});if(!r.error)stats=r.data||{}}catch(e){}}
@@ -143,23 +173,31 @@
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
-      ${toks!=null?'<div id="hRo"></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
-    // the latest chest's readout
-    if(toks!=null&&T.readouts)T.readouts().then(list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
-      const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
-      box.innerHTML=`<p class="lbl">Latest readout</p><div class="ro1">${c?`<div><b>+${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))} · ${c.rank&&c.players?'#'+fmt(c.rank)+' of '+fmt(c.players):''}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></div>`
-        :`<div><b>No readouts yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></div>`}${c?`<button class="cta soft" type="button" id="hRoBtn">See readout${CHEV}</button>`:''}</div>`;
-      const b=box.querySelector('#hRoBtn');if(b)b.onclick=()=>{const d=el.closest('dialog');if(d)d.close();T.openReadouts()}});
   }
 
   /* ---- settings ---- */
+  /* ---- readout: the latest chest's readout, with earlier days in a row of dates ---- */
+  let roList=null,roI=0;
+  function readoutView(el){const T=window.DCTokens;
+    el.innerHTML=`<h1>Daily Readout</h1><div class="hro" id="hRo"><p class="note">Loading…</p></div>`;
+    if(!who().u){el.querySelector('#hRo').innerHTML=`<p class="note">Sign in and finish every daily challenge to get a chest each morning. Its readout shows up here.</p>`;return}
+    Promise.all([T.loadChest(),roList?Promise.resolve(roList):T.readouts()]).then(([ok,list])=>{roList=list;const box=el.querySelector('#hRo');if(!box||!ok)return;
+      if(!list.length){box.innerHTML=`<p class="note">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;return}
+      const paint=i=>{roI=i;const c=list[i],C=window.DCChest,t=C.tierOf(c),COIN=T.coin();
+        box.innerHTML=(list.length>1?`<div class="rodays" role="tablist" aria-label="Days">${list.map((d,k)=>`<button type="button" role="tab" data-i="${k}" aria-selected="${k===i}">${esc(new Date(d.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}<small>+${fmt(d.tokens)}</small></button>`).join('')}</div>`:'')
+          +`<div class="rowin"><div class="ronum"><span class="roc">${COIN}</span><b>${fmt(c.tokens)}</b></div>${t?`<span class="rostamp" style="color:${t[3]}">${t[1]}</span>`:'<span class="rostamp" style="color:#2f9a48">Every daily done</span>'}</div>`
+          +`<div class="rolines">${C.lines(c,[],c.tokens,COIN)}</div>`;
+        C.reveal(box.querySelector('.rolines'));
+        box.querySelectorAll('.rodays button').forEach(b=>b.onclick=()=>paint(+b.dataset.i))};
+      paint(Math.min(roI,list.length-1))})}
+
   function settings(el){
     const w=who(),A=window.DCAccount,dark=isDark();
     const emos=(A&&A.emojis)||[];
     const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
-    el.innerHTML=`<h1>Settings</h1>
+    el.innerHTML=`<h1>Account</h1>
       <p class="lbl">Preferences</p>
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
@@ -191,7 +229,7 @@
     el.querySelector('#hPriv').onclick=()=>dlg.close();
   }
 
-  function open(t){ensure();tab=t==='settings'?'settings':'stats';render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  function open(t){ensure();tab=t==='settings'||t==='readout'?t:'stats';roList=null;render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
     if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}
   window.DCHub={open};
 })();

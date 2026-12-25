@@ -134,7 +134,7 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=17';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=19';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
   function chestGifts(){const g=[];if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
   function chestView(){needChest().then(ok=>{if(!ok)return chestSheet();const ch=(st&&st.chests)||[];
     DCChest.show({chests:ch,gifts:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
@@ -260,7 +260,7 @@
     if(st.guest&&st.would&&st.would.tokens>0){const k='dc.tk.seen.'+st.would.date;try{if(sessionStorage.getItem(k)||LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}guestView()}
   }
 
-  window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,openChest:()=>{if(st&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0)),on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
+  window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0)),on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
 
   let lastUid=null,shown=false;
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
