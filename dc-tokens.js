@@ -134,7 +134,7 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=15';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=16';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
   function chestGifts(){const g=[];if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
   function chestView(){needChest().then(ok=>{if(!ok)return chestSheet();const ch=(st&&st.chests)||[];
     DCChest.show({chests:ch,gifts:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
@@ -146,7 +146,7 @@
   // past readouts (opened chests, newest first)
   async function readouts(){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
     if(error)throw error;return (data||[]).map(r=>Object.assign({},r.contents||{},{date:r.play_date,tokens:r.tokens}))}catch(e){return []}}
-  function openReadouts(){Promise.all([needChest(),readouts()]).then(([ok,list])=>{if(ok)DCChest.history(list,{coin:COIN})})}
+  function openReadouts(){Promise.all([needChest(),readouts()]).then(([ok,list])=>{if(ok)DCChest.history(list,{coin:COIN,onMarket:()=>openMarket()})})}
   function chestSheet(){
     const ch=(st&&st.chests)||[], gifts=[];
     if(st&&st.welcome>0)gifts.push(['Welcome gift',st.welcome]);

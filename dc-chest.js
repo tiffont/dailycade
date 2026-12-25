@@ -192,19 +192,19 @@
     return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
       <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
   // past readouts: newest first, a chip per day
-  function history(list,o){style();o=o||{};const COIN=o.coin||'';
-    const el=document.createElement('div');el.className='dcch in rv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
+  // the latest readout again: the same page as right after the chest opened (title, amount and tier, readout, buttons)
+  function history(list,o){style();o=o||{};const COIN=o.coin||'',c=list[0];
+    const el=document.createElement('div');el.className='dcch in done';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><h2>Daily Readout</h2></div>
-      ${list.length>1?`<div class="chips" role="tablist">${list.map((c,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}<small>+${fmt(c.tokens)}</small></button>`).join('')}</div>`:''}
-      <div class="ro on"></div>`;
-    document.body.appendChild(el);const ro=el.querySelector('.ro');
-    const paint=i=>{const c=list[i];ro.innerHTML=c?lines(c,[],c.tokens,COIN):`<div class="rt">Your chests</div><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;
-      ro.innerHTML+=`<div class="ln bt"><button class="s" type="button" data-d>Close</button></div>`;ro.querySelector('[data-d]').onclick=close;ro.scrollTop=0;reveal(ro);
-      el.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.i===i)))};
-    el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>paint(+b.dataset.i));
+    const T=c&&tierOf(c);
+    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Readout</h2>`+(c?
+      `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
+       <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
+      :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
+    document.body.appendChild(el);const ro=el.querySelector('.ro');reveal(ro);
     const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
-    el.querySelector('.x').onclick=close;paint(0);return {close}}
+    el.querySelector('.x').onclick=close;ro.querySelector('[data-d]').onclick=close;
+    const m=ro.querySelector('[data-m]');if(m)m.onclick=()=>{close();o.onMarket&&o.onMarket()};return {close}}
   function show(o){
     style();
     const chests=o.chests||[],gifts=o.gifts||[],one=chests.length===1?chests[0]:null;
