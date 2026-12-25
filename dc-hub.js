@@ -60,7 +60,7 @@
 .dchub .cta svg{width:14px;height:14px}
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
 .dchub .ro1{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
-.dchub .ro1:disabled{cursor:default}.dchub .ro1:focus-visible{outline:2px solid var(--h-ink);outline-offset:2px}
+.dchub .ro1:disabled{cursor:default}.dchub .ro1.ph{height:76px;cursor:default}.dchub .ro1:focus-visible{outline:2px solid var(--h-ink);outline-offset:2px}
 .dchub .ro1 .roc svg{width:40px;height:40px}
 .dchub .ro1 .rot{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:16px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
 .dchub .ro1 .cta{flex:none}
@@ -145,7 +145,7 @@
   .dchub .hgrid{grid-template-columns:1fr}
   .dchub .htimer{width:100%}.dchub .htimer span{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.dchub .htimer small{font-size:14px}.dchub .htimer svg{width:28px;height:28px}
 }`;
-  let dlg=null, tab='stats', timer=null, stats=null;
+  let dlg=null, tab='stats', timer=null, stats=null, roCache=null, roReq=null;
   const isDark=()=>document.documentElement.dataset.theme==='dark';
   function ensure(){if(dlg)return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     dlg=document.createElement('dialog');dlg.className='dchub';dlg.setAttribute('aria-label','Your stats and settings');document.body.appendChild(dlg);
@@ -186,15 +186,17 @@
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
-      ${toks!=null&&who().u?'<div id="hRo"></div>':''}
+      ${toks!=null&&who().u?'<div id="hRo"><p class="lbl">Daily Readout</p><div class="ro1 ph" aria-hidden="true"></div></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
     // the latest chest's readout: tap to open the Daily Readout
-    if(el.querySelector('#hRo')&&T&&T.readouts)T.readouts().then(list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
+    // fetched once per opening and kept, so tab switches and the stats refresh don't make it pop in again
+    const fill=list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
       const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
       box.innerHTML=`<p class="lbl">Daily Readout</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<span class="roc">${T.coin()}</span><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">View${CHEV}</span>`
         :`<span class="rot"><b>No readout yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></span>`}</button>`;
-      const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()}});
+      const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()}};
+    if(el.querySelector('#hRo')&&T&&T.readouts){if(roCache)fill(roCache);else{(roReq=roReq||T.readouts()).then(l=>{roCache=l;fill(l)})}}
   }
 
   /* ---- settings ---- */
@@ -234,7 +236,7 @@
     el.querySelector('#hPriv').onclick=()=>dlg.close();
   }
 
-  function open(t){ensure();tab=t==='settings'?'settings':'stats';roList=null;render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  function open(t){ensure();tab=t==='settings'?'settings':'stats';roCache=null;roReq=null;render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
     if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}
   window.DCHub={open};
 })();
