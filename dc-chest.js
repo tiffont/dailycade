@@ -85,6 +85,18 @@
   .dcch .err{color:#ff7b7f;text-align:center;font-size:14px;margin-top:10px}
   .dcch.open .hd{opacity:0;transform:translateY(-30px)}
   .dcch.done .stage{transform:translateY(-10%) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
+  .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .dcch .pg small{font-size:11px;color:rgba(255,255,255,.55);font-weight:700}.dcch .pg b{font:800 16px/1 "JetBrains Mono",ui-monospace,Menlo,monospace}
+  .dcch.rv .rvh{position:relative;z-index:3;width:100%;max-width:480px;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 8px}
+  .dcch.rv h2{padding:0;text-align:left}.dcch.rv .eb{text-align:left}
+  .dcch.rv .chips{position:relative;z-index:3;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;padding:6px 20px 10px;scrollbar-width:none}
+  .dcch.rv .chips::-webkit-scrollbar{display:none}
+  .dcch.rv .chips button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);font:700 13px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
+  .dcch.rv .chips button small{font-size:11.5px;color:#9deba8}
+  .dcch.rv .chips button[aria-selected="true"]{background:#fff;color:#0d0d0d}.dcch.rv .chips button[aria-selected="true"] small{color:#2f7a3d}
+  .dcch.rv .ro{position:relative;transform:none;flex:1;width:100%;max-height:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:10px}
+  .dcch .none{color:rgba(255,255,255,.65);font-size:15px;line-height:1.5}
   @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
   @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
@@ -103,13 +115,49 @@
     for(const f of L)out.push({...f,p:f.p.map(([x,y,z])=>{const dz=z-hz;return [x,y*c-dz*s,hz+y*s+dz*c]})});
     return out}
 
+  const tierOf=c=>TIERS.find(t=>t[0]===(c&&c.tier));
+  const day=c=>new Date((c.date||c.play_date)+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
+  // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
+  function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
+    const pg=c.perGame||{},games=Object.keys(pg);
+    let h=`<div class="rt">Readout · ${esc(day(c))}</div>
+      <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
+    if(games.length)h+=`<div class="ln"><div class="kv" style="padding-bottom:4px"><span>Percentile in each game</span></div></div><div class="ln pg">${games.map(g=>`<span><small>${esc(GN[g]||g)}</small><b>${fmt(Math.round(pg[g]))}</b></span>`).join('')}</div>`;
+    h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
+      <div class="ln">${dist(P,rank,T)}</div>`;
+    h+=`<div class="ln al">`+[['Finished every daily',c.base],T&&c.tierBonus?[T[1]+' bonus',c.tierBonus]:null,c.streakBonus?[c.streak+'-day streak',c.streakBonus]:null,...(gifts||[])]
+      .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum!=null?sum:c.tokens)}</b></div></div>`;
+    return h}
+  const reveal=ro=>{const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:220)))};
+  // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
+  function dist(P,rank,T){const N=Math.min(P,40),me=Math.min(N-1,Math.floor((rank-1)/P*N));
+    const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(255,255,255,.22)'};
+    let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
+    const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Finished',100,'rgba(255,255,255,.3)']];let prev=0,z='';
+    const myPct=(rank-.5)/P*100;
+    for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`}prev=s[1]}
+    return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
+      <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
+  // past readouts: newest first, a chip per day
+  function history(list,o){style();o=o||{};const COIN=o.coin||'';
+    const el=document.createElement('div');el.className='dcch in rv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Readouts');
+    const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><div class="eb">Your chests</div><h2>Readouts</h2></div>
+      ${list.length>1?`<div class="chips" role="tablist">${list.map((c,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}<small>+${fmt(c.tokens)}</small></button>`).join('')}</div>`:''}
+      <div class="ro on"></div>`;
+    document.body.appendChild(el);const ro=el.querySelector('.ro');
+    const paint=i=>{const c=list[i];ro.innerHTML=c?lines(c,[],c.tokens,COIN):`<div class="rt">Readout</div><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;
+      ro.innerHTML+=`<div class="ln bt"><button class="g" type="button" data-d>Close</button></div>`;ro.querySelector('[data-d]').onclick=close;ro.scrollTop=0;reveal(ro);
+      el.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.i===i)))};
+    el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>paint(+b.dataset.i));
+    const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+    el.querySelector('.x').onclick=close;paint(0);return {close}}
   function show(o){
     style();
     const chests=o.chests||[],gifts=o.gifts||[],one=chests.length===1?chests[0]:null;
     const sum=chests.reduce((a,c)=>a+(c.tokens||0),0)+gifts.reduce((a,g)=>a+(g[1]||0),0);
-    const tierOf=c=>TIERS.find(t=>t[0]===(c&&c.tier));
     const T=one&&tierOf(one);
-    const day=c=>new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
     const COIN=o.coin||'';
     const el=document.createElement('div');el.className='dcch in';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Your chest');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -163,31 +211,14 @@
           if(p.y<H+60){alive++;p.e.style.opacity=1;p.e.style.transform=`translate(${p.x-17}px,${p.y-17}px) rotate(${p.r}deg) scale(${p.s})`}else p.e.remove()}
         if(alive&&!still)requestAnimationFrame(tick);else box.innerHTML=''};requestAnimationFrame(tick)}
     function readout(){el.classList.add('done');const win=el.querySelector('.win');win.style.transition='top .6s cubic-bezier(.2,.8,.2,1)';win.style.top=(parseFloat(win.style.top)-40)+'px';
-      const ro=el.querySelector('.ro');let h='';
-      if(one){const pct=one.maxTotal?Math.min(100,one.total/one.maxTotal*100):0,P=one.players||1,rank=one.rank||Math.max(1,Math.round((one.topPct||100)/100*P));
-        h+=`<div class="rt">Readout · ${esc(day(one))}</div>
-          <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(one.total*10)/10)} / ${fmt(one.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>
-          <div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
-          <div class="ln">${dist(P,rank)}</div>`;
-        h+=`<div class="ln al">`+[['Finished every daily',one.base],T&&one.tierBonus?[T[1]+' bonus',one.tierBonus]:null,one.streakBonus?[one.streak+'-day streak',one.streakBonus]:null,...gifts]
-          .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
-      }else{h+=`<div class="rt">Readout</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`}
+      const ro=el.querySelector('.ro');
+      let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Readout</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
       h+=`<div class="ln"><div class="kv"><span>Your tokens now</span><b class="nb">${fmt(newBal!=null?newBal:(o.balance||0)+sum)}</b></div></div>
         <div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="g" type="button" data-d>Done</button></div>`;
-      ro.innerHTML=h;ro.classList.add('on');
-      const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:260)));
+      ro.innerHTML=h;ro.classList.add('on');reveal(ro);
       ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
-    // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
-    function dist(P,rank){const N=Math.min(P,40),me=Math.min(N-1,Math.floor((rank-1)/P*N));
-      const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(255,255,255,.22)'};
-      let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
-      const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Finished',100,'rgba(255,255,255,.3)']];let prev=0,z='';
-      const myPct=(rank-.5)/P*100;
-      for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`};prev=s[1]}
-      return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
-        <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
     return {close};
   }
-  window.DCChest={show};
+  window.DCChest={show,history};
 })();

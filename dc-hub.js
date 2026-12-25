@@ -56,6 +56,8 @@
 .dchub .cta{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:var(--h-ink);color:var(--h-bg);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}
 .dchub .cta svg{width:14px;height:14px}
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
+.dchub .ro1{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
+.dchub .ro1>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:17px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
 .dchub .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dchub .gc{padding:18px;border-radius:14px;background:var(--h-card);display:flex;flex-direction:column;gap:12px}
 .dchub .gc .gh{display:flex;align-items:center;gap:12px}
@@ -141,8 +143,15 @@
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
+      ${toks!=null?'<div id="hRo"></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
+    // the latest chest's readout
+    if(toks!=null&&T.readouts)T.readouts().then(list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
+      const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
+      box.innerHTML=`<p class="lbl">Latest readout</p><div class="ro1">${c?`<div><b>+${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))} · ${c.rank&&c.players?'#'+fmt(c.rank)+' of '+fmt(c.players):''}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></div>`
+        :`<div><b>No readouts yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></div>`}${c?`<button class="cta soft" type="button" id="hRoBtn">See readout${CHEV}</button>`:''}</div>`;
+      const b=box.querySelector('#hRoBtn');if(b)b.onclick=()=>{const d=el.closest('dialog');if(d)d.close();T.openReadouts()}});
   }
 
   /* ---- settings ---- */
