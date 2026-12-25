@@ -197,10 +197,10 @@
   // past readouts: newest first, a chip per day
   // the latest readout again: the same page as right after the chest opened (title, amount and tier, readout, buttons)
   function history(list,o){style();o=o||{};const COIN=o.coin||'',c=list[0];
-    const el=document.createElement('div');el.className='dcch in done sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
+    const el=document.createElement('div');el.className='dcch in done sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Chest');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const T=c&&tierOf(c);
-    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Readout</h2>`+(c?
+    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Chest</h2>`+(c?
       `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
@@ -222,7 +222,7 @@
       <div class="stage"><div class="rays"></div><div class="halo"></div><canvas aria-label="Tap the chest to open it" role="button" tabindex="0"></canvas></div>
       <div class="tap">Tap to open</div>
       <div class="coins"></div>
-      <h2 class="pt">Daily Readout</h2>
+      <h2 class="pt">Daily Chest</h2>
       <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
       <div class="ro" aria-live="polite"></div>`;
     document.body.appendChild(el);
@@ -275,5 +275,8 @@
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
     return {close};
   }
-  window.DCChest={show,history,lines,reveal,tierOf};
+  // a small closed chest, drawn in the games' 3D, for cards (canvas sized by CSS)
+  function icon(cv){need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
+    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);DC3D.draw(cx,chestMesh(0),{w:r.width,h:r.height,yaw:-.55,pitch:.42,scale:2.35,dist:4,la:.18,lw:.4})})}
+  window.DCChest={show,history,lines,reveal,tierOf,icon};
 })();

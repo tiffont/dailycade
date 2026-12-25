@@ -61,7 +61,7 @@
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
 .dchub .ro1{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
 .dchub .ro1:disabled{cursor:default}.dchub .ro1.ph{height:76px;cursor:default}.dchub .ro1:focus-visible{outline:2px solid var(--h-ink);outline-offset:2px}
-.dchub .ro1 .roc svg{width:40px;height:40px}
+.dchub .ro1 .rochest{width:48px;height:44px;flex:none}
 .dchub .ro1 .rot{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:16px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
 .dchub .ro1 .cta{flex:none}
 .dchub .rodays{display:flex;gap:8px;overflow-x:auto;margin:4px -2px 18px;padding:2px;scrollbar-width:none}
@@ -186,16 +186,17 @@
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
-      ${toks!=null&&who().u?'<div id="hRo"><p class="lbl">Daily Readout</p><div class="ro1 ph" aria-hidden="true"></div></div>':''}
+      ${toks!=null&&who().u?'<div id="hRo"><p class="lbl">Daily Chest</p><div class="ro1 ph" aria-hidden="true"></div></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
-    // the latest chest's readout: tap to open the Daily Readout
+    // the latest chest's readout: tap to open the Daily Chest
     // fetched once per opening and kept, so tab switches and the stats refresh don't make it pop in again
     const fill=list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
       const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
-      box.innerHTML=`<p class="lbl">Daily Readout</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<span class="roc">${T.coin()}</span><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">View${CHEV}</span>`
+      box.innerHTML=`<p class="lbl">Daily Chest</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<canvas class="rochest" aria-hidden="true"></canvas><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">View${CHEV}</span>`
         :`<span class="rot"><b>No readout yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></span>`}</button>`;
-      const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()}};
+      const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()};
+      const ic=box.querySelector('.rochest');if(ic&&T.loadChest)T.loadChest().then(ok=>{if(ok&&window.DCChest.icon)DCChest.icon(ic)})};
     if(el.querySelector('#hRo')&&T&&T.readouts){if(roCache)fill(roCache);else{(roReq=roReq||T.readouts()).then(l=>{roCache=l;fill(l)})}}
   }
 
