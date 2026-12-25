@@ -111,6 +111,9 @@
   .dcch.rv .chips button[aria-selected="true"]{background:#fff;color:#0d0d0d}.dcch.rv .chips button[aria-selected="true"] small{color:#2f7a3d}
   .dcch.rv .ro{position:relative;transform:none;flex:none;overflow:visible;width:100%;max-height:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:10px}
   .dcch .none{color:rgba(255,255,255,.65);font-size:15px;line-height:1.5}
+  /* on phones the reopened readout slides up like the site's other sheets, and readouts slide down to close */
+  @keyframes dcchSU{from{transform:translateY(100%)}to{transform:none}}@keyframes dcchSD{from{transform:none}to{transform:translateY(100%)}}
+  @media (max-width:600px){.dcch.sh.in{animation:dcchSU .34s cubic-bezier(.2,.8,.2,1)}.dcch.done.out{animation:dcchSD .28s cubic-bezier(.4,0,1,1) forwards}}
   @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
   @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
@@ -194,7 +197,7 @@
   // past readouts: newest first, a chip per day
   // the latest readout again: the same page as right after the chest opened (title, amount and tier, readout, buttons)
   function history(list,o){style();o=o||{};const COIN=o.coin||'',c=list[0];
-    const el=document.createElement('div');el.className='dcch in done';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
+    const el=document.createElement('div');el.className='dcch in done sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const T=c&&tierOf(c);
     el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Readout</h2>`+(c?
