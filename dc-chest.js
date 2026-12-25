@@ -82,6 +82,9 @@
   .dcch .bt button{height:54px;border:0;border-radius:10px;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
   .dcch .bt .p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c}.dcch .bt .p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
   .dcch .bt .g{background:none;color:rgba(255,255,255,.7);height:40px}
+  .dcch .bt button{position:relative;display:flex;align-items:center;justify-content:center}
+  .dcch .bt button svg{position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px}
+  .dcch .bt .s{background:#2a2a2a;color:#fff;box-shadow:0 4px 0 #1a1a1a}.dcch .bt .s:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1a1a}
   .dcch .err{color:#ff7b7f;text-align:center;font-size:14px;margin-top:10px}
   .dcch.open .hd{opacity:0;transform:translateY(-30px)}
   /* the results: one page that scrolls, the amount and tier on top, the readout under it */
@@ -90,21 +93,22 @@
   .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
   .dcch .pt{display:none}
   .dcch.done .pt,.dcch.rv h2{font-size:1.15rem;line-height:1.05}
-  .dcch.done .pt{display:block;flex:none;width:calc(100% - 40px);max-width:440px;margin:calc(env(safe-area-inset-top,0px) + 27px) 0 0;padding:0 56px 0 0;text-align:left;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
-  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:22px;padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .pt{display:block;position:sticky;top:0;z-index:8;flex:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 27px) max(20px,calc(50% - 220px)) 16px;text-align:left;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:8px;padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
   .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcch .pg small{font-size:11px;color:rgba(255,255,255,.55);font-weight:700}.dcch .pg b{font:800 16px/1 "JetBrains Mono",ui-monospace,Menlo,monospace}
-  .dcch.rv .rvh{position:relative;z-index:3;width:100%;max-width:480px;padding:calc(env(safe-area-inset-top,0px) + 19px) 20px 8px}
+  .dcch.rv{overflow-y:auto}.dcch.rv .tv,.dcch.rv .x{position:fixed}
+  .dcch.rv .rvh{position:sticky;top:0;z-index:8;flex:none;width:100%;padding:calc(env(safe-area-inset-top,0px) + 19px) max(20px,calc(50% - 220px)) 12px;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .dcch.rv h2{padding:0;text-align:left}.dcch.rv .eb{text-align:left}
   .dcch.rv .chips{position:relative;z-index:3;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;padding:6px 20px 10px;scrollbar-width:none}
   .dcch.rv .chips::-webkit-scrollbar{display:none}
   .dcch.rv .chips button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);font:700 13px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
   .dcch.rv .chips button small{font-size:11.5px;color:#9deba8}
   .dcch.rv .chips button[aria-selected="true"]{background:#fff;color:#0d0d0d}.dcch.rv .chips button[aria-selected="true"] small{color:#2f7a3d}
-  .dcch.rv .ro{position:relative;transform:none;flex:1;width:100%;max-height:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:10px}
+  .dcch.rv .ro{position:relative;transform:none;flex:none;overflow:visible;width:100%;max-height:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:10px}
   .dcch .none{color:rgba(255,255,255,.65);font-size:15px;line-height:1.5}
   @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
   @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
@@ -176,7 +180,7 @@
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
       <div class="ln">${dist(P,rank,T)}</div>`;
     h+=`<div class="ln al">`+[['Finished every daily',c.base],T&&c.tierBonus?[T[1]+' bonus',c.tierBonus]:null,c.streakBonus?[c.streak+'-day streak',c.streakBonus]:null,...(gifts||[])]
-      .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum!=null?sum:c.tokens)}</b></div></div>`;
+      .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum!=null?sum:c.tokens)}</b></div></div>`;
     return h}
   const reveal=ro=>{const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:220)))};
   // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
@@ -197,7 +201,7 @@
       <div class="ro on"></div>`;
     document.body.appendChild(el);const ro=el.querySelector('.ro');
     const paint=i=>{const c=list[i];ro.innerHTML=c?lines(c,[],c.tokens,COIN):`<div class="rt">Your chests</div><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;
-      ro.innerHTML+=`<div class="ln bt"><button class="g" type="button" data-d>Close</button></div>`;ro.querySelector('[data-d]').onclick=close;ro.scrollTop=0;reveal(ro);
+      ro.innerHTML+=`<div class="ln bt"><button class="s" type="button" data-d>Close</button></div>`;ro.querySelector('[data-d]').onclick=close;ro.scrollTop=0;reveal(ro);
       el.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.i===i)))};
     el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>paint(+b.dataset.i));
     const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
@@ -262,9 +266,8 @@
         if(alive&&!still)requestAnimationFrame(tick);else box.innerHTML=''};requestAnimationFrame(tick)}
     function readout(){el.classList.add('done');el.scrollTop=0;
       const ro=el.querySelector('.ro');
-      let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
-      h+=`<div class="ln"><div class="kv"><span>Your tokens now</span><b class="nb">${fmt(newBal!=null?newBal:(o.balance||0)+sum)}</b></div></div>
-        <div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="g" type="button" data-d>Done</button></div>`;
+      let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum)}</b></div></div>`;
+      h+=`<div class="ln bt"><button class="p" type="button" data-m><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M3.5 9.5h17v1a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0 2.8 2.8 0 0 1-5.6 0z"/><path d="M5 12.6V20h14v-7.4"/><path d="M10 20v-4.5h4V20"/></svg>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
       ro.innerHTML=h;ro.classList.add('on');reveal(ro);
       ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
