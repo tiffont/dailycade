@@ -2,7 +2,7 @@
    game's own full-page style, listing every live game with its streak and today's status, how many dailies are left,
    and a way back to the website. Jump straight from game to game without going home first.
    Live games: the homepage's own list (localStorage dc.hidden, written by index.html).
-   Tracking (DCTrack): switch_open, switch_go, switch_home. */
+   Tracking (DCTrack): switch_open, switch_go, switch_home, switch_market. */
 (function(){
   const ALL=[
     ['gambit','Gambit','Throw cards. Combine powers. Survive the fall.','#9deba8'],
@@ -24,6 +24,7 @@
   const CHEV='<svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const FLAME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.9-4.1-8.3-.5 2-1.6 3.2-2.9 3.7.3-3.4-1.1-6.4-4-8.8.2 3.2-1.4 5.4-3 7.6C3.9 11.2 5 13 5 15.4 5 19.3 8 22 12 22z"/></svg>';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const COIN='<svg class="gcoin" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dccF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9deba8"/><stop offset=".3" stop-color="#f2c14e"/><stop offset=".55" stop-color="#ff8ad8"/><stop offset=".8" stop-color="#c49bff"/><stop offset="1" stop-color="#7cc8ff"/></linearGradient><linearGradient id="dccE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a5c"/><stop offset=".5" stop-color="#b0567f"/><stop offset="1" stop-color="#4a5fb0"/></linearGradient></defs><g transform="rotate(-14 20 20)"><ellipse cx="23" cy="20" rx="11" ry="16" fill="url(#dccE)"/><rect x="18" y="4" width="5" height="32" fill="url(#dccE)"/><ellipse cx="18" cy="20" rx="11" ry="16" fill="url(#dccF)"/><ellipse cx="18" cy="20" rx="8.6" ry="12.8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.1"/><g transform="translate(13.6 12.2) scale(.0235 .031)" fill="#141616"><path d="M28.95 444.12L206.04 443.19C233.02 444.18 255.92 427.05 265.19 405.53C269.07 396.51 269.99 388.12 267.81 381.32C267.57 376.88 266.58 372.41 264.75 368.09L234.89 297.42L288.52 297.56C362.05 299.47 395.11 350.9 369.32 409.38C344.85 467.59 269.08 515.32 196.23 511.82L0 511.34Z"/><path d="M170.26 365.08L62.74 365.68L92.29 297.08L141.57 297.22Z"/><path d="M87.93 5.91C25.41 26.28-8.78 93.37 11.54 155.83C31.85 218.28 98.99 252.51 161.57 232.32C224.27 212.08 258.64 144.88 238.28 82.29C217.93 19.71 150.58-14.51 87.93 5.91Z"/></g><ellipse cx="14" cy="12" rx="3" ry="5" fill="rgba(255,255,255,.35)" transform="rotate(-20 14 12)"/></g></svg>';
   const css=`
   #gamesm.sumv{background:var(--bg);width:min(440px,calc(var(--appw) - 32px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   @media (max-width:600px){#gamesm.sumv{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
@@ -50,29 +51,49 @@
   .dcsw-st.done{color:rgba(255,255,255,.75)}
   .dcsw-sc{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff} /* today's score */
   .dcsw-st svg{width:16px;height:16px}
-  #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
-  #gamesm .ghome svg{width:17px;height:22px}
+  /* compact rows */
+  .dcsw-list{gap:8px}
+  .dcsw-row{padding:10px 12px 10px 10px;gap:12px}
+  .dcsw-ico{width:40px;height:40px}.dcsw-ico img{width:31px;top:4px}
+  .dcsw-mid{gap:3px}
+  .dcsw-here{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:system-ui,sans-serif;font-stretch:100%;font-size:.62rem;font-weight:800;letter-spacing:.04em}
+  .dcsw-play{flex:none;padding:6px 12px;border-radius:999px;background:#fff;color:#0d0d0d;font-size:.78rem;font-weight:800}
+  .dcsw-row.here .dcsw-play{background:rgba(255,255,255,.14);color:#fff}
+  /* where else to go: two tiles at the bottom */
+  #gamesm .gnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #gamesm .gnav.one{grid-template-columns:1fr}
+  #gamesm .gtile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#fff;color:#0d0d0d;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  #gamesm .gtile[hidden]{display:none}
+  #gamesm .gtile:active{transform:scale(.98)}
+  #gamesm .gtile.dark{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  #gamesm .gtile .gi{width:34px;height:34px;flex:none;display:grid;place-items:center}
+  #gamesm .gtile .gi svg{width:22px;height:28px}
+  #gamesm .gtile .gi svg.gcoin{width:34px;height:34px}
+  #gamesm .gtile span.gt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #gamesm .gtile b{font-weight:800;font-size:.95rem;line-height:1.1}
+  #gamesm .gtile small{font-size:.78rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #gamesm .gtile:focus-visible{outline:2px solid #9deba8;outline-offset:2px}
   /* Dropface's version: same spacing as the other games' pages, and the list scrolls under a fixed header */
   #gamesm.dfm[open]{display:flex;flex-direction:column;overflow:hidden}
   #gamesm.dfm .x svg{width:20px;height:20px}
   #gamesm.dfm .mhead{flex:none;padding:16px 16px 10px 24px;border-bottom:0}
   @media (max-width:600px){#gamesm.dfm .mhead{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
   #gamesm.dfm .howbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:28px;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px))}
-  #gamesm.dfm .ghome{width:100%}`;
+`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
   const go=(url,game)=>{if(game)try{sessionStorage.setItem('dc.crton','1')}catch(e){} // the next game opens with the CRT turning on, as from the homepage
     if(window.DCCrt)DCCrt.off(url);else location.href=url};
 
   // one game's row: picture, name (+ New), its streak, today's score
   function row(g,onGo){
-    const [id,name,,c]=g,s=st(id);
-    const el=document.createElement('a');el.className='dcsw-row';el.href='/'+id;
+    const [id,name,,c]=g,s=st(id),here=id===HERE;
+    const el=document.createElement('a');el.className='dcsw-row'+(here?' here':'');el.href='/'+id;
     el.addEventListener('click',e=>{e.preventDefault();onGo(id)});
-    const streak=s.cur?(s.cur===1?'1 day':s.cur+' days')+(s.best>s.cur?' · best '+s.best:''):s.best?'No streak · best '+s.best:'No streak · play first game'; // every row shows the streak, like the homepage's
+    const streak=s.cur?(s.cur===1?'1-day streak':s.cur+'-day streak'):s.best?'Best streak '+s.best:'No streak yet'; // every row shows the streak, like the homepage's
     el.innerHTML='<span class="dcsw-ico" style="--c:'+c+'"><img src="handheld-'+id+'.webp" alt="" loading="lazy"></span>'
-      +'<span class="dcsw-mid"><b>'+name+(NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
+      +'<span class="dcsw-mid"><b>'+name+(here?'<span class="dcsw-here">PLAYING</span>':NEW.includes(id)&&!tried(id)?'<span class="dcsw-new">NEW</span>':'')+'</b>'
       +'<span class="dcsw-stk'+(s.cur?' hot':'')+'">'+FLAME+'<span>'+streak+'</span></span></span>'
-      +'<span class="dcsw-st'+(s.today?' done':'')+'">'+(s.today?'<span class="dcsw-sc">'+(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+'</span>':'')+CHEV+'</span>';
+      +(s.today?'<span class="dcsw-st done"><span class="dcsw-sc">'+(s.score!=null?Number(s.score).toLocaleString('en-US'):'Done')+'</span></span>':'<span class="dcsw-play">'+(here?'Keep playing':'Play')+'</span>');
     return el;
   }
   // phones: the page slides back down when it closes, like the game's other sheets
@@ -86,19 +107,22 @@
   function build(){
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
-    const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
+    const body='<p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><nav class="gnav" id="gmNav" aria-label="More of Dailycade"><button class="gtile" type="button" id="gmMkt" hidden><span class="gi">'+COIN+'</span><span class="gt"><b>Market</b><small id="gmBal">Spend your tokens</small></span></button><button class="gtile dark" type="button" id="gmHome"><span class="gi">'+MARK()+'</span><span class="gt"><b>Dailycade</b><small>Home page</small></span></button></nav>';
     if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
     else{d.className='modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade Games</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
     d.querySelector('#gmHome').onclick=()=>{track('switch_home');d.close();go('/')};
+    d.querySelector('#gmMkt').onclick=()=>{track('switch_market');d.close();try{sessionStorage.setItem('dc.crton','1')}catch(e){}go('/market')};
     return dlg=d;
   }
   function paint(d){
     const L=live(),done=L.filter(([id])=>st(id).today).length,left=L.length-done;
     d.querySelector('#gmLeft').innerHTML=(!done?'<span><b>'+L.length+' daily challenges</b> today</span>':left?'<span><b>'+done+' of '+L.length+'</b> daily challenges done today</span>':'<span><b>All '+L.length+' daily challenges</b> done today</span>') /* what's done, like the bar */
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
+    {const T=window.DCTokens,on=!!(T&&T.on&&T.on()),s=on&&T.state&&T.state(),m=d.querySelector('#gmMkt');m.hidden=!on;d.querySelector('#gmNav').classList.toggle('one',!on);
+      d.querySelector('#gmBal').textContent=s&&!s.guest&&s.balance!=null?Number(s.balance).toLocaleString('en-US')+' tokens':'Spend your tokens'}
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }
