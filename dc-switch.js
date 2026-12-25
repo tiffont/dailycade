@@ -124,6 +124,7 @@
     const body='<div class="gtok" id="gmTok" hidden></div><p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
     if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
     else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    if(MK)d.insertAdjacentHTML('beforeend','<div class="crt" aria-hidden="true" style="position:fixed"><i></i></div>'); // the market's own TV lines, over the menu too (a dialog sits above the page's)
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
