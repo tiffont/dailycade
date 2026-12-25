@@ -84,7 +84,13 @@
   .dcch .bt .g{background:none;color:rgba(255,255,255,.7);height:40px}
   .dcch .err{color:#ff7b7f;text-align:center;font-size:14px;margin-top:10px}
   .dcch.open .hd{opacity:0;transform:translateY(-30px)}
-  .dcch.done .stage{transform:translateY(-10%) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  /* the results: one page that scrolls, the amount and tier on top, the readout under it */
+  .dcch.done{overflow-y:auto;overscroll-behavior:contain}
+  .dcch.done .stage,.dcch.done .tap,.dcch.done .hd{display:none}
+  .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;margin-top:calc(env(safe-area-inset-top,0px) + 70px);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:26px;border-radius:20px 20px 0 0;min-height:60vh;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
   .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcch .pg small{font-size:11px;color:rgba(255,255,255,.55);font-weight:700}.dcch .pg b{font:800 16px/1 "JetBrains Mono",ui-monospace,Menlo,monospace}
@@ -102,17 +108,55 @@
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
   const need3d=()=>window.DC3D?Promise.resolve():new Promise(r=>{const s=document.createElement('script');s.src='/dc-mini3d.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
 
-  // the chest, as faceted boxes: violet body, gold bands and lock; the lid turns on its back hinge
-  function chestMesh(lid,glow){const D=window.DC3D,V=[146,104,232],Vd=[112,78,190],G=[242,193,78],Gd=[214,160,46],out=[];
-    const bx=(sx,sy,sz,c,x,y,z)=>D.box(sx,sy,sz,()=>c,x,y,z);
-    out.push(...bx(1.3,.62,.84,V,0,-.31,0));                       // body
-    for(const x of [-.42,.42])out.push(...bx(.12,.64,.86,G,x,-.31,0)); // bands
-    out.push(...bx(1.32,.07,.86,Gd,0,-.6,0));                      // foot trim
-    if(glow)out.push({p:[[-.6,-.02,.38],[.6,-.02,.38],[.6,-.02,-.38],[-.6,-.02,-.38]],c:[255,236,160],two:true}); // light inside
-    // lid: built closed with its hinge at the back top edge, then turned
-    const L=[...bx(1.34,.3,.88,Vd,0,.15,0),...bx(.12,.32,.9,G,-.42,.15,0),...bx(.12,.32,.9,G,.42,.15,0),...bx(.22,.24,.08,G,0,.02,.46)];
-    const hz=-.44,c=Math.cos(lid),s=Math.sin(lid);
-    for(const f of L)out.push({...f,p:f.p.map(([x,y,z])=>{const dz=z-hz;return [x,y*c-dz*s,hz+y*s+dz*c]})});
+  // the chest, built like the games' meshes: every surface is a grid of small panels (so it sorts cleanly and shows the
+  // wire grid). A hollow violet box with gold bands and a gold lock plate, a lid on a back hinge, and inside a heap of
+  // gold with the multicolour tokens on top, shown once the lid lifts.
+  const V=[146,104,232],Vd=[104,72,180],Vin=[62,44,110],G=[242,193,78],Gd=[206,150,40];
+  const CW=1.3,CH=.62,CD=.84,WT=.07,LH=.3;
+  // a grid of quads over the parallelogram a→b (u) and a→d (v); col(u,v) picks each cell's colour
+  function grid(a,b,d,nu,nv,col,out){for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const P=(u,v)=>[0,1,2].map(k=>a[k]+(b[k]-a[k])*u+(d[k]-a[k])*v);
+      const u0=i/nu,u1=(i+1)/nu,v0=j/nv,v1=(j+1)/nv;out.push({p:[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],c:col((u0+u1)/2,(v0+v1)/2)})}}
+  const band=x=>Math.abs(Math.abs(x)-.42)<.06; // the two gold bands, by x
+  function chestMesh(lid){const out=[],x=CW/2,z=CD/2,y0=-CH,y1=0,ix=x-WT,iz=z-WT,iy=y0+WT;
+    const outer=(X)=>band(X)?G:V;
+    // outside walls (counter-clockwise seen from outside)
+    grid([-x,y0,z],[x,y0,z],[-x,y1,z],9,4,(u,v)=>{const X=-x+u*CW,Y=y0+v*CH;return Math.abs(X)<.1&&Y>-.24?G:outer(X)},out);        // front, with the lock plate
+    grid([x,y0,-z],[-x,y0,-z],[x,y1,-z],9,4,(u)=>outer(x-u*CW),out);                                                            // back
+    grid([x,y0,z],[x,y0,-z],[x,y1,z],6,4,()=>V,out);                                                                              // right
+    grid([-x,y0,-z],[-x,y0,z],[-x,y1,-z],6,4,()=>V,out);                                                                          // left
+    grid([-x,y0,-z],[x,y0,-z],[-x,y0,z],9,6,()=>Vd,out);                                                                         // bottom
+    // the rim along the top of the walls
+    grid([-x,y1,z],[x,y1,z],[-x,y1,iz],9,1,(u)=>band(-x+u*CW)?Gd:Vd,out);grid([x,y1,-z],[-x,y1,-z],[x,y1,-iz],9,1,(u)=>band(x-u*CW)?Gd:Vd,out);
+    grid([x,y1,iz],[x,y1,-iz],[ix,y1,iz],7,1,()=>Vd,out);grid([-x,y1,-iz],[-x,y1,iz],[-ix,y1,-iz],7,1,()=>Vd,out);
+    if(lid<-.12){ // the inside (only once it can be seen)
+      grid([ix,iy,iz],[-ix,iy,iz],[ix,y1,iz],6,2,()=>Vin,out);grid([-ix,iy,-iz],[ix,iy,-iz],[-ix,y1,-iz],6,2,()=>Vin,out);
+      grid([ix,iy,-iz],[ix,iy,iz],[ix,y1,-iz],5,3,()=>Vin,out);grid([-ix,iy,iz],[-ix,iy,-iz],[-ix,y1,iz],5,3,()=>Vin,out);
+      // a heap of gold: highest in the middle, a little above the rim
+      const NU=10,NV=7,hy=(u,v)=>-.2+.27*Math.pow(Math.sin(Math.PI*u),.8)*Math.pow(Math.sin(Math.PI*v),.8);
+      for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const P=(a,b)=>[-ix+2*ix*a,hy(a,b),iz-2*iz*b];const a0=i/NU,a1=(i+1)/NU,b0=j/NV,b1=(j+1)/NV;
+        out.push({p:[P(a0,b0),P(a1,b0),P(a1,b1),P(a0,b1)],c:(i+j)%3===0?[255,214,110]:(i*7+j*3)%5===0?Gd:G})}
+      // tokens resting on the heap, tipped at different angles
+      for(const [cx0,cz0,rx,ry,k] of [[-.28,.1,.5,.4,.05],[.05,-.05,-.3,1.1,.35],[.3,.15,.9,-.6,.6],[-.05,.22,1.2,.2,.8],[.22,-.18,-.2,-1.3,.95]])
+        out.push(...token(cx0,hy(.5+cx0/(2*ix),.5-cz0/(2*iz))+.05,cz0,rx,ry,k))}
+    // the lid: built closed, hinge at the back top edge, then turned
+    const L=[],lx=x+.01,lz=z+.01,ly0=0,ly1=LH;
+    grid([-lx,ly0,lz],[lx,ly0,lz],[-lx,ly1,lz],9,2,(u,v)=>{const X=-lx+u*2*lx;return Math.abs(X)<.11?G:outer(X)},L); // front, lock hasp
+    grid([lx,ly0,-lz],[-lx,ly0,-lz],[lx,ly1,-lz],9,2,(u)=>outer(lx-u*2*lx),L);
+    grid([lx,ly0,lz],[lx,ly0,-lz],[lx,ly1,lz],6,2,()=>Vd,L);grid([-lx,ly0,-lz],[-lx,ly0,lz],[-lx,ly1,-lz],6,2,()=>Vd,L);
+    grid([-lx,ly1,lz],[lx,ly1,lz],[-lx,ly1,-lz],9,6,(u)=>outer(-lx+u*2*lx),L);                                                   // top
+    grid([-lx,ly0,-lz],[lx,ly0,-lz],[-lx,ly0,lz],9,6,()=>Vin,L);                                                                 // underside
+    const hz=-lz,c=Math.cos(lid),sn=Math.sin(lid);
+    for(const f of L)out.push({...f,p:f.p.map(([X,Y,Z])=>{const dz=Z-hz;return [X,Y*c-dz*sn,hz+Y*sn+dz*c]})});
+    return out}
+  // one token: a short multicolour disc, rotated rx (around x) then ry (around y)
+  function token(px,py,pz,rx,ry,k){const out=[],R=.11,T=.022,S=12,GR=[[157,235,168],[242,193,78],[255,138,216],[196,155,255],[124,200,255]];
+    const col=GR[Math.floor(k*GR.length)%GR.length],edge=col.map(v=>Math.round(v*.7));
+    const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry);
+    const T3=([x,y,z])=>{const y1=y*cx-z*sx,z1=y*sx+z*cx;const x2=x*cy+z1*sy,z2=-x*sy+z1*cy;return [px+x2,py+y1,pz+z2]};
+    const P=(j,h)=>{const a=j/S*2*Math.PI;return T3([R*Math.cos(a),h,R*Math.sin(a)])};
+    const top=[],bot=[];for(let j=0;j<S;j++){top.push(P(S-j,T));bot.push(P(j,-T))}
+    out.push({p:top,c:col},{p:bot,c:edge});
+    for(let j=0;j<S;j++)out.push({p:[P(j,-T),P(j+1,-T),P(j+1,T),P(j,T)].reverse(),c:edge});
     return out}
 
   const tierOf=c=>TIERS.find(t=>t[0]===(c&&c.tier));
@@ -176,7 +220,7 @@
     const draw=t=>{raf=requestAnimationFrame(draw);if(!window.DC3D)return;const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);
       lid+=(lidT-lid)*.18;const bob=opened?0:Math.sin((t-t0)/600)*.04;shakeYaw*=.86;
       cx.save();cx.translate(0,bob*r.height*.4);
-      DC3D.draw(cx,chestMesh(lid,glow),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.55,lw:1});cx.restore()};
+      DC3D.draw(cx,chestMesh(lid),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.3,lw:.6});cx.restore()};
     need3d().then(()=>{size();raf=requestAnimationFrame(draw)});addEventListener('resize',size);
     const close=()=>{el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
     el.querySelector('.x').onclick=close;
@@ -210,7 +254,7 @@
       const t0=performance.now();const tick=t=>{let alive=0;for(const p of ps){if(t-t0<p.d){p.e.style.opacity=0;alive++;continue}p.vy+=.42;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
           if(p.y<H+60){alive++;p.e.style.opacity=1;p.e.style.transform=`translate(${p.x-17}px,${p.y-17}px) rotate(${p.r}deg) scale(${p.s})`}else p.e.remove()}
         if(alive&&!still)requestAnimationFrame(tick);else box.innerHTML=''};requestAnimationFrame(tick)}
-    function readout(){el.classList.add('done');const win=el.querySelector('.win');win.style.transition='top .6s cubic-bezier(.2,.8,.2,1)';win.style.top=(parseFloat(win.style.top)-40)+'px';
+    function readout(){el.classList.add('done');el.scrollTop=0;
       const ro=el.querySelector('.ro');
       let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Readout</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
       h+=`<div class="ln"><div class="kv"><span>Your tokens now</span><b class="nb">${fmt(newBal!=null?newBal:(o.balance||0)+sum)}</b></div></div>
