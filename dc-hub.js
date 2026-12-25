@@ -119,7 +119,7 @@
     const hi=w.u?(w.ini||w.name.split(' ')[0]):'there';
     dlg.className='dchub'+(isDark()?' dark':'');
     dlg.innerHTML=`<div class="hw"><aside class="hs"><h2>Hi, ${esc(hi)}</h2><p class="em">${w.u?esc(w.u.email||''):'Playing as a guest'}</p>
-      <button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button><button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Settings</button></aside>
+      <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Settings</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button></aside>
       <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
     dlg.querySelector('[data-x]').onclick=()=>dlg.close();
     dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
