@@ -722,7 +722,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     $m('meTitle').textContent=w.u?w.name:'Guest';$m('meSub').textContent=w.u?(w.u.email||''):'';$m('meSub').hidden=!w.u;
     $m('meEdit').textContent=w.u?'Sign out':'Sign in';
     $m('meProgT').textContent=done+' of '+n+(n===1?' daily':' dailies')+' played';$m('meProgN').textContent=done+'/'+n;
-    $m('meBar').innerHTML=info.map(g=>`<i class="${g.done?'on':''}"></i>`).join('');
+    {const n=info.filter(g=>g.done).length;$m('meBar').innerHTML=info.map((g,i)=>`<i class="${i<n?'on':''}"></i>`).join('')} // fills from the left by how many are done
     $m('meGames').innerHTML=info.map(g=>{const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1 day':g.streak+' days'}</small>`:`<small>${FLAME}${g.best?'Best '+g.best:'No streak yet'}</small>`;
       const r=g.done?`<span class="mgr">${g.score!=null?Number(g.score).toLocaleString('en-US'):'Done'}${CHECK}</span>`:`<span class="mgr">Play${ARROW}</span>`;
       return `<a class="mg${g.done?' done':''}" href="/${esc(g.id)}"><span class="mgico" style="--shape:${g.shape};--blob:${g.blob};--tilt:${g.tilt}">${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span><span class="mgn"><b>${esc(g.name)}</b>${sk}</span>${r}</a>`}).join('');
