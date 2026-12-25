@@ -88,8 +88,8 @@
   .dcch.done{overflow-y:auto;overscroll-behavior:contain}
   .dcch.done .stage,.dcch.done .tap,.dcch.done .hd{display:none}
   .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
-  .dcch.done .win{position:relative;top:auto!important;flex:none;margin-top:calc(env(safe-area-inset-top,0px) + 70px);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
-  .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:26px;border-radius:20px 20px 0 0;min-height:60vh;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:calc(env(safe-area-inset-top,0px) + 70px);padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
   .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
