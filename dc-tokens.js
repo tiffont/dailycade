@@ -51,7 +51,7 @@
 .dctk *{box-sizing:border-box}
 .dctk .th{display:flex;align-items:center;gap:10px;padding:18px 20px 4px;position:sticky;top:0;background:var(--t-bg);z-index:1}
 .dctk h2{margin:0;font-size:19px;font-weight:700}
-.dctk .tx{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:var(--t-soft);color:var(--t-ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.dctk .tx{margin-left:auto;width:34px;height:34px;border:0;border-radius:50%;background:var(--t-soft);color:var(--t-ink);cursor:pointer;display:grid;place-items:center;flex:none}
 .dctk .tx svg{width:16px;height:16px}
 .dctk .tb{padding:8px 20px 22px;display:flex;flex-direction:column;gap:14px}
 .dctk p{margin:0;color:var(--t-muted);font-size:14px}
@@ -134,7 +134,7 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=11';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=12';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
   function chestGifts(){const g=[];if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
   function chestView(){needChest().then(ok=>{if(!ok)return chestSheet();const ch=(st&&st.chests)||[];
     DCChest.show({chests:ch,gifts:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),

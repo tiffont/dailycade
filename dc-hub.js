@@ -29,7 +29,7 @@
 .dchub .hs button:hover{color:var(--h-ink)}
 .dchub .hs button[aria-current="page"]{color:var(--h-ink);background:rgba(127,127,127,.14)}
 .dchub .hm{overflow:auto;padding:36px 40px 40px;position:relative}
-.dchub .hx{position:absolute;top:18px;right:18px;width:40px;height:40px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
+.dchub .hx{position:absolute;top:18px;right:18px;width:34px;height:34px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
 .dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
 .dchub .lbl{font-size:12.5px;font-weight:700;color:var(--h-muted);margin:26px 0 8px}

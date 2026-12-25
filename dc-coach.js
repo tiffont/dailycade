@@ -52,7 +52,7 @@
   .dccoach .dcc-skip:hover{color:#fff;border-color:rgba(255,255,255,.55)}
   .dccoach h3{margin:0;font-family:var(--font-wide,"Archivo","Archivo Black",system-ui,sans-serif);font-stretch:125%;font-size:18px;line-height:1.3;font-weight:800;letter-spacing:0} /* the game's wide Archivo */
   .dccoach p{margin:4px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.72)}
-  .dccoach .dcc-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer;pointer-events:auto}
+  .dccoach .dcc-x{position:absolute;top:14px;right:14px;width:30.6px;height:30.6px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer;pointer-events:auto}
   .dccoach .dcc-x:hover{background:rgba(255,255,255,.18);color:#fff}.dccoach .dcc-x svg{width:16px;height:16px}
   .dccoach .dcc-ok{display:grid;place-items:center;width:24px;height:24px;margin:0 0 8px;border-radius:50%;background:#9deba8;color:#0d0d0d;animation:dccPop .3s cubic-bezier(.34,1.56,.64,1)} /* done: a check above the title */
   @keyframes dccPop{from{transform:scale(.4);opacity:0}}

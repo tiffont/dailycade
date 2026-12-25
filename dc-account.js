@@ -138,7 +138,7 @@
 .dcac *{box-sizing:border-box}
 .dcac .ah{display:flex;align-items:center;gap:10px;padding:18px 20px 4px}
 .dcac h2{margin:0;font-size:19px;font-weight:700}
-.dcac .ax{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:var(--a-soft);color:var(--a-ink);cursor:pointer;display:grid;place-items:center}
+.dcac .ax{margin-left:auto;width:34px;height:34px;border:0;border-radius:50%;background:var(--a-soft);color:var(--a-ink);cursor:pointer;display:grid;place-items:center}
 .dcac .ax svg{width:16px;height:16px}
 .dcac .ab{padding:8px 20px 22px;display:flex;flex-direction:column;gap:14px}
 .dcac p{margin:0;color:var(--a-muted);font-size:14px}

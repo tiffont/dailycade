@@ -22,7 +22,7 @@
   .dcch .tv{position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);animation:dcchFl 4s steps(60) infinite}
   .dcch .tv::after{content:"";position:absolute;inset:0;background:radial-gradient(150% 120% at 50% 30%,transparent 62%,rgba(0,0,0,.55) 100%)}
   @keyframes dcchFl{0%,100%{opacity:1}50%{opacity:.9}}
-  .dcch .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:10;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .dcch .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:14px;z-index:10;width:37.4px;height:37.4px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
   .dcch .x svg{width:18px;height:18px}
   .dcch .hd{position:relative;z-index:3;text-align:center;margin-top:calc(env(safe-area-inset-top,0px) + 64px);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
   .dcch .eb{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9deba8}
@@ -94,7 +94,7 @@
   .dcch .pt{display:none}
   .dcch.done .pt,.dcch.rv h2{font-size:1.15rem;line-height:1.05}
   .dcch.done .pt{display:block;position:fixed;top:0;left:0;right:0;z-index:8;flex:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 27px) max(20px,calc(50% - 220px)) 16px;text-align:left;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:calc(env(safe-area-inset-top,0px) + 74px);padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:calc(env(safe-area-inset-top,0px) + 78px);padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
@@ -103,8 +103,8 @@
   .dcch.rv{overflow-y:auto}.dcch.rv .tv,.dcch.rv .x{position:fixed}
   .dcch.rv .rvh{position:fixed;top:0;left:0;right:0;z-index:8;flex:none;width:100%;padding:calc(env(safe-area-inset-top,0px) + 19px) max(20px,calc(50% - 220px)) 12px;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .dcch.rv h2{padding:0;text-align:left}.dcch.rv .eb{text-align:left}
-  .dcch.rv .chips{position:relative;z-index:3;flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;margin-top:calc(env(safe-area-inset-top,0px) + 66px);padding:6px 20px 10px;scrollbar-width:none}
-  .dcch.rv .rvh+.ro{margin-top:calc(env(safe-area-inset-top,0px) + 66px)}
+  .dcch.rv .chips{position:relative;z-index:3;flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;margin-top:calc(env(safe-area-inset-top,0px) + 70px);padding:6px 20px 10px;scrollbar-width:none}
+  .dcch.rv .rvh+.ro{margin-top:calc(env(safe-area-inset-top,0px) + 70px)}
   .dcch.rv .chips::-webkit-scrollbar{display:none}
   .dcch.rv .chips button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);font:700 13px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
   .dcch.rv .chips button small{font-size:11.5px;color:#9deba8}

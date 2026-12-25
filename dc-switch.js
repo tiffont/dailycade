@@ -84,7 +84,7 @@
   #gamesm.mk::backdrop{background:rgba(0,0,0,.65)}
   #gamesm.mk .shead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:16px 16px 10px 24px;background:var(--bg)}
   #gamesm.mk .shead h2{flex:1;min-width:0;margin:0;font:400 1.15rem/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
-  #gamesm.mk .sbtn{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:#1c1c1c;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+  #gamesm.mk .sbtn{flex:none;width:42.5px;height:42.5px;border:0;border-radius:50%;background:#1c1c1c;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
   #gamesm.mk .sbtn svg{width:22px;height:22px}
   #gamesm.mk .sbody{display:flex;flex-direction:column;gap:28px;padding:20px 24px 24px}
   #gamesm.mk .ghome{width:100%;height:60px;border:0;border-radius:6px;background:#fff;color:#0b0b0b;font:600 1.05rem/1 var(--font-body);box-shadow:0 4px 0 #9a9a9a;cursor:pointer}
