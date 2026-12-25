@@ -170,7 +170,7 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
   }};
 })();
 /* player accounts (optional "Save your progress"): every page but admin */
-try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=8';document.head.appendChild(s);const t=document.createElement('script');t.src='/dc-tokens.js?v=13';document.head.appendChild(t)}}catch(e){}
+try{if(window.DCSB&&!/\/admin(\.html)?$/.test(location.pathname)){const s=document.createElement('script');s.src='/dc-account.js?v=8';document.head.appendChild(s);const t=document.createElement('script');t.src='/dc-tokens.js?v=14';document.head.appendChild(t)}}catch(e){}
 /* house bot: one labeled bot player ("CPU") posts a daily score in each live game through the day when few people have played
    (server job bot_tick). Game leaderboards add a BOT tag; it earns no tokens and never appears on all-time boards. */
 window.DCBot={

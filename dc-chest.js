@@ -88,22 +88,23 @@
   .dcch .err{color:#ff7b7f;text-align:center;font-size:14px;margin-top:10px}
   .dcch.open .hd{opacity:0;transform:translateY(-30px)}
   /* the results: one page that scrolls, the amount and tier on top, the readout under it */
-  .dcch.done{overflow-y:auto;overscroll-behavior:contain}
+  .dcch.done,.dcch.rv{overflow-y:auto;overscroll-behavior:none}
   .dcch.done .stage,.dcch.done .tap,.dcch.done .hd{display:none}
   .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
   .dcch .pt{display:none}
   .dcch.done .pt,.dcch.rv h2{font-size:1.15rem;line-height:1.05}
-  .dcch.done .pt{display:block;position:sticky;top:0;z-index:8;flex:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 27px) max(20px,calc(50% - 220px)) 16px;text-align:left;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:8px;padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .pt{display:block;position:fixed;top:0;left:0;right:0;z-index:8;flex:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 27px) max(20px,calc(50% - 220px)) 16px;text-align:left;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:calc(env(safe-area-inset-top,0px) + 74px);padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
   .dcch .pg span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .dcch .pg small{font-size:11px;color:rgba(255,255,255,.55);font-weight:700}.dcch .pg b{font:800 16px/1 "JetBrains Mono",ui-monospace,Menlo,monospace}
   .dcch.rv{overflow-y:auto}.dcch.rv .tv,.dcch.rv .x{position:fixed}
-  .dcch.rv .rvh{position:sticky;top:0;z-index:8;flex:none;width:100%;padding:calc(env(safe-area-inset-top,0px) + 19px) max(20px,calc(50% - 220px)) 12px;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .dcch.rv .rvh{position:fixed;top:0;left:0;right:0;z-index:8;flex:none;width:100%;padding:calc(env(safe-area-inset-top,0px) + 19px) max(20px,calc(50% - 220px)) 12px;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .dcch.rv h2{padding:0;text-align:left}.dcch.rv .eb{text-align:left}
-  .dcch.rv .chips{position:relative;z-index:3;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;padding:6px 20px 10px;scrollbar-width:none}
+  .dcch.rv .chips{position:relative;z-index:3;flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;max-width:480px;margin-top:calc(env(safe-area-inset-top,0px) + 66px);padding:6px 20px 10px;scrollbar-width:none}
+  .dcch.rv .rvh+.ro{margin-top:calc(env(safe-area-inset-top,0px) + 66px)}
   .dcch.rv .chips::-webkit-scrollbar{display:none}
   .dcch.rv .chips button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);font:700 13px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
   .dcch.rv .chips button small{font-size:11.5px;color:#9deba8}
