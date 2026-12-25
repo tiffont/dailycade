@@ -167,7 +167,7 @@
       <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Account</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button></aside>
       <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
     dlg.querySelector('[data-x]').onclick=()=>dlg.close();
-    dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+    dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}); // fetch the stats when the tab is opened too, not only when the sheet opens on it
   }
   function render(){shell();clearInterval(timer);(tab==='settings'?settings:statsView)(dlg.querySelector('#hubBody'))}
 
