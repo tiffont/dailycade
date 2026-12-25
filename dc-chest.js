@@ -88,7 +88,9 @@
   .dcch.done{overflow-y:auto;overscroll-behavior:contain}
   .dcch.done .stage,.dcch.done .tap,.dcch.done .hd{display:none}
   .dcch.done .tv,.dcch.done .coins{position:fixed}.dcch.done .x{position:fixed}
-  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:calc(env(safe-area-inset-top,0px) + 70px);padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch .pt{display:none}
+  .dcch.done .pt{display:block;flex:none;width:calc(100% - 40px);max-width:440px;margin:calc(env(safe-area-inset-top,0px) + 22px) 0 0;padding:0 56px 0 0;text-align:left;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch.done .win{position:relative;top:auto!important;flex:none;width:calc(100% - 40px);max-width:440px;margin-top:22px;padding:26px 16px 24px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:1;animation:dcchUp .5s cubic-bezier(.2,.8,.2,1)}
   .dcch.done .ro{position:relative;transform:none;flex:none;width:100%;max-height:none;overflow:visible;margin-top:10px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:dcchUp .55s .1s cubic-bezier(.2,.8,.2,1) both}
   @keyframes dcchUp{from{opacity:0;transform:translateY(40px)}}
   .dcch .pg{display:flex;gap:6px;margin:2px 0 6px}
@@ -165,7 +167,7 @@
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
     const pg=c.perGame||{},games=Object.keys(pg);
-    let h=`<div class="rt">Readout · ${esc(day(c))}</div>
+    let h=`<div class="rt">${esc(day(c))}</div>
       <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
     if(games.length)h+=`<div class="ln"><div class="kv" style="padding-bottom:4px"><span>Percentile in each game</span></div></div><div class="ln pg">${games.map(g=>`<span><small>${esc(GN[g]||g)}</small><b>${fmt(Math.round(pg[g]))}</b></span>`).join('')}</div>`;
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
@@ -187,11 +189,11 @@
   function history(list,o){style();o=o||{};const COIN=o.coin||'';
     const el=document.createElement('div');el.className='dcch in rv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Readouts');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><div class="eb">Your chests</div><h2>Readouts</h2></div>
+    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><h2>Readout</h2></div>
       ${list.length>1?`<div class="chips" role="tablist">${list.map((c,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}<small>+${fmt(c.tokens)}</small></button>`).join('')}</div>`:''}
       <div class="ro on"></div>`;
     document.body.appendChild(el);const ro=el.querySelector('.ro');
-    const paint=i=>{const c=list[i];ro.innerHTML=c?lines(c,[],c.tokens,COIN):`<div class="rt">Readout</div><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;
+    const paint=i=>{const c=list[i];ro.innerHTML=c?lines(c,[],c.tokens,COIN):`<div class="rt">Your chests</div><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p>`;
       ro.innerHTML+=`<div class="ln bt"><button class="g" type="button" data-d>Close</button></div>`;ro.querySelector('[data-d]').onclick=close;ro.scrollTop=0;reveal(ro);
       el.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.i===i)))};
     el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>paint(+b.dataset.i));
@@ -211,6 +213,7 @@
       <div class="stage"><div class="rays"></div><div class="halo"></div><canvas aria-label="Tap the chest to open it" role="button" tabindex="0"></canvas></div>
       <div class="tap">Tap to open</div>
       <div class="coins"></div>
+      <h2 class="pt">Readout</h2>
       <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
       <div class="ro" aria-live="polite"></div>`;
     document.body.appendChild(el);
@@ -256,7 +259,7 @@
         if(alive&&!still)requestAnimationFrame(tick);else box.innerHTML=''};requestAnimationFrame(tick)}
     function readout(){el.classList.add('done');el.scrollTop=0;
       const ro=el.querySelector('.ro');
-      let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Readout</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
+      let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
       h+=`<div class="ln"><div class="kv"><span>Your tokens now</span><b class="nb">${fmt(newBal!=null?newBal:(o.balance||0)+sum)}</b></div></div>
         <div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="g" type="button" data-d>Done</button></div>`;
       ro.innerHTML=h;ro.classList.add('on');reveal(ro);
