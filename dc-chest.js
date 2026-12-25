@@ -195,9 +195,9 @@
       <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
   // past readouts: newest first, a chip per day
   function history(list,o){style();o=o||{};const COIN=o.coin||'';
-    const el=document.createElement('div');el.className='dcch in rv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Readouts');
+    const el=document.createElement('div');el.className='dcch in rv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Daily Readout');
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><h2>Readout</h2></div>
+    el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><div class="rvh"><h2>Daily Readout</h2></div>
       ${list.length>1?`<div class="chips" role="tablist">${list.map((c,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}<small>+${fmt(c.tokens)}</small></button>`).join('')}</div>`:''}
       <div class="ro on"></div>`;
     document.body.appendChild(el);const ro=el.querySelector('.ro');
@@ -221,7 +221,7 @@
       <div class="stage"><div class="rays"></div><div class="halo"></div><canvas aria-label="Tap the chest to open it" role="button" tabindex="0"></canvas></div>
       <div class="tap">Tap to open</div>
       <div class="coins"></div>
-      <h2 class="pt">Readout</h2>
+      <h2 class="pt">Daily Readout</h2>
       <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
       <div class="ro" aria-live="polite"></div>`;
     document.body.appendChild(el);
