@@ -275,8 +275,8 @@
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
     return {close};
   }
-  // a small closed chest, drawn in the games' 3D, for cards (canvas sized by CSS)
+  // a small open chest full of tokens, drawn in the games' 3D, for cards (canvas sized by CSS)
   function icon(cv){need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
-    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);DC3D.draw(cx,chestMesh(0),{w:r.width,h:r.height,yaw:-.55,pitch:.42,scale:2.35,dist:4,la:.18,lw:.4})})}
+    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);cx.translate(0,r.height*.1);DC3D.draw(cx,chestMesh(-1.75),{w:r.width,h:r.height,yaw:-.55,pitch:.55,scale:2.05,dist:4,la:.18,lw:.4})})}
   window.DCChest={show,history,lines,reveal,tierOf,icon};
 })();
