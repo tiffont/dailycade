@@ -78,7 +78,7 @@
   .dcch .al .kv+.kv{border-top:1px solid rgba(255,255,255,.07)}
   .dcch .al .kv b{display:inline-flex;align-items:center;gap:6px}.dcch .al .kv b svg{width:18px;height:18px}
   .dcch .al .tot{color:#fff;font-weight:800}.dcch .al .tot b{font-size:20px;color:#9deba8}
-  .dcch .bt{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .dcch .bt{display:flex;flex-direction:column;gap:16px;margin-top:18px}
   .dcch .bt button{height:54px;border:0;border-radius:10px;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
   .dcch .bt .p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c}.dcch .bt .p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
   .dcch .bt .g{background:none;color:rgba(255,255,255,.7);height:40px}
@@ -268,7 +268,7 @@
     function readout(){el.classList.add('done');el.scrollTop=0;
       const ro=el.querySelector('.ro');
       let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum)}</b></div></div>`;
-      h+=`<div class="ln bt"><button class="p" type="button" data-m><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M3.5 9.5h17v1a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0 2.8 2.8 0 0 1-5.6 0z"/><path d="M5 12.6V20h14v-7.4"/><path d="M10 20v-4.5h4V20"/></svg>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
+      h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
       ro.innerHTML=h;ro.classList.add('on');reveal(ro);
       ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
