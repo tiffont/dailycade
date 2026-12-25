@@ -21,14 +21,16 @@
 .dchub.dark{--h-bg:#0e0f0f;--h-ink:#f2f2f0;--h-muted:#9a9a97;--h-card:#1b1c1c;--h-line:#2a2b2b;--h-side:#0a0b0b}
 .dchub::backdrop{background:rgba(0,0,0,.55)}
 .dchub *{box-sizing:border-box}
-.dchub .hw{display:grid;grid-template-columns:240px 1fr;height:100%}
-.dchub .hs{background:var(--h-side);border-right:1px solid var(--h-line);padding:32px 22px;display:flex;flex-direction:column;gap:4px}
+.dchub .hw{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;height:100%}
+.dchub .hh{grid-column:1;grid-row:1;background:var(--h-side);border-right:1px solid var(--h-line);padding:32px 22px 0}
+.dchub .hh h2{margin:0 0 22px;font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:1.15rem;line-height:1.05;letter-spacing:.01em}
+.dchub .hs{grid-column:1;grid-row:2;background:var(--h-side);border-right:1px solid var(--h-line);padding:0 22px 32px;display:flex;flex-direction:column;gap:4px}
 .dchub .hs h2{margin:0 0 22px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
 .dchub .hs .em{font-size:13px;color:var(--h-muted);margin:6px 0 22px;overflow-wrap:anywhere}
 .dchub .hs button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--h-muted)}
 .dchub .hs button:hover{color:var(--h-ink)}
 .dchub .hs button[aria-current="page"]{color:var(--h-ink);background:rgba(127,127,127,.14)}
-.dchub .hm{overflow:auto;padding:36px 40px 40px;position:relative}
+.dchub .hm{grid-column:2;grid-row:1/3;overflow:auto;padding:36px 40px 40px;position:relative}
 .dchub .hx{position:absolute;top:18px;right:18px;width:34px;height:34px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
 .dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
@@ -41,7 +43,8 @@
 .dchub .htimer span{display:flex;flex-direction:column;line-height:1.1}
 .dchub .htimer small{font-size:12px;font-weight:600}
 .dchub .htimer time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-@media (prefers-reduced-motion:reduce){.dchub .htimer{animation:none}}
+@keyframes hubUp{from{transform:translateY(100%)}to{transform:none}}@keyframes hubDown{from{transform:none}to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.dchub .htimer,.dchub[open]{animation:none!important}}
 .dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}
 .dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .dchub .kpi span{font-size:13px;color:var(--h-ink)}
@@ -129,10 +132,12 @@
 .dchub .guestbox p{margin:0;flex:1;color:var(--h-muted);font-size:14px}
 @media (max-width:720px){
   .dchub{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
-  .dchub .hw{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .dchub .hs{padding:18px 18px 10px;border-right:0;border-bottom:1px solid var(--h-line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
-  .dchub .hs h2{font-size:22px;width:100%;padding-right:48px;margin:0 0 6px}.dchub .hs .em{width:100%;margin:0 0 6px}
-  .dchub .hm{padding:22px 18px 30px}.dchub .hx{top:14px;right:14px}
+  .dchub .hw{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .dchub .hh{position:sticky;top:0;z-index:2;background:var(--h-bg);border:0;padding:calc(env(safe-area-inset-top,0px) + 24px) 64px 14px 18px}
+  .dchub .hh h2{margin:0}
+  .dchub .hs{padding:4px 18px 12px;background:none;border-right:0;border-bottom:1px solid var(--h-line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .dchub .hm{overflow:visible;padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 30px)}.dchub .hx{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:3}
+  .dchub[open]{animation:hubUp .34s cubic-bezier(.2,.8,.2,1)}.dchub[open].closing{animation:hubDown .28s cubic-bezier(.4,0,1,1) forwards}
   .dchub .kpis{grid-template-columns:repeat(2,1fr)}.dchub .kpi b{font-size:32px}
   .dchub .hgrid{grid-template-columns:1fr}
   .dchub .htimer{width:100%}.dchub .htimer span{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.dchub .htimer small{font-size:14px}.dchub .htimer svg{width:28px;height:28px}
@@ -141,7 +146,12 @@
   const isDark=()=>document.documentElement.dataset.theme==='dark';
   function ensure(){if(dlg)return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     dlg=document.createElement('dialog');dlg.className='dchub';dlg.setAttribute('aria-label','Your stats and settings');document.body.appendChild(dlg);
-    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>clearInterval(timer))}
+    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{clearInterval(timer);dlg.classList.remove('closing')});
+    // on phones it slides down before it closes (Esc too)
+    const shut=HTMLDialogElement.prototype.close.bind(dlg);
+    dlg.close=()=>{if(!dlg.open||dlg.classList.contains('closing'))return;if(matchMedia('(max-width:720px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){dlg.classList.add('closing');setTimeout(shut,270)}else shut()};
+    dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close()});
+    if(!document.querySelector('link[href*="family=Archivo:wdth"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&display=swap';document.head.appendChild(l)}}
   const who=()=>{const u=window.DCAccount&&DCAccount.user(),md=(u&&u.user_metadata)||{},ini=(LS.getItem('dc.initials')||'').trim().toUpperCase();
     return {u,ini,emo:u&&LS.getItem('dc.emoji'),name:md.full_name||md.name||ini||'Player'}};
   const reset=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -150,7 +160,7 @@
     const hi=w.u?(w.ini||w.name.split(' ')[0]):'there';
     dlg.className='dchub'+(isDark()?' dark':'');
     const T=window.DCTokens,tk=!!(T&&T.on&&T.on());
-    dlg.innerHTML=`<div class="hw"><aside class="hs"><h2>Settings</h2>
+    dlg.innerHTML=`<div class="hw"><div class="hh"><h2>Settings</h2></div><aside class="hs">
       <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Account</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button>${tk?`<button type="button" data-t="readout" ${tab==='readout'?'aria-current="page"':''}>Readout</button>`:''}</aside>
       <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
     dlg.querySelector('[data-x]').onclick=()=>dlg.close();
