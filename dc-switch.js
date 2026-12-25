@@ -59,17 +59,17 @@
   .dcsw-play{flex:none;padding:6px 12px;border-radius:999px;background:#fff;color:#0d0d0d;font-size:.78rem;font-weight:800}
   .dcsw-row.here .dcsw-play{background:rgba(255,255,255,.14);color:#fff}
   /* tokens and the market, like the account menu's card */
-  #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#dfe1df;color:#0d0d0d}
+  #gamesm .gtok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.35);color:#fff} /* glass, like Gambit's hand tray */
   #gamesm .gtok[hidden]{display:none}
   #gamesm .gtok svg.gcoin{width:38px;height:38px;flex:none}
   #gamesm .gtok .gtt{display:flex;flex-direction:column;gap:2px;line-height:1.1;min-width:0}
-  #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:#4a4f4d;font-size:13px}
-  #gamesm .gtok .gtn b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
-  #gamesm .gtok small{font-size:12.5px;color:#666}
+  #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:rgba(255,255,255,.7);font-size:13px}
+  #gamesm .gtok .gtn b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+  #gamesm .gtok small{font-size:12.5px;color:rgba(255,255,255,.6)}
   #gamesm .gtok button{all:unset;cursor:pointer;margin-left:auto;flex:none;white-space:nowrap;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
   #gamesm .gtok button.gold{background:#f2b632;color:#3a2600}
   #gamesm .gtok button svg{width:14px;height:14px}
-  #gamesm .gtok button:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+  #gamesm .gtok button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   #gamesm .ghome{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
   #gamesm .ghome svg{width:17px;height:22px}
   /* on the market page, which has none of the games' own sheet styles */
@@ -137,7 +137,7 @@
       +'<span class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+(done/L.length*100)+'%;--full:'+(done?L.length/done*100:100)+'%"></i></span>';
     {const T=window.DCTokens,on=!MK&&!!(T&&T.on&&T.on()),t=d.querySelector('#gmTok');t.hidden=!on;
       if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest()),ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-        t.innerHTML=COIN+(s.guest||s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Market</span><small>Earn tokens daily</small></span>'
+        t.innerHTML=COIN+(s.guest||s.balance==null?'<span class="gtt"><span class="gtn" style="color:#fff;font-weight:800;font-size:17px">Market</span><small>Earn tokens daily</small></span>'
           :'<span class="gtt"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
           +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'<button type="button" data-a="market">Go to market'+ARR+'</button>')}}
     const list=d.querySelector('#gmList');list.innerHTML='';
