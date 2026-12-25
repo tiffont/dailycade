@@ -1,0 +1,190 @@
+/* Dailycade morning chest: the full-screen opening and yesterday's readout.
+   DCChest.show({chests, gifts, balance, coin, open, onMarket, demo})
+     chests   the unopened chests from token_home ([{date,tokens,base,tier,tierBonus,streak,streakBonus,total,maxTotal,players,topPct,rank}])
+     gifts    [[label, tokens]] (welcome / honorary)
+     balance  tokens before opening; coin: the token svg
+     open()   async: opens the chests on the server, resolves to the new balance (not called in a demo)
+   Flow: the chest waits (tap it three times) → it bursts open (flash, rays, a fountain of coins, the total counts up,
+   the tier is stamped) → the readout slides up: daily total, rank among everyone, where that lands in the tiers, and
+   how the tokens add up. The chest is drawn with the games' faceted 3D (dc-mini3d.js). */
+(function(){
+  if(window.DCChest)return;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=n=>Number(n||0).toLocaleString('en-US');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TIERS=[['top1','Top 1%',1,'#f2c14e'],['top10','Top 10%',10,'#ff8ad8'],['top25','Top 25%',25,'#c49bff'],['top50','Top 50%',50,'#7cc8ff']];
+  const css=`
+  .dcch{position:fixed;inset:0;z-index:9999;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 38%,#1d1a2a 0%,#0c0d0d 70%);display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+  .dcch *{box-sizing:border-box}
+  .dcch.in{animation:dcchIn .45s ease-out}@keyframes dcchIn{from{opacity:0}}
+  .dcch.out{animation:dcchOut .3s ease-in forwards}@keyframes dcchOut{to{opacity:0}}
+  .dcch .tv{position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);animation:dcchFl 4s steps(60) infinite}
+  .dcch .tv::after{content:"";position:absolute;inset:0;background:radial-gradient(150% 120% at 50% 30%,transparent 62%,rgba(0,0,0,.55) 100%)}
+  @keyframes dcchFl{0%,100%{opacity:1}50%{opacity:.9}}
+  .dcch .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:10;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .dcch .x svg{width:18px;height:18px}
+  .dcch .hd{position:relative;z-index:3;text-align:center;margin-top:calc(env(safe-area-inset-top,0px) + 64px);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+  .dcch .eb{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9deba8}
+  .dcch h2{margin:8px 0 0;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-weight:400;font-size:clamp(22px,7vw,30px);line-height:1.05;text-transform:uppercase;padding:0 56px}
+  .dcch .sub{margin:8px 0 0;color:rgba(255,255,255,.62);font-size:15px}
+  .dcch .stage{position:relative;z-index:2;width:min(360px,92vw);aspect-ratio:1;margin-top:6px;display:grid;place-items:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .dcch canvas{width:100%;height:100%;display:block;cursor:pointer;position:relative;z-index:2}
+  .dcch .rays{position:absolute;inset:-30%;z-index:1;opacity:0;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(255,240,190,.22) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}
+  .dcch .halo{position:absolute;inset:8%;z-index:1;border-radius:50%;opacity:.0;background:radial-gradient(circle,rgba(242,193,78,.55),rgba(255,138,216,.25) 45%,transparent 70%);filter:blur(8px)}
+  .dcch.charge1 .halo{opacity:.35}.dcch.charge2 .halo{opacity:.6}
+  .dcch.open .rays{opacity:1;animation:dcchSpin 14s linear infinite}.dcch.open .halo{opacity:1;transition:opacity .3s}
+  @keyframes dcchSpin{to{transform:rotate(360deg)}}
+  .dcch .tap{position:relative;z-index:3;margin-top:2px;font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;animation:dcchPulse 1.2s ease-in-out infinite}
+  .dcch .pips{display:flex;gap:8px;justify-content:center;margin-top:10px}.dcch .pips i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}.dcch .pips i.on{background:#9deba8}
+  @keyframes dcchPulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+  .dcch .flash{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+  .dcch .flash.go{animation:dcchFlash .7s ease-out}@keyframes dcchFlash{0%{opacity:.95}100%{opacity:0}}
+  .dcch.shake{animation:dcchShake .5s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes dcchShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+  .dcch .coins{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .dcch .coins svg{position:absolute;left:0;top:0;width:34px;height:34px;will-change:transform}
+  .dcch .win{position:absolute;z-index:7;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
+  .dcch .win.on{opacity:1}
+  .dcch .num{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-size:64px;line-height:1;text-shadow:0 6px 30px rgba(242,193,78,.45)}
+  .dcch .num svg{width:56px;height:56px}
+  .dcch .num.tick{animation:dcchTick .12s ease-out}@keyframes dcchTick{50%{transform:scale(1.07)}}
+  .dcch .stamp{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:8px;border:3px solid currentColor;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-size:20px;letter-spacing:.04em;text-transform:uppercase;opacity:0;transform:scale(2.4) rotate(-8deg)}
+  .dcch .stamp.on{animation:dcchStamp .42s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes dcchStamp{to{opacity:1;transform:scale(1) rotate(-6deg)}}
+  /* the readout */
+  .dcch .ro{position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:62%;overflow:auto;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 20px);
+    background:rgba(18,19,19,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-radius:20px 20px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -20px 40px rgba(0,0,0,.4);
+    transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .dcch .ro.on{transform:none}
+  .dcch .ro>*{max-width:440px;margin-left:auto;margin-right:auto}
+  .dcch .rt{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9deba8;margin-bottom:14px}
+  .dcch .rt::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+  .dcch .ln{opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}.dcch .ln.on{opacity:1;transform:none}
+  .dcch .kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;color:rgba(255,255,255,.75)}
+  .dcch .kv b{color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  .dcch .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:2px 0 8px}
+  .dcch .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#9deba8,#f2c14e,#ff8ad8,#c49bff,#7cc8ff);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .dcch .dist{position:relative;display:flex;align-items:flex-end;gap:3px;height:64px;margin:8px 0 4px}
+  .dcch .dist i{flex:1;border-radius:3px 3px 0 0;background:var(--c,rgba(255,255,255,.14));opacity:.55;transform-origin:bottom;transform:scaleY(0);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .dcch .dist i.me{opacity:1;box-shadow:0 0 0 2px #fff,0 0 18px var(--c)}
+  .dcch .dist.on i{transform:none}
+  .dcch .you{position:absolute;bottom:72px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:#0d0d0d;padding:3px 7px;border-radius:6px;white-space:nowrap}
+  .dcch .you::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#fff}
+  .dcch .zones{display:flex;gap:3px;margin:0 0 6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  .dcch .zones span{border-top:2px solid var(--c);padding-top:4px;white-space:nowrap;overflow:visible;min-width:0}
+  .dcch .zones span.me{color:#fff}
+  .dcch .al{margin-top:10px;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:4px 14px}
+  .dcch .al .kv+.kv{border-top:1px solid rgba(255,255,255,.07)}
+  .dcch .al .kv b{display:inline-flex;align-items:center;gap:6px}.dcch .al .kv b svg{width:18px;height:18px}
+  .dcch .al .tot{color:#fff;font-weight:800}.dcch .al .tot b{font-size:20px;color:#9deba8}
+  .dcch .bt{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .dcch .bt button{height:54px;border:0;border-radius:10px;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+  .dcch .bt .p{background:#9deba8;color:#0b2a12;box-shadow:0 4px 0 #4f9a5c}.dcch .bt .p:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
+  .dcch .bt .g{background:none;color:rgba(255,255,255,.7);height:40px}
+  .dcch .err{color:#ff7b7f;text-align:center;font-size:14px;margin-top:10px}
+  .dcch.open .hd{opacity:0;transform:translateY(-30px)}
+  .dcch.done .stage{transform:translateY(-10%) scale(.6);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
+  @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
+  let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
+  const need3d=()=>window.DC3D?Promise.resolve():new Promise(r=>{const s=document.createElement('script');s.src='/dc-mini3d.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
+
+  // the chest, as faceted boxes: violet body, gold bands and lock; the lid turns on its back hinge
+  function chestMesh(lid,glow){const D=window.DC3D,V=[146,104,232],Vd=[112,78,190],G=[242,193,78],Gd=[214,160,46],out=[];
+    const bx=(sx,sy,sz,c,x,y,z)=>D.box(sx,sy,sz,()=>c,x,y,z);
+    out.push(...bx(1.3,.62,.84,V,0,-.31,0));                       // body
+    for(const x of [-.42,.42])out.push(...bx(.12,.64,.86,G,x,-.31,0)); // bands
+    out.push(...bx(1.32,.07,.86,Gd,0,-.6,0));                      // foot trim
+    if(glow)out.push({p:[[-.6,-.02,.38],[.6,-.02,.38],[.6,-.02,-.38],[-.6,-.02,-.38]],c:[255,236,160],two:true}); // light inside
+    // lid: built closed with its hinge at the back top edge, then turned
+    const L=[...bx(1.34,.3,.88,Vd,0,.15,0),...bx(.12,.32,.9,G,-.42,.15,0),...bx(.12,.32,.9,G,.42,.15,0),...bx(.22,.24,.08,G,0,.02,.46)];
+    const hz=-.44,c=Math.cos(lid),s=Math.sin(lid);
+    for(const f of L)out.push({...f,p:f.p.map(([x,y,z])=>{const dz=z-hz;return [x,y*c-dz*s,hz+y*s+dz*c]})});
+    return out}
+
+  function show(o){
+    style();
+    const chests=o.chests||[],gifts=o.gifts||[],one=chests.length===1?chests[0]:null;
+    const sum=chests.reduce((a,c)=>a+(c.tokens||0),0)+gifts.reduce((a,g)=>a+(g[1]||0),0);
+    const tierOf=c=>TIERS.find(t=>t[0]===(c&&c.tier));
+    const T=one&&tierOf(one);
+    const day=c=>new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    const COIN=o.coin||'';
+    const el=document.createElement('div');el.className='dcch in';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Your chest');
+    const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    el.innerHTML=`<div class="tv"></div><div class="flash"></div><button class="x" type="button" aria-label="Close">${X}</button>
+      <div class="hd"><div class="eb">Good morning</div><h2>${chests.length?'Your chest is ready':'A gift for you'}</h2>
+        <p class="sub">${one?esc(day(one))+' results are in':chests.length>1?chests.length+' chests waiting for you':'Thanks for playing Dailycade'}</p></div>
+      <div class="stage"><div class="rays"></div><div class="halo"></div><canvas aria-label="Tap the chest to open it" role="button" tabindex="0"></canvas></div>
+      <div class="tap">Tap to open</div><div class="pips"><i></i><i></i><i></i></div>
+      <div class="coins"></div>
+      <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
+      <div class="ro" aria-live="polite"></div>`;
+    document.body.appendChild(el);
+    const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),stage=el.querySelector('.stage');
+    let lid=0,lidT=0,glow=false,taps=0,opened=false,t0=performance.now(),raf=0,shakeYaw=0;
+    const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)};
+    const draw=t=>{raf=requestAnimationFrame(draw);if(!window.DC3D)return;const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);
+      lid+=(lidT-lid)*.18;const bob=opened?0:Math.sin((t-t0)/600)*.04;shakeYaw*=.86;
+      cx.save();cx.translate(0,bob*r.height*.4);
+      DC3D.draw(cx,chestMesh(lid,glow),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.55,lw:1});cx.restore()};
+    need3d().then(()=>{size();raf=requestAnimationFrame(draw)});addEventListener('resize',size);
+    const close=()=>{el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
+    el.querySelector('.x').onclick=close;
+    const keyer=e=>{if(e.key==='Escape')close()};addEventListener('keydown',keyer,{once:true});
+    const tapEl=el.querySelector('.tap'),pips=el.querySelectorAll('.pips i');
+    let newBal=o.balance,openP=null;
+    const hit=()=>{if(opened)return;taps++;pips[taps-1]&&pips[taps-1].classList.add('on');
+      if(taps===1&&o.open&&!o.demo)openP=o.open().then(b=>{newBal=b},e=>{throw e}); // ask the server right away; the show plays while it answers
+      if(taps<3){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','charge'+taps);shakeYaw=taps*.25;lidT=taps*.06;tapEl.textContent=taps===1?'Again!':'One more!';
+        try{navigator.vibrate&&navigator.vibrate(20*taps)}catch(e){}return}
+      burst()};
+    cv.addEventListener('click',hit);cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}});
+    async function burst(){opened=true;tapEl.style.visibility='hidden';el.querySelector('.pips').style.visibility='hidden';
+      el.querySelector('.flash').classList.add('go');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','open');lidT=-1.95;glow=true;
+      try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}
+      fountain(Math.min(46,Math.max(18,sum)));
+      // the total counts up over the chest
+      const win=el.querySelector('.win'),n=win.querySelector('.n'),num=win.querySelector('.num');
+      const sr=stage.getBoundingClientRect();win.style.top=(sr.top+sr.height*.06)+'px';
+      setTimeout(()=>{win.classList.add('on');const dur=still?0:1100,s0=performance.now();
+        const step=t=>{const k=Math.min(1,(t-s0)/(dur||1)),v=Math.round(sum*(1-Math.pow(1-k,3)));if(n.textContent!==String(v)){n.textContent=fmt(v);num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
+          if(k<1)requestAnimationFrame(step);else{const s=win.querySelector('.stamp');if(s)s.classList.add('on');setTimeout(readout,700)}};requestAnimationFrame(step)},450);
+      if(openP)try{await openP}catch(e){const ro=el.querySelector('.ro');ro.innerHTML='<p class="err">Couldn\'t open it right now. Try again in a moment.</p><div class="bt"><button class="g" type="button">Close</button></div>';ro.classList.add('on');ro.querySelector('button').onclick=close}
+    }
+    function fountain(N){const box=el.querySelector('.coins'),W=innerWidth,H=innerHeight,sr=stage.getBoundingClientRect(),ox=sr.left+sr.width/2,oy=sr.top+sr.height*.48;const ps=[];
+      for(let i=0;i<N;i++){const s=document.createElement('span');s.innerHTML=COIN;const svg=s.firstChild;if(!svg)continue;box.appendChild(svg);
+        const a=-Math.PI/2+(Math.random()-.5)*1.5,v=9+Math.random()*9;ps.push({e:svg,x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*360,vr:(Math.random()-.5)*20,s:.6+Math.random()*.6,d:i*14})}
+      const t0=performance.now();const tick=t=>{let alive=0;for(const p of ps){if(t-t0<p.d){p.e.style.opacity=0;alive++;continue}p.vy+=.42;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+          if(p.y<H+60){alive++;p.e.style.opacity=1;p.e.style.transform=`translate(${p.x-17}px,${p.y-17}px) rotate(${p.r}deg) scale(${p.s})`}else p.e.remove()}
+        if(alive&&!still)requestAnimationFrame(tick);else box.innerHTML=''};requestAnimationFrame(tick)}
+    function readout(){el.classList.add('done');const win=el.querySelector('.win');win.style.transition='top .6s cubic-bezier(.2,.8,.2,1)';win.style.top=(parseFloat(win.style.top)-40)+'px';
+      const ro=el.querySelector('.ro');let h='';
+      if(one){const pct=one.maxTotal?Math.min(100,one.total/one.maxTotal*100):0,P=one.players||1,rank=one.rank||Math.max(1,Math.round((one.topPct||100)/100*P));
+        h+=`<div class="rt">Readout · ${esc(day(one))}</div>
+          <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(one.total*10)/10)} / ${fmt(one.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>
+          <div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
+          <div class="ln">${dist(P,rank)}</div>`;
+        h+=`<div class="ln al">`+[['Finished every daily',one.base],T&&one.tierBonus?[T[1]+' bonus',one.tierBonus]:null,one.streakBonus?[one.streak+'-day streak',one.streakBonus]:null,...gifts]
+          .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`;
+      }else{h+=`<div class="rt">Readout</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}+${fmt(sum)}</b></div></div>`}
+      h+=`<div class="ln"><div class="kv"><span>Your tokens now</span><b class="nb">${fmt(newBal!=null?newBal:(o.balance||0)+sum)}</b></div></div>
+        <div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="g" type="button" data-d>Done</button></div>`;
+      ro.innerHTML=h;ro.classList.add('on');
+      const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:260)));
+      ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
+      setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
+    // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
+    function dist(P,rank){const N=Math.min(P,40),me=Math.min(N-1,Math.floor((rank-1)/P*N));
+      const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(255,255,255,.22)'};
+      let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
+      const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Finished',100,'rgba(255,255,255,.3)']];let prev=0,z='';
+      const myPct=(rank-.5)/P*100;
+      for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`};prev=s[1]}
+      return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
+        <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
+    return {close};
+  }
+  window.DCChest={show};
+})();
