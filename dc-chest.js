@@ -4,7 +4,7 @@
      gifts    [[label, tokens]] (welcome / honorary)
      balance  tokens before opening; coin: the token svg
      open()   async: opens the chests on the server, resolves to the new balance (not called in a demo)
-   Flow: the chest waits (tap it three times) → it bursts open (flash, rays, a fountain of coins, the total counts up,
+   Flow: the chest waits (one tap: it shakes harder and harder) → it bursts open (flash, rays, a fountain of coins, the total counts up,
    the tier is stamped) → the readout slides up: daily total, rank among everyone, where that lands in the tiers, and
    how the tokens add up. The chest is drawn with the games' faceted 3D (dc-mini3d.js). */
 (function(){
@@ -117,7 +117,7 @@
       <div class="hd"><div class="eb">Good morning</div><h2>${chests.length?'Your chest is ready':'A gift for you'}</h2>
         <p class="sub">${one?esc(day(one))+' results are in':chests.length>1?chests.length+' chests waiting for you':'Thanks for playing Dailycade'}</p></div>
       <div class="stage"><div class="rays"></div><div class="halo"></div><canvas aria-label="Tap the chest to open it" role="button" tabindex="0"></canvas></div>
-      <div class="tap">Tap to open</div><div class="pips"><i></i><i></i><i></i></div>
+      <div class="tap">Tap to open</div>
       <div class="coins"></div>
       <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
       <div class="ro" aria-live="polite"></div>`;
@@ -133,15 +133,18 @@
     const close=()=>{el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
     el.querySelector('.x').onclick=close;
     const keyer=e=>{if(e.key==='Escape')close()};addEventListener('keydown',keyer,{once:true});
-    const tapEl=el.querySelector('.tap'),pips=el.querySelectorAll('.pips i');
+    const tapEl=el.querySelector('.tap');
     let newBal=o.balance,openP=null;
-    const hit=()=>{if(opened)return;taps++;pips[taps-1]&&pips[taps-1].classList.add('on');
-      if(taps===1&&o.open&&!o.demo)openP=o.open().then(b=>{newBal=b},e=>{throw e}); // ask the server right away; the show plays while it answers
-      if(taps<3){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','charge'+taps);shakeYaw=taps*.25;lidT=taps*.06;tapEl.textContent=taps===1?'Again!':'One more!';
-        try{navigator.vibrate&&navigator.vibrate(20*taps)}catch(e){}return}
-      burst()};
+    // one tap: the chest shakes harder and harder, then bursts
+    const hit=()=>{if(opened||taps)return;taps=1;tapEl.style.visibility='hidden';
+      if(o.open&&!o.demo)openP=o.open().then(b=>{newBal=b},e=>{throw e}); // ask the server right away; the show plays while it answers
+      const dur=still?0:1500,s0=performance.now();el.classList.add('charge1');
+      const rumble=t=>{const k=Math.min(1,(t-s0)/(dur||1));if(k>=1){el.style.transform='';burst();return}
+        const a=2+k*k*14;el.style.transform=`translate(${(Math.random()-.5)*a}px,${(Math.random()-.5)*a*.6}px)`;shakeYaw=(Math.random()-.5)*k*.9;lidT=.04+k*.12*Math.abs(Math.sin(t/40));
+        if(k>.45)el.classList.add('charge2');requestAnimationFrame(rumble)};requestAnimationFrame(rumble);
+      try{navigator.vibrate&&navigator.vibrate([30,60,30,60,40,40,60,30,80])}catch(e){}};
     cv.addEventListener('click',hit);cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}});
-    async function burst(){opened=true;tapEl.style.visibility='hidden';el.querySelector('.pips').style.visibility='hidden';
+    async function burst(){opened=true;
       el.querySelector('.flash').classList.add('go');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','open');lidT=-1.95;glow=true;
       try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}
       fountain(Math.min(46,Math.max(18,sum)));
