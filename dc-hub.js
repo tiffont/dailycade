@@ -155,7 +155,6 @@
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
         ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" aria-label="Your initials" aria-pressed="${!w.emo}">${w.ini?esc(w.ini):PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
-        <div class="row"><svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><div class="rt"><b>Dark mode</b><small>How Dailycade looks on this device.</small></div><button class="sw" type="button" role="switch" id="hDark" aria-checked="${dark}" aria-label="Dark mode"></button></div>
       </div>
       <p class="lbl">Account</p>
       <div class="grp">${w.u?`
@@ -176,8 +175,6 @@
       t=setTimeout(()=>{try{if(v)LS.setItem('dc.initials',v);else LS.removeItem('dc.initials')}catch(e){}A&&A.saveProfile&&A.saveProfile();ok.textContent='Saved';setTimeout(()=>ok.textContent='',1500);window.DCMeMenu&&DCMeMenu.paint()},500)});
     el.querySelectorAll('.emos button').forEach(b=>b.onclick=()=>{const e=b.dataset.e;try{if(e==='-')LS.removeItem('dc.emoji');else LS.setItem('dc.emoji',e)}catch(x){}
       el.querySelectorAll('.emos button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));A&&A.saveProfile&&A.saveProfile();A&&A.repaint&&A.repaint();window.DCMeMenu&&DCMeMenu.paint()});
-    el.querySelector('#hDark').onclick=()=>{const tb=document.getElementById('themeBtn');if(tb)tb.click();else{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{LS.setItem('dc.theme',r.dataset.theme)}catch(e){}}
-      dlg.classList.toggle('dark',isDark());el.querySelector('#hDark').setAttribute('aria-checked',String(isDark()));window.DCMeMenu&&DCMeMenu.paint()};
     const o=el.querySelector('#hOut');if(o)o.onclick=()=>A.signOut();
     const d=el.querySelector('#hDel');if(d)d.onclick=()=>{dlg.close();A.open('delete')};
     const i=el.querySelector('#hIn');if(i)i.onclick=()=>{dlg.close();A&&A.open()};
