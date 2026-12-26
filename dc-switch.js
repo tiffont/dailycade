@@ -70,12 +70,12 @@
   @media (prefers-reduced-motion:reduce){#gamesm .cbob svg,#gamesm .cbob i{animation:none}}
   #gamesm .gtok svg.gbell{width:38px;height:38px;flex:none}
   #gamesm .gtok .gtt{display:flex;flex-direction:column;gap:2px;line-height:1.1;min-width:0}
-  #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:#4a4f4d;font-size:13px}
-  #gamesm .gtok .gtn b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
+  #gamesm .gtok .gtn{display:flex;align-items:baseline;gap:6px;color:#4a4f4d;font-size:15px}
+  #gamesm .gtok .gtn b{font-weight:800;font-size:34px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
   #gamesm .gtok small{font-size:12.5px;color:#666}
   #gamesm .gtok{flex-wrap:wrap}
   #gamesm .gtok .gtt.tk{display:contents} /* the amount sits beside the coin, the line of copy goes under both */
-  #gamesm .gtok .gtt.tk small{flex:1 0 100%;margin-top:-4px;line-height:1.35}
+  #gamesm .gtok .gtt.tk small{flex:1 0 100%;margin-top:-4px;line-height:1.4;font-size:14px}
   #gamesm .gtok button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 100%;justify-content:center;padding:10px 12px!important;white-space:nowrap;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
   #gamesm .gtok button.gold{background:#f2b632;color:#3a2600}
   #gamesm .gtok button svg{width:14px;height:14px}
