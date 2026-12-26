@@ -279,7 +279,7 @@
     return {close};
   }
   // a small open chest full of tokens, drawn in the games' 3D, for cards (canvas sized by CSS)
-  function icon(cv){need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
-    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);cx.translate(0,r.height*.02);DC3D.draw(cx,chestMesh(-1.75),{w:r.width,h:r.height,yaw:-.55,pitch:.55,scale:1.95,dist:4,la:.18,lw:.4})})}
+  function icon(cv,closed){need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
+    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);cx.translate(0,r.height*(closed?.06:.02));DC3D.draw(cx,chestMesh(closed?0:-1.75),{w:r.width,h:r.height,yaw:-.55,pitch:.55,scale:1.95,dist:4,la:.18,lw:.4})})}
   window.DCChest={show,history,lines,reveal,tierOf,icon};
 })();
