@@ -79,6 +79,7 @@
   #gamesm .gtok .gtt.tk{display:contents} /* the amount sits beside the coin, the line of copy goes under both */
   #gamesm .gtok .gtt.tk small{flex:1 0 100%;margin-top:-4px;line-height:1.4;font-size:14px}
   #gamesm .gtok button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 100%;justify-content:center;padding:10px 12px!important;white-space:nowrap;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
+  #gamesm .gtok button:not(.gold){background:#141414;color:#f4f4f2} /* dark on the light card, as in the homepage menu */
   #gamesm .gtok button.gold{background:#f2b632;color:#3a2600}
   #gamesm .gtok button svg{width:14px;height:14px}
   #gamesm .gtok button.gacct{position:relative}#gamesm .gtok button.gacct svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:16px;height:16px} /* icon at the left, label centered */
