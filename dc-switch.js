@@ -74,6 +74,8 @@
   #gamesm .gtok .gtn b{font-weight:800;font-size:34px;letter-spacing:-.02em;color:#0d0d0d;font-variant-numeric:tabular-nums}
   #gamesm .gtok small{font-size:12.5px;color:#666}
   #gamesm .gtok{flex-wrap:wrap}
+  #gamesm .gtok button[data-a="updates"]{flex:none;margin-left:auto;padding:10px 16px!important} /* What's new: the button sits to the right of the bell and text */
+  #gamesm .gtok .gtt:not(.tk){flex:1}
   #gamesm .gtok .gtt.tk{display:contents} /* the amount sits beside the coin, the line of copy goes under both */
   #gamesm .gtok .gtt.tk small{flex:1 0 100%;margin-top:-4px;line-height:1.4;font-size:14px}
   #gamesm .gtok button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 100%;justify-content:center;padding:10px 12px!important;white-space:nowrap;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
