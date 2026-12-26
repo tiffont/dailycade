@@ -1824,7 +1824,7 @@ function openSummary(){
   // daily: leaderboard initials sit right above Challenge a friend
   // daily: a leaderboard initials card sits above Challenge a friend (the More pill shows there's more below)
   let iniBlock=null;
-  if(!prac&&!PREVIEW&&db&&myId&&canPost&&window.DCIni) iniBlock=DCIni.block(async v=>{ const ref=db.doc('dropface_scores/'+myId), sn=await ref.get(); await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v})); },{feature:true});
+  if(!prac&&!PREVIEW&&db&&myId&&canPost&&window.DCIni) iniBlock=DCIni.block(async v=>{ const ref=db.doc('dropface_scores/'+myId), sn=await ref.get(); await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v})); },{feature:true,rank:()=>{const rows=todayBoard.filter(r=>(Number(r.dayScore)||0)>0),me=rows.find(r=>r.id===myId);return me?{rank:rows.filter(r=>(Number(r.dayScore)||0)>(Number(me.dayScore)||0)).length+1,players:rows.length}:null}});
   let pb2=null; // Play again goes under Challenge a friend
   if(mode==='daily'){} // daily summary: no Play single player button
   else if(day.used>=PER_DAY&&!day.pending){ pb2=el('button','drop sumprac','Play again'); pb2.id='sumAgain';

@@ -1512,7 +1512,7 @@ function fillOver(m){
   const isDaily=!m.practice;
   $('#overT').textContent=m.practice?'Game Summary':'Daily Summary';
   // daily: leaderboard initials sit left of Challenge a friend (saved on this device; posted to the leaderboard when it's reachable)
-  {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc('trace_scores/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
+  {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&window.DCIni)iw.append(DCIni.block(async v=>{if(!(dbNS&&myId&&!postBlocked))return;const ref=dbNS.doc('trace_scores/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true,rank:()=>{if(lbState!=='ready')return null;const rows=lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0),me=rows.find(r=>r.id===myId);return me?{rank:rows.filter(r=>r.dayBest>me.dayBest).length+1,players:rows.length}:null}}))}
   $('#oSub').textContent='Trace '+(m.practice?'Single player':'Daily Challenge No. '+m.day);
   $('#oScore').textContent=fmtN(m.score);
   $('#oNb').hidden=!m.nb;

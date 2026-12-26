@@ -43,6 +43,25 @@
    +'.dcini.feature:not(.claimed) button:not(:disabled):active{box-shadow:0 1px 0 #000}'
    +'.dcini.feature:not(.claimed) button:disabled{background:rgba(11,42,18,.2);color:rgba(11,42,18,.55);box-shadow:0 4px 0 rgba(11,42,18,.25)}';
     document.head.appendChild(s)}
+  // guests who place well: a nudge to sign in and keep their spot (o.rank() → {rank,players} once the board has loaded)
+  const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+  function nudgeCss(){if(document.getElementById('dcini-nd'))return;const s=document.createElement('style');s.id='dcini-nd';s.textContent=
+    '.dcini .nd{display:flex;align-items:center;gap:12px;margin-top:4px;padding-top:12px;border-top:1px solid rgba(127,127,127,.3)}'
+   +'.dcini .nd p{margin:0;flex:1;font-size:.82rem;line-height:1.35;opacity:1}.dcini .nd p b{display:block;font-size:.95rem}'
+   +'.dcini .nd button{flex:none;margin:0;height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:.88rem;transform:none}'
+   +'.dcini .nd button svg{width:16px;height:16px}'
+   +'.dcini.feature:not(.claimed) .nd{border-top-color:rgba(11,42,18,.2)}';document.head.appendChild(s)}
+  async function guest(){try{const sb=window.DCSB;if(!sb)return false;const {data:{session}}=await sb.auth.getSession();return !session||!!session.user.is_anonymous}catch(e){return false}}
+  function nudge(wrap,rankFn){
+    let tries=0;const tick=async()=>{if(!wrap.isConnected&&tries>2)return;tries++;
+      let r=null;try{r=rankFn()}catch(e){}
+      if(!r){if(tries<20)setTimeout(tick,800);return}
+      const good=r.rank<=10||(r.players>=4&&r.rank/r.players<=.25);
+      if(!good||!(await guest())||wrap.querySelector('.nd'))return;
+      nudgeCss();const d=document.createElement('div');d.className='nd';
+      d.innerHTML='<p><b>You\'re #'+r.rank+' today</b>Sign in to keep your spot and your streak.</p><button type="button">'+PERSON+'Sign in</button>';
+      d.querySelector('button').onclick=()=>{window.DCAccount&&DCAccount.open()};wrap.appendChild(d)};
+    setTimeout(tick,300)}
   function block(save,o){
     style();const compact=!!(o&&o.compact), feature=!!(o&&o.feature);
     const wrap=document.createElement('div');wrap.className='dcini'+(compact?' compact':'')+(feature?' feature':'');
@@ -80,6 +99,7 @@
       btn.textContent='';label('Save');paint();
     });
     paint();
+    if(o&&o.rank)nudge(wrap,o.rank);
     return wrap;
   }
   window.DCIni={get,set,clean,block};

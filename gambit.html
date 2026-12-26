@@ -2062,7 +2062,7 @@ function fillOver(m){
   $('#practiceBtn').hidden=!m.practice&&!LAB; $('#dailyBtn').hidden=true;
   const isDaily=!m.practice&&!LAB; $('#challengeBtn').hidden=LAB; $('#shareBtn').hidden=true; // Challenge a friend on every summary; no share icon in the corner // daily: Challenge a friend instead of the share icon // Play again only after an arcade game: the daily hand is once a day
   $('#overT').textContent=m.practice?'Game Summary':'Daily Summary';
-  {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&dbNS&&myId&&!postBlocked&&window.DCIni)iw.append(DCIni.block(async v=>{const ref=dbNS.doc('gambit_scores/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true}))}
+  {const iw=$('#oIni');iw.replaceChildren();if(isDaily&&!PREVIEW&&dbNS&&myId&&!postBlocked&&window.DCIni)iw.append(DCIni.block(async v=>{const ref=dbNS.doc('gambit_scores/'+myId),sn=await ref.get();await ref.set(Object.assign({},sn.exists?sn.data():{},{ini:v}))},{feature:true,rank:()=>{if(lbState!=='ready')return null;const rows=lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0),me=rows.find(r=>r.id===myId);return me?{rank:rows.filter(r=>r.dayBest>me.dayBest).length+1,players:rows.length}:null}}))}
   $('#oSub').textContent=LAB?'':'Gambit '+(m.practice?'Single player':'Daily Challenge No. '+m.day); $('#oSub').hidden=!!LAB;
   $('#oScore').textContent=fmtN(m.score);
   $('#oNb').hidden=!m.nb;
