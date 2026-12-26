@@ -543,7 +543,7 @@ html[data-theme="dark"] .memenu{color:#f2f2f0;--mf-bg:rgba(24,26,26,.96)}
 .memenu .mfoot{flex:none}
 .memenu .mtop{display:flex;align-items:center;gap:12px;padding:18px 18px 12px}
 .memenu .msep{height:1px;background:rgba(127,127,127,.3);margin:0}
-.memenu .mtok{display:flex;align-items:center;gap:12px;margin:0 18px 16px;padding:14px 14px 14px 14px;border-radius:12px;background:#111313;color:#f4f4f2;font-size:14px} /* glass, like Gambit's hand tray */
+.memenu .mtok{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 18px 16px;padding:14px;border-radius:12px;background:#111313;color:#f4f4f2;font-size:14px} /* glass, like Gambit's hand tray */
 html[data-theme="dark"] .memenu .mtok{background:#f4f4f2;color:#0d0d0d}
 html[data-theme="dark"] .memenu .mtok b{color:#0d0d0d}
 html[data-theme="dark"] .memenu .mtok .mtt .mtn{color:#4a4f4d}
@@ -562,7 +562,7 @@ html[data-theme="dark"] .memenu .mtok .cbob{--sh:rgba(0,0,0,.3)}
 @keyframes cbobS{0%,100%{transform:scaleX(.7);opacity:.55}50%{transform:scaleX(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.cbob svg,.cbob i{animation:none}}
 .memenu .mtok b{font-weight:800;font-size:28px;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
-.memenu .mtok button{margin-left:auto;white-space:nowrap;flex:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
+.memenu .mtok button{flex:1 0 100%;white-space:nowrap;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 12px;border-radius:999px;background:#9deba8;color:#0b2a12}
 .memenu .mtok button svg{width:14px;height:14px}
 .memenu .mtok button.gold{background:#f2b632;color:#3a2600}
 .memenu .mtok .mtt button.mro{all:unset;cursor:pointer;margin:2px 0 0;font-size:12.5px;font-weight:600;color:inherit;opacity:.65;text-decoration:underline;text-underline-offset:2px}
@@ -574,7 +574,7 @@ html[data-theme="dark"] .memenu .mav:not(.emo){background:#f2f2f0;color:#0d0d0d}
 .memenu .mid{display:flex;flex-direction:column;gap:0;min-width:0;flex:1;line-height:1.25}
 .memenu .mid b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memenu .mid small{font-size:13px;opacity:.62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.memenu .medit{font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;flex:none}
+.memenu .medit{font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;flex:none}
 .memenu .mprog{padding:16px 18px 12px}
 .memenu .mprog p{margin:0 0 9px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .memenu .mprog p span:last-child{font-variant-numeric:tabular-nums;opacity:.6}
