@@ -45,7 +45,11 @@
   @keyframes dcchShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
   .dcch .coins{position:absolute;inset:0;z-index:6;pointer-events:none}
   .dcch .coins svg{position:absolute;left:0;top:0;width:34px;height:34px;will-change:transform}
-  .dcch .win{position:absolute;z-index:7;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
+  .dcch .lock{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.dcch .lock svg{width:13px;height:13px}
+.dcch .gst{border-radius:12px;padding:14px 16px;background:rgba(242,193,78,.12);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35)}
+.dcch .gst b{display:block;font-size:15px;margin-bottom:4px}.dcch .gst p{margin:0;font-size:14px;line-height:1.45;opacity:.8}
+.dcch .win{position:absolute;z-index:7;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
   .dcch .win.on{opacity:1}
   .dcch .num{display:inline-flex;align-items:center;gap:10px;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-size:64px;line-height:1;text-shadow:0 6px 30px rgba(242,193,78,.45)}
   .dcch .num svg{width:56px;height:56px}
@@ -211,6 +215,7 @@
     const close=()=>{less(el);el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
     el.querySelector('.x').onclick=close;ro.querySelector('[data-d]').onclick=close;
     const m=ro.querySelector('[data-m]');if(m)m.onclick=()=>{close();o.onMarket&&o.onMarket()};return {close}}
+  const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function show(o){
     style();
     const chests=o.chests||[],gifts=o.gifts||[],one=chests.length===1?chests[0]:null;
@@ -226,7 +231,7 @@
       <div class="tap">Tap to open</div>
       <div class="coins"></div>
       <h2 class="pt">Daily Chest</h2>
-      <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
+      <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${o.guest?`<span class="lock">${LOCK}Pending</span><br>`:''}${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
       <div class="ro" aria-live="polite"></div>`;
     document.body.appendChild(el);
     const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),stage=el.querySelector('.stage');
@@ -272,9 +277,12 @@
     function readout(){el.classList.add('done');el.scrollTop=0;
       const ro=el.querySelector('.ro');
       let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum)}</b></div></div>`;
-      h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
+      if(o.guest){const pend=Math.max(o.pending||0,sum);
+        h+=`<div class="ln gst"><b>${pend>sum?fmt(pend)+' tokens are waiting for you':'Keep your tokens'}</b><p>Sign in to keep them and spend them in the market. Tokens wait for you for 7 days. Playing stays free either way.</p></div>`;
+        h+=`<div class="ln bt"><button class="p" type="button" data-m>Sign in to keep them</button><button class="s" type="button" data-d>Later</button></div>`}
+      else h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
       ro.innerHTML=h;ro.classList.add('on');reveal(ro);more(el);
-      ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
+      ro.querySelector('[data-m]').onclick=()=>{close();o.guest?(o.onSignIn&&o.onSignIn()):(o.onMarket&&o.onMarket())};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
     return {close};
   }

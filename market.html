@@ -342,7 +342,9 @@ const tile=(it,showGame)=>{const b=document.createElement('button');b.type='butt
   b.innerHTML=(it.soon?'<span class="rar soon tag">Soon</span>':it.free?'<span class="rar tag">Free</span>':'')+'<canvas aria-hidden="true"></canvas>'+(showGame?'<span class="g">'+GAMES[it.game]+'</span>':'')+'<b>'+esc(it.name)+'</b>'
     +(owned(it.id)?`<span class="pr own">${CHECK}${it.free?'Yours':'Owned'}</span>`:`<span class="pr">${COIN}${fmt(it.price)}</span>`);
   b.onclick=()=>openItem(it);views.set(b.querySelector('canvas'),it);return b};
-function paintTop(){[$('bal'),$('sBal'),$('cBal')].forEach(b=>{if(on()&&st&&!st.guest){b.hidden=false;b.innerHTML=COIN+fmt(st.balance)}else b.hidden=true})}
+function paintTop(){[$('bal'),$('sBal'),$('cBal')].forEach(b=>{if(on()&&st&&!st.guest){b.hidden=false;b.innerHTML=COIN+fmt(st.balance);b.title='Your tokens'}
+  else if(on()&&st&&st.guest&&st.pending){b.hidden=false;b.innerHTML=COIN+fmt(st.pending);b.title='Pending tokens: sign in to keep them'} // guests see what's waiting for them
+  else b.hidden=true})}
 function paintFeat(){const F=featured();if(!F.length)return;fi=fi%F.length;const f=F[fi];
   $('fK').innerHTML=STAR+(f.soon?'Coming soon':'Featured');$('fName').textContent=f.name;$('fBlurb').textContent=(GAMES[f.game]+' · ')+(f.blurb||'');
   $('fPrice').innerHTML=COIN+fmt(f.price);$('fCta').textContent=f.soon?'Preview':'View';

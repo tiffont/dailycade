@@ -116,10 +116,14 @@
   let styled=false;
   const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
 
-  function set(v){st=v;try{LS.setItem(CACHE,JSON.stringify(v?{on:v.on,guest:v.guest,balance:v.balance,owned:v.owned}:null))}catch(e){}
+  function set(v){st=v;try{LS.setItem(CACHE,JSON.stringify(v?{on:v.on,guest:v.guest,balance:v.balance,owned:v.owned,pending:v.pending}:null))}catch(e){}
     paintBtn();try{dispatchEvent(new CustomEvent('dc-tokens',{detail:v}))}catch(e){}}
   async function refresh(){
-    try{const {data,error}=await sb.rpc('token_home',{p_scope:SCOPE});if(error)throw error;set(data||{on:false});}
+    // a guest's claim code is kept on the device, so signing in (even into a new user id) brings their pending chests along
+    const CK='dc.tk.claim';let claim=null;try{claim=LS.getItem(CK)}catch(e){}
+    try{const {data,error}=await sb.rpc('token_home',claim?{p_scope:SCOPE,p_claim:claim}:{p_scope:SCOPE});if(error)throw error;
+      try{if(data&&data.guest&&data.claim)LS.setItem(CK,data.claim);else if(data&&data.guest===false)LS.removeItem(CK)}catch(e){}
+      set(data||{on:false});}
     catch(e){console.warn('Dailycade tokens:',e&&e.message||e)}
     readyRes(st);return st;
   }
@@ -134,17 +138,18 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=26';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
-  function chestGifts(){const g=[];if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
-  function chestView(){needChest().then(ok=>{if(!ok)return chestSheet();const ch=(st&&st.chests)||[];
-    DCChest.show({chests:ch,gifts:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
-      open:async()=>{let bal=st&&st.balance;if(ch.length){const {data,error}=await sb.rpc('open_chests',{p_scope:SCOPE});if(error)throw error;bal=data.balance}
-        set(Object.assign({},st,{chests:[],welcome:0,honorary:0,balance:bal}));return bal}})})}
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=28';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  function chestGifts(){const g=[];if(st&&st.claimed>0)g.push(['Saved before you signed in',st.claimed]);if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
+  function chestView(){needChest().then(ok=>{const ch=(st&&st.chests)||[],guest=!!(st&&st.guest);if(!ok){if(!guest)chestSheet();return}
+    DCChest.show({chests:ch,gifts:guest?[]:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
+      guest,pending:st&&st.pending,onSignIn:()=>{window.DCAccount&&DCAccount.open()},
+      open:async()=>{let bal=st&&st.balance,pend=st&&st.pending;if(ch.length){const {data,error}=await sb.rpc('open_chests',{p_scope:SCOPE});if(error)throw error;bal=data.balance;if(guest)pend=data.pending}
+        set(Object.assign({},st,{chests:[],welcome:0,claimed:0,honorary:0,balance:bal,pending:pend}));return bal}})})}
   // a made-up chest to try the opening (staging: add ?chestdemo to any page)
   function chestDemo(){needChest().then(ok=>ok&&DCChest.show({demo:true,coin:COIN,balance:400,gifts:[],onMarket:()=>openMarket(),
     chests:[{date:new Date(Date.now()-864e5).toISOString().slice(0,10),tokens:60,base:20,tier:'top10',tierBonus:35,streak:4,streakBonus:5,total:352.6,maxTotal:400,players:38,rank:3}]}))}
   // past readouts (opened chests, newest first)
-  async function readouts(){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
+  async function readouts(){if(!st)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
     if(error)throw error;return (data||[]).map(r=>Object.assign({},r.contents||{},{date:r.play_date,tokens:r.tokens}))}catch(e){return []}}
   function openReadouts(){Promise.all([needChest(),readouts()]).then(([ok,list])=>{if(ok)DCChest.history(list,{coin:COIN,onMarket:()=>openMarket()})})}
   function chestSheet(){
@@ -182,7 +187,7 @@
         catch(e){const er=dlg.querySelector('.err');er.hidden=false;er.textContent="Couldn't open it right now. Try again in a moment.";opened=false;btn.classList.remove('open');return}}
       setTimeout(()=>{dlg.querySelector('.got').classList.add('on');const rw=dlg.querySelector('.rows');rw.hidden=false;rw.querySelector('.nb').innerHTML=COIN+fmt(bal);
         dlg.querySelector('[data-m]').hidden=false;dlg.querySelector('[data-later]').hidden=false},380);
-      set(Object.assign({},st,{chests:[],welcome:0,honorary:0,balance:bal}));
+      set(Object.assign({},st,{chests:[],welcome:0,claimed:0,honorary:0,balance:bal}));
     };
     dlg.querySelector('[data-m]').onclick=()=>openMarket();
     dlg.querySelector('[data-later]').onclick=()=>dlg.close();
@@ -247,25 +252,25 @@
     if(!b){b=document.createElement('button');b.id='dcTkBtn';b.type='button';b.className='theme';
       b.addEventListener('click',()=>{if(st&&st.chests&&st.chests.length)chestView();else openMarket()});
       const acct=document.getElementById('dcAcctBtn');host.insertBefore(b,acct||host.firstChild)}
-    const has=!!(st.chests&&st.chests.length)||st.welcome>0||st.honorary>0;
+    const has=!!(st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0;
     b.classList.toggle('has',has);
-    b.innerHTML=COIN+`<span>${st.guest?'':fmt(st.balance)}</span>`;
+    b.innerHTML=COIN+`<span>${st.guest?(st.pending?fmt(st.pending):''):fmt(st.balance)}</span>`;
     const lbl=has?'Your chest is ready':st.guest?'Market':'Your tokens: '+fmt(st.balance)+'. Open the market';
     b.setAttribute('aria-label',lbl);b.title=lbl;
   }
   function autoShow(){
     if(!HOME||!st||!st.on)return;
     if(document.querySelector('dialog[open]'))return; // never on top of another sheet
-    if((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0){chestView();return}
-    if(st.guest&&st.would&&st.would.tokens>0){const k='dc.tk.seen.'+st.would.date;try{if(sessionStorage.getItem(k)||LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}guestView()}
+    if((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0){chestView();return}
+    if(st.guest&&!st.pending&&st.would&&st.would.tokens>0){const k='dc.tk.seen.'+st.would.date;try{if(sessionStorage.getItem(k)||LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}guestView()}
   }
 
-  window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&!st.guest&&((st.chests&&st.chests.length)||st.welcome>0||st.honorary>0)),on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
+  window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0)),pending:()=>(st&&st.guest&&st.pending)||0,on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
 
   let lastUid=null,shown=false;
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
     if(uid===lastUid)return;lastUid=uid;if(!uid)return;
-    setTimeout(async()=>{await refresh();if(!shown&&HOME){shown=true;setTimeout(autoShow,900)}else if(HOME&&st&&!st.guest&&(st.welcome>0||st.honorary>0||(st.chests&&st.chests.length)))autoShow()},0)});
+    setTimeout(async()=>{await refresh();if(!shown&&HOME){shown=true;setTimeout(autoShow,900)}else if(HOME&&st&&((st.welcome>0||st.claimed>0)||st.honorary>0||(st.chests&&st.chests.length)))autoShow()},0)});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
   if(window.DC_STAGING&&/[?&]chestdemo\b/.test(location.search))setTimeout(chestDemo,600);
 })();
