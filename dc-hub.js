@@ -58,7 +58,7 @@
 .dchub .gico img{position:relative;height:48px;width:auto}
 .dchub .cta{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:var(--h-ink);color:var(--h-bg);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}
 .dchub .cta{line-height:1}
-@supports (text-box:trim-both cap alphabetic){.dchub .cta{text-box:trim-both cap alphabetic;padding-top:12px;padding-bottom:12px}.dchub .cta.soft{padding-top:10px;padding-bottom:10px}} /* centre on the capital letters, not the font's line box */.dchub .cta svg{width:14px;height:14px;display:block;flex:none} /* text and arrow on one centre line */
+@supports (text-box:trim-both cap alphabetic){.dchub .cta{text-box:trim-both cap alphabetic;padding-top:12px;padding-bottom:12px}.dchub .cta.soft{padding-top:10px;padding-bottom:10px}} /* centre on the capital letters, not the font's line box */.dchub .cta svg{width:14px;height:14px;display:block;flex:none;margin-right:-4px} /* the arrow's drawing sits left in its box: pull the empty right edge in so the padding looks even */ /* text and arrow on one centre line */
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
 .dchub .ro1{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
 .dchub .ro1:disabled{cursor:default}.dchub .ro1.ph{height:76px;cursor:default}.dchub .ro1:focus-visible{outline:2px solid var(--h-ink);outline-offset:2px}
