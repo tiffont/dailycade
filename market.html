@@ -21,27 +21,6 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
   body{width:var(--appw);height:var(--apph);margin:calc((100dvh - var(--apph)) / 2) auto 0;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);transform:translateZ(0)}
   body .app{height:100%;min-height:0} /* beats the full-screen .app rule below, so the buy bar fits in the desktop frame */
 }
-/* ---- the market's home screen (like the games'): an arcade claw picks prizes from the shop ---- */
-@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes mhRing{to{--ang:360deg}}
-.mhome{position:absolute;inset:0;z-index:25;background:radial-gradient(120% 70% at 50% 18%,#1b2a24 0,var(--bg) 62%);display:flex;flex-direction:column;transition:opacity .35s,transform .45s cubic-bezier(.4,0,.2,1)}
-.mhome.out{opacity:0;transform:translateY(-4%);pointer-events:none}
-.mhome[hidden]{display:none}
-.mhcv{position:absolute;left:0;right:0;top:0;width:100%;height:62%}
-.mhtop{position:relative;z-index:1;display:flex;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 0}
-.mhb{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--fg);display:grid;place-items:center;cursor:pointer}
-.mhb svg{width:20px;height:20px}
-.mhbody{position:relative;z-index:1;margin-top:auto;padding:0 24px max(28px,calc(env(safe-area-inset-bottom,0px) + 18px));display:flex;flex-direction:column}
-.mhlogo{display:flex;align-items:center;gap:8px;font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:42.9px;line-height:1;letter-spacing:.01em;color:var(--fg)}
-.mhlogo i{display:block;width:34px;height:34px}.mhlogo i svg{width:100%;height:100%}
-.mhtxt{margin:28px 0 56px;font-size:21px;line-height:28px;color:#fff}
-.mheb{margin:0 0 10px;font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
-.mhgo{position:relative;width:100%;height:64px;margin-bottom:-4px;border:3px solid transparent;border-bottom-width:7px;border-radius:6px;cursor:pointer;color:#0b0b0b;font:600 1.05rem/1 var(--font-body);display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(to top,rgba(0,0,0,.32) 0 4px,transparent 4px) border-box,conic-gradient(from var(--ang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box;animation:mhRing 3s linear infinite}
-.mhgo svg{position:absolute;left:15px;top:50%;margin-top:-11px;width:22px;height:22px}
-.mhgo:active{transform:translateY(3px);height:61px;margin-bottom:-1px;border-bottom-width:4px}
-.mhgo:focus-visible,.mhb:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.mhgo{animation:none}.mhome{transition:none}}
 .app{min-height:100dvh;height:100dvh;overscroll-behavior:none;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip}
 .scroll{flex:1;overflow:auto;padding:0 0 28px;overscroll-behavior:contain}
 .pad{padding:0 18px}
@@ -177,16 +156,6 @@ dialog .crt i{opacity:.04}
 <script src="dc-more.js"></script><script src="dc-switch.js"></script>
 <div class="app">
   <div class="crt" aria-hidden="true"><i></i></div>
-  <section class="mhome" id="mhome" aria-label="Market">
-    <canvas class="mhcv" id="mhCv" aria-hidden="true"></canvas>
-    <div class="mhtop"><button class="mhb" type="button" id="mhApps" aria-label="Dailycade menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></button><button class="mhb" type="button" id="mhHelp" aria-label="How to earn tokens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button></div>
-    <div class="mhbody">
-      <div class="mhlogo" role="img" aria-label="Market"><span aria-hidden="true">Market</span><i id="mhCoin"></i></div>
-      <p class="mhtxt">Earn tokens every day.<br>Spend them on something new.</p>
-      <p class="mheb">Ready to shop?</p>
-      <button class="mhgo" type="button" id="mhGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Enter</button>
-    </div>
-  </section>
   <header class="top">
     <button class="back apps" type="button" id="appsBtn" aria-label="Dailycade menu" title="Dailycade"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></button>
     <h1>Market</h1>
@@ -443,85 +412,6 @@ setInterval(()=>{if(!open&&!document.hidden){fi++;paintFeat()}},6000);
 addEventListener('dc-tokens',e=>{st=e.detail||st;render()});
 try{st=JSON.parse(localStorage.getItem('dc.tk.cache')||'null')}catch(e){}
 render();if(cat)openCat(cat,false);requestAnimationFrame(loop);
-/* ---- home screen: a claw machine full of the shop's prizes; Enter opens the market ---- */
-(()=>{const home=$('mhome'),cv=$('mhCv');if(!home||!cv)return;
-  $('mhCoin').innerHTML=COIN;
-  const skip=!!location.hash; // a link straight to a game's shelf skips the home screen
-  if(skip){home.hidden=true;return}
-  let run=true,raf=0;
-  const enter=()=>{home.classList.add('out');run=false;setTimeout(()=>{home.hidden=true;cancelAnimationFrame(raf)},450);try{$('appsBtn').focus({preventScroll:true})}catch(e){}};
-  $('mhGo').onclick=enter;
-  $('mhApps').onclick=()=>{if(window.DCSwitch)DCSwitch.open();else location.href='/'};
-  $('mhHelp').onclick=()=>{enter();setTimeout(()=>$('helpBtn').click(),460)};
-  // mesh helpers
-  const T=(m,f)=>m.map(o=>({...o,p:o.p.map(f)}));
-  const rot=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax==='x'?([x,y,z])=>[x,y*c-z*s,y*s+z*c]:ax==='y'?([x,y,z])=>[x*c+z*s,y,-x*s+z*c]:([x,y,z])=>[x*c-y*s,x*s+y*c,z]};
-  const at=(m,x,y,z)=>T(m,([a,b,c])=>[a+x,b+y,c+z]);
-  const fit=(m,size)=>{let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const f of m)for(const v of f.p)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k])}
-    const c=lo.map((v,k)=>(v+hi[k])/2),e=Math.max(...hi.map((v,k)=>v-lo[k])),s=size/e;return T(m,v=>v.map((q,k)=>(q-c[k])*s))};
-  const bar=(w,h,d,c,x,y,z)=>at(D.box(w,h,d,()=>c),x,y,z);
-  // the cabinet
-  const FLOOR=-1.25,TOP=1.32,X0=-1.3,X1=1.3,Z0=-.5,Z1=.5,CH={x:.86,z:.12,r:.3};
-  const FRAME=[70,76,73],GOLD=[242,193,78];
-  const cab=[...bar(X1-X0+.08,.07,.07,FRAME,0,TOP,Z0),...bar(X1-X0+.08,.07,.07,FRAME,0,TOP,Z1),...bar(.07,.07,Z1-Z0,FRAME,X0,TOP,0),...bar(.07,.07,Z1-Z0,FRAME,X1,TOP,0),
-    ...[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].flatMap(([x,z])=>bar(.07,TOP-FLOOR,.07,FRAME,x,(TOP+FLOOR)/2,z)),
-    ...bar(X1-X0,.06,Z1-Z0,[34,38,36],0,FLOOR-.03,0),
-    // the prize chute: a gold-rimmed hole in the floor
-    ...bar(CH.r*2,.16,.04,GOLD,CH.x,FLOOR+.08,CH.z+CH.r),...bar(CH.r*2,.16,.04,GOLD,CH.x,FLOOR+.08,CH.z-CH.r),...bar(.04,.16,CH.r*2,GOLD,CH.x+CH.r,FLOOR+.08,CH.z),...bar(.04,.16,CH.r*2,GOLD,CH.x-CH.r,FLOOR+.08,CH.z),
-    ...bar(CH.r*2-.04,.01,CH.r*2-.04,[8,8,9],CH.x,FLOOR+.005,CH.z),
-    // the rail the claw rides on
-    ...bar(X1-X0,.05,.05,[96,102,99],0,TOP-.08,0)];
-  // the prizes: one from each game's shelf
-  const G=(g,i)=>PH[g]&&PH[g][i]&&PH[g][i].mesh.m;
-  // [mesh, lie flat?] — balls sit as they are; blades, pens and cards lie down
-  const pick=[[BALL.nfl.m,0],[G('dropface',1),0],[G('slice',0),1],[G('gambit',1),2],[G('trace',2),1],[G('dropface',2),0],[G('frames',0),0],[BALL.water.m,0],[G('slice',2),1],[G('dropface',0),0]].filter(q=>q[0]);
-  const SPOTS=[[-1.02,-.2,0],[-.62,.22,0],[-.28,-.24,0],[.12,.22,0],[-.86,.28,0],[.3,-.18,0],[-.5,-.04,1],[-.98,.06,1],[-.14,.02,1],[-.04,-.36,0]];
-  const S=.56,prizes=pick.slice(0,SPOTS.length).map(([m,flat],i)=>{let g=fit(m,S);g=T(g,rot('y',i*1.3));if(flat===1)g=T(g,rot('z',1.4));if(flat===2)g=T(g,rot('x',-1.25));
-    const [x,z,up]=SPOTS[i];return {m:g,x,z,y:FLOOR+S*(flat?.22:.42)+up*S*.55,home:null}});
-  for(const p of prizes)p.home=at(p.m,p.x,p.y,p.z);
-  // the claw (hub at the origin; prongs open by angle a)
-  const STEEL=[196,202,208];
-  const prong=a=>{const up=T(D.box(.035,.26,.035,()=>STEEL),([x,y,z])=>[x,y-.13,z]),tip=T(D.box(.035,.14,.035,()=>STEEL),([x,y,z])=>[x,y-.07,z]);
-    const t1=T(T(tip,rot('z',-.9)),([x,y,z])=>[x,y-.26,z]);return T([...up,...t1],rot('z',a))};
-  const clawMesh=(a,len)=>{const out=[...bar(.24,.12,.24,[60,66,64],0,len+.06,0),...bar(.022,len,.022,[150,156,154],0,len/2,0),...bar(.16,.1,.16,GOLD,0,0,0)];
-    for(let k=0;k<3;k++)out.push(...T(T(prong(a),([x,y,z])=>[x+.07,y-.02,z]),rot('y',k*2.094)));return out};
-  // one round: go to a prize, drop, grab, lift, carry to the chute, let go
-  const HX=CH.x,HZ=CH.z,TOPY=TOP-.38,OPEN=.62,SHUT=.12;
-  let cur=0,t0=performance.now(),order=[0,3,1,5,2,6,4],oi=0,falling=null,regrow=null;
-  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-  const PH_=[1.5,1.0,.45,1.0,1.5,.5,.9]; // seconds per phase
-  let phase=0;
-  function step(now){
-    let k=(now-t0)/1000/PH_[phase];
-    if(k>=1){k=0;t0=now;phase=(phase+1)%PH_.length;if(phase===5){falling={p:prizes[cur],v:0,y:TOPY-.42,t:now}}
-      if(phase===0){oi=(oi+1)%order.length;cur=order[oi]%prizes.length}}
-    const p=prizes[cur],e=ease(Math.min(1,k));
-    let x=HX,z=HZ,y=TOPY,a=OPEN,carry=false;
-    if(phase===0){x=HX+(p.x-HX)*e;z=HZ+(p.z-HZ)*e}
-    else if(phase===1){x=p.x;z=p.z;y=TOPY+(p.y+.3-TOPY)*e}
-    else if(phase===2){x=p.x;z=p.z;y=p.y+.3;a=OPEN+(SHUT-OPEN)*e;carry=e>.6}
-    else if(phase===3){x=p.x;z=p.z;y=p.y+.3+(TOPY-p.y-.3)*e;a=SHUT;carry=true}
-    else if(phase===4){x=p.x+(HX-p.x)*e;z=p.z+(HZ-p.z)*e;a=SHUT;carry=true}
-    else if(phase===5){a=SHUT+(OPEN-SHUT)*e}
-    return {x,y,z,a,carry}}
-  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.getContext('2d').setTransform(d,0,0,d,0,0)};
-  size();addEventListener('resize',size);
-  const cx=cv.getContext('2d');let last=0;
-  function frame(now){if(!run)return;raf=requestAnimationFrame(frame);if(document.hidden||now-last<30)return;last=now;
-    const c=step(now),r=cv.getBoundingClientRect(),list=[...cab];
-    for(const p of prizes){if(p===prizes[cur]&&(c.carry||phase===5||phase===6))continue;list.push(...p.home)}
-    const len=TOP-.08-c.y-.06;list.push(...at(clawMesh(c.a,Math.max(.05,len)),c.x,c.y,c.z));
-    const p=prizes[cur];
-    if(c.carry)list.push(...at(p.m,c.x,c.y-.36,c.z));
-    if(phase===5||phase===6){const tt=phase===5?(now-t0)/1000:PH_[5]+(now-t0)/1000,yy=TOPY-.36-4.2*tt*tt,fade=Math.max(0,Math.min(1,(yy-(FLOOR-.5))/.5));
-      if(fade>0)list.push(...at(p.m,HX,Math.max(FLOOR-.5,yy),HZ).map(f=>({...f,a:fade})));
-      if(phase===6){const g=Math.min(1,(now-t0)/1000/PH_[6]*1.6);if(g>.15)list.push(...T(p.m,v=>v.map(q=>q*g)).map(f=>({...f,p:f.p.map(([a,b,cc])=>[a+p.x,b+p.y,cc+p.z])})))}}
-    cx.clearRect(0,0,r.width,r.height);
-    D.draw(cx,list,{w:r.width,h:r.height,yaw:-.32+Math.sin(now/5200)*.06,pitch:.2,dist:6.2,scale:r.width<r.height*.8?1.78:1.45,la:.35,lw:.6});
-  }
-  raf=requestAnimationFrame(frame);
-})();
-
 const wait=setInterval(()=>{if(window.DCTokens){clearInterval(wait);DCTokens.ready.then(s=>{if(s){st={...s};render()}})}},100);setTimeout(()=>clearInterval(wait),8000);
 })();
 </script>
