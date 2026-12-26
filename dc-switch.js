@@ -157,12 +157,11 @@
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10.5h4.5v-5.5h3v5.5H18V9"/></svg>';
     const body='<div class="gtok" id="gmTok" hidden></div><p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div>';
     if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><button class="x ghm" type="button" aria-label="Back to Dailycade" title="Dailycade home">'+HOUSE+'</button><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><button class="sbtn ghm" type="button" aria-label="Back to Dailycade" title="Dailycade home">'+HOUSE+'</button><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><button class="sbtn x ghm" type="button" aria-label="Back to Dailycade" title="Dailycade home">'+HOUSE+'</button><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     if(MK)d.insertAdjacentHTML('beforeend','<div class="crt" aria-hidden="true" style="position:fixed"><i></i></div>'); // the market's own TV lines, over the menu too (a dialog sits above the page's)
     document.body.appendChild(d);slideClose(d);
     d.querySelector('.x:not(.ghm)').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
-    {const h=d.querySelector('.ghm'),x=d.querySelector('.x:not(.ghm)'),cs=getComputedStyle(x);requestAnimationFrame(()=>{const c=getComputedStyle(x);h.style.width=c.width;h.style.height=c.height;h.style.background=c.backgroundColor})} // home: exactly the close button's circle
     d.querySelector('.ghm').onclick=()=>{track('switch_home');d.close();go('/')};
     d.querySelector('#gmTok').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.close();
       if(b.dataset.a==='chest'){window.DCTokens&&DCTokens.openChest();return}
