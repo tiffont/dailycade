@@ -1819,7 +1819,7 @@ const TF_DEF={size:1,move:1,spiral:1,assist:.2};const TF=Object.assign({},TF_DEF
 const PREVIEW_VALS=window.DCTune?DCTune.preview('spiral'):null,PREVIEW=!!PREVIEW_VALS; // admin test mode
 let BALL_PICK=true,BALLS_ON=null; // BALLS_ON: the balls the admin offers (null = all)
 const ballOn=id=>id==='classic'||!BALLS_ON||BALLS_ON.includes(id);
-// with tokens on, the extra balls live in the market: a ball is yours once bought (classic is always free; tokens off = all free)
+// with tokens on, the extra balls live in the store: a ball is yours once bought (classic is always free; tokens off = all free)
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const tkOn=()=>!!(window.DCTokens&&DCTokens.on()),ballOwned=id=>id==='classic'||!tkOn()||DCTokens.owns('spiral-ball-'+id);
 const ballPrice=id=>{const st=window.DCTokens&&DCTokens.state(),it=st&&(st.items||[]).find(i=>i.id==='spiral-ball-'+id);return it?it.price:null}; // admin: players choose a ball before each game (off: everyone throws the classic ball)
@@ -2692,10 +2692,10 @@ function glassSmash(){if(!live())return;const t=AC.currentTime;
 function buildPick(){const box=$('#bpick');box.replaceChildren();
   for(const id of Object.keys(BALLS)){if(!ballOn(id))continue;const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
     const own=ballOwned(id),pr=own?null:ballPrice(id);
-    b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small'+(own?'':' class="rule"')+'>'+(own?B.sub:(pr!=null?pr.toLocaleString('en-US')+' tokens in the market':'In the market'))+'</small>'+(own?'':'<span class="lk">'+LOCK_SVG+'</span>');
-    b.setAttribute('aria-label',B.name+': '+(own?B.sub:'locked. Get it in the market'));if(!own)b.setAttribute('aria-disabled','true');
+    b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small'+(own?'':' class="rule"')+'>'+(own?B.sub:(pr!=null?pr.toLocaleString('en-US')+' tokens in the store':'In the store'))+'</small>'+(own?'':'<span class="lk">'+LOCK_SVG+'</span>');
+    b.setAttribute('aria-label',B.name+': '+(own?B.sub:'locked. Get it in the store'));if(!own)b.setAttribute('aria-disabled','true');
     b.addEventListener('click',()=>{SFX.click();if(!ballOwned(id)){DCTokens.openMarket('spiral');return}ballId=id;lsSet('ball',ballId);R3.setBall(ballId);paintPick()});box.append(b)}}
-// bought something in the market while the picker is open: unlock it right away
+// bought something in the store while the picker is open: unlock it right away
 addEventListener('dc-tokens',()=>{if($('#ballm').open){buildPick();paintPick()}});
 function paintPick(){document.querySelectorAll('.bopt').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ball===ballId)))}
 function pickLoop(now){

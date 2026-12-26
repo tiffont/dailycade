@@ -1,7 +1,7 @@
 /* Dailycade tokens: the morning chest and the market.
    Players who finish every live daily get a daily total; overnight (3:05 AM Eastern) the server ranks everyone's totals
    and fills a chest for each signed-in player. On their first homepage visit the next day they open it, see what they got,
-   and can spend tokens in the market (skins such as Spiral's balls). Guests see what they would have earned.
+   and can spend tokens in the store (skins such as Spiral's balls). Guests see what they would have earned.
    Everything that changes tokens runs on the server (public.token_home / open_chests / buy_item); this file only shows it.
 
    DCTokens.ready            promise of the latest state ({on, guest, balance, owned, items, ...}); null if tokens are off
@@ -138,8 +138,8 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=30';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
-  function chestGifts(){const g=[];if(st&&st.claimed>0)g.push(['Saved before you signed in',st.claimed]);if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=31';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  function chestGifts(){const g=[];if(st&&st.claimed>0)g.push(['Saved before you signed in',st.claimed]);if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the store)',st.honorary]);return g}
   function chestView(){if(st&&st.guest)return;needChest().then(ok=>{const ch=(st&&st.chests)||[],guest=false;if(!ok){chestSheet();return}
     DCChest.show({chests:ch,gifts:guest?[]:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
       guest,pending:st&&st.pending,onSignIn:()=>{window.DCAccount&&DCAccount.open()},
@@ -155,7 +155,7 @@
   function chestSheet(){
     const ch=(st&&st.chests)||[], gifts=[];
     if(st&&st.welcome>0)gifts.push(['Welcome gift',st.welcome]);
-    if(st&&st.honorary>0)gifts.push([(st.honoraryItems||[]).join(', ')+' (Spiral balls are in the market now)',st.honorary]);
+    if(st&&st.honorary>0)gifts.push([(st.honoraryItems||[]).join(', ')+' (Spiral balls are in the store now)',st.honorary]);
     const sum=ch.reduce((a,c)=>a+(c.tokens||0),0)+gifts.reduce((a,g)=>a+g[1],0);
     const last=ch[ch.length-1];
     const tier=c=>c&&c.tier?'Top '+c.tier.replace('top','')+'%':'Finished every daily';
@@ -174,7 +174,7 @@
       <p class="tap">Tap the chest to open it</p>
       <div class="got"><div class="big">${COIN}+${fmt(sum)}</div><div class="why">${esc(why)}</div></div>
       <div class="rows" hidden>${rows.map(r=>`<div><span>${esc(r[0])}</span><b>${COIN}${esc(r[1])}</b></div>`).join('')}<div class="tot"><span>Your tokens</span><b class="nb">${COIN}…</b></div></div>
-      <button class="tbtn p" type="button" data-m hidden>Visit the market</button>
+      <button class="tbtn p" type="button" data-m hidden>Visit the store</button>
       <button class="tlink" type="button" data-later hidden>Later</button>
       <p class="err" hidden></p></div>`;
     wire();
@@ -219,9 +219,9 @@
       else if(confirmId===it.id)b=`<button class="buy ask" type="button" data-buy="${esc(it.id)}">Buy for ${fmt(it.price)}?</button>`;
       else b=`<button class="buy" type="button" data-pick="${esc(it.id)}">${COIN}${fmt(it.price)}</button>`;
       return `<div class="it" data-game="${esc(it.game)}"><span class="rar ${esc(it.rarity)}">${esc(RAR[it.rarity]||it.rarity)}</span><div class="pv">${preview(it)}</div><b>${esc(it.name)}</b><small>${esc(it.blurb||'')}</small>${b}</div>`};
-    sheet('mk').innerHTML=`<div class="th"><h2>Market</h2>${guest?'':`<span class="bal" title="Your tokens">${COIN}${fmt(bal)}</span>`}<button class="tx" type="button" aria-label="Close" data-x style="margin-left:${guest?'auto':'0'}">${X}</button></div>
+    sheet('mk').innerHTML=`<div class="th"><h2>Store</h2>${guest?'':`<span class="bal" title="Your tokens">${COIN}${fmt(bal)}</span>`}<button class="tx" type="button" aria-label="Close" data-x style="margin-left:${guest?'auto':'0'}">${X}</button></div>
       <div class="tb">
-      ${guest?`<div class="guest"><p>Earn tokens by finishing every daily challenge, then spend them here. Sign in to start collecting.</p><button class="tbtn p" type="button" data-sign>Save your progress</button></div>`
+      ${guest?`<div class="guest"><p>Earn tokens by finishing every daily challenge, then spend them in the store. Sign in to start collecting.</p><button class="tbtn p" type="button" data-sign>Save your progress</button></div>`
              :`<p>Finish every daily challenge to fill tomorrow's chest. The better your daily total, the more tokens you get.</p>`}
       ${mkErr?`<p class="err">${esc(mkErr)}</p>`:''}
       ${Object.keys(byGame).map(g=>`<p class="mg" id="dcTkG-${esc(g)}">${esc(GAME[g]||g)}</p><div class="tkgrid">${byGame[g].map(card).join('')}</div>`).join('')||'<p class="note">New items are coming soon.</p>'}
@@ -253,7 +253,7 @@
     const has=!!(st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0;
     b.classList.toggle('has',has);
     b.innerHTML=COIN+`<span>${st.guest?'':fmt(st.balance)}</span>`;
-    const lbl=has?'Your chest is ready':st.guest?'Market':'Your tokens: '+fmt(st.balance)+'. Open the market';
+    const lbl=has?'Your chest is ready':st.guest?'Store':'Your tokens: '+fmt(st.balance)+'. Open the store';
     b.setAttribute('aria-label',lbl);b.title=lbl;
   }
   function autoShow(){

@@ -162,11 +162,11 @@
      else{const T=window.DCTokens,on=!!(T&&T.on&&T.on());t.hidden=!on;
       if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest());
         t.innerHTML='<span class="cbob" aria-hidden="true">'+COIN+'<i></i></span>'+(s.guest?'<span class="gtt gj"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:21px">Earn tokens every day</span><small>Create a free account, finish every daily, and open a chest full of tokens each morning</small></span>'
-          :s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Market</span><small>Earn tokens daily</small></span>'
+          :s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Store</span><small>Earn tokens daily</small></span>'
           :'<span class="gtt tk"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
           +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>'
             :s.guest?'<button type="button" class="gacct" data-a="acct">'+PERSON+'Sign in or create account</button>' // guests: the card is the reason to sign in
-            :'<button type="button" data-a="market">Go to market'+ARR+'</button>')}}}
+            :'<button type="button" data-a="market">Go to store'+ARR+'</button>')}}}
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
   }

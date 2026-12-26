@@ -218,7 +218,7 @@
     const T=c&&tierOf(c);
     el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Chest</h2>`+(c?
       `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
-       <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
+       <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to store</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
     const bd=document.createElement('div');bd.className='dcchbd';document.body.appendChild(bd); // the dimmed page behind the modal (desktop)
     const desk=matchMedia('(min-width:601px)').matches,fr=desk?document.createElement('div'):null;
@@ -290,9 +290,9 @@
       const ro=el.querySelector('.ro');
       let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum)}</b></div></div>`;
       if(o.guest){const pend=Math.max(o.pending||0,sum);
-        h+=`<div class="ln gst"><b>${pend>sum?fmt(pend)+' tokens are waiting for you':'Keep your tokens'}</b><p>Sign in to keep them and spend them in the market. Tokens wait for you for 7 days. Playing stays free either way.</p></div>`;
+        h+=`<div class="ln gst"><b>${pend>sum?fmt(pend)+' tokens are waiting for you':'Keep your tokens'}</b><p>Sign in to keep them and spend them in the store. Tokens wait for you for 7 days. Playing stays free either way.</p></div>`;
         h+=`<div class="ln bt"><button class="p" type="button" data-m>Sign in to keep them</button><button class="s" type="button" data-d>Later</button></div>`}
-      else h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
+      else h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to store</button><button class="s" type="button" data-d>Done</button></div>`;
       ro.innerHTML=h;ro.classList.add('on');reveal(ro);more(el);
       ro.querySelector('[data-m]').onclick=()=>{close();o.guest?(o.onSignIn&&o.onSignIn()):(o.onMarket&&o.onMarket())};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
