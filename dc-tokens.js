@@ -119,7 +119,7 @@
   function set(v){st=v;try{LS.setItem(CACHE,JSON.stringify(v?{on:v.on,guest:v.guest,balance:v.balance,owned:v.owned,pending:v.pending,uid:lastUid}:null))}catch(e){}
     paintBtn();try{dispatchEvent(new CustomEvent('dc-tokens',{detail:v}))}catch(e){}}
   async function refresh(){
-    // a guest's claim code is kept on the device, so signing in (even into a new user id) brings their pending chests along
+    // a guest's claim code is kept on the device, so signing up (even into a new user id) brings today's scores along
     const CK='dc.tk.claim';let claim=null;try{claim=LS.getItem(CK)}catch(e){}
     try{const {data,error}=await sb.rpc('token_home',claim?{p_scope:SCOPE,p_claim:claim}:{p_scope:SCOPE});if(error)throw error;
       try{if(data&&data.guest&&data.claim)LS.setItem(CK,data.claim);else if(data&&data.guest===false)LS.removeItem(CK)}catch(e){}
@@ -140,7 +140,7 @@
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
   const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=28';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
   function chestGifts(){const g=[];if(st&&st.claimed>0)g.push(['Saved before you signed in',st.claimed]);if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the market)',st.honorary]);return g}
-  function chestView(){needChest().then(ok=>{const ch=(st&&st.chests)||[],guest=!!(st&&st.guest);if(!ok){if(!guest)chestSheet();return}
+  function chestView(){if(st&&st.guest)return;needChest().then(ok=>{const ch=(st&&st.chests)||[],guest=false;if(!ok){chestSheet();return}
     DCChest.show({chests:ch,gifts:guest?[]:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
       guest,pending:st&&st.pending,onSignIn:()=>{window.DCAccount&&DCAccount.open()},
       open:async()=>{let bal=st&&st.balance,pend=st&&st.pending;if(ch.length){const {data,error}=await sb.rpc('open_chests',{p_scope:SCOPE});if(error)throw error;bal=data.balance;if(guest)pend=data.pending}
@@ -149,7 +149,7 @@
   function chestDemo(){needChest().then(ok=>ok&&DCChest.show({demo:true,coin:COIN,balance:400,gifts:[],onMarket:()=>openMarket(),
     chests:[{date:new Date(Date.now()-864e5).toISOString().slice(0,10),tokens:60,base:20,tier:'top10',tierBonus:35,streak:4,streakBonus:5,total:352.6,maxTotal:400,players:38,rank:3}]}))}
   // past readouts (opened chests, newest first)
-  async function readouts(){if(!st)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
+  async function readouts(){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
     if(error)throw error;return (data||[]).map(r=>Object.assign({},r.contents||{},{date:r.play_date,tokens:r.tokens}))}catch(e){return []}}
   function openReadouts(){Promise.all([needChest(),readouts()]).then(([ok,list])=>{if(ok)DCChest.history(list,{coin:COIN,onMarket:()=>openMarket()})})}
   function chestSheet(){
@@ -194,14 +194,12 @@
     show();
   }
 
-  // guests: what they would have earned yesterday
-  function guestView(){
-    const w=st&&st.would;
-    sheet('ch').innerHTML=head('Tokens are waiting')+`<div class="tb">
+  // guests never see tokens or chests (Dec 26): when they finish every daily, one invitation to make an account
+  function signupView(){
+    sheet('ch').innerHTML=head('Nice work today')+`<div class="tb">
       <div class="stage"><div class="chestbtn" style="cursor:default">${CHEST}</div></div>
-      <div class="got on"><div class="big">${COIN}${fmt(w.tokens)}</div><div class="why">You'd have earned ${fmt(w.tokens)} tokens yesterday${w.tier?' (top '+w.tier.replace('top','')+'%)':''}.</div></div>
-      <p style="text-align:center">Sign in to keep your tokens and spend them in the market. Playing stays free, and you never have to sign in.</p>
-      <button class="tbtn p" type="button" data-s>Save your progress</button><button class="tlink" type="button" data-later>Not now</button></div>`;
+      <p style="text-align:center">You finished every daily challenge. Create a free account and tomorrow morning you'll open a chest of tokens based on how you did. Today's scores count.</p>
+      <button class="tbtn p" type="button" data-s>Create account</button><button class="tlink" type="button" data-later>Not now</button></div>`;
     wire();
     dlg.querySelector('[data-s]').onclick=()=>{dlg.close();window.DCAccount&&DCAccount.open()};
     dlg.querySelector('[data-later]').onclick=()=>dlg.close();
@@ -254,18 +252,19 @@
       const acct=document.getElementById('dcAcctBtn');host.insertBefore(b,acct||host.firstChild)}
     const has=!!(st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0;
     b.classList.toggle('has',has);
-    b.innerHTML=COIN+`<span>${st.guest?(st.pending?fmt(st.pending):''):fmt(st.balance)}</span>`;
+    b.innerHTML=COIN+`<span>${st.guest?'':fmt(st.balance)}</span>`;
     const lbl=has?'Your chest is ready':st.guest?'Market':'Your tokens: '+fmt(st.balance)+'. Open the market';
     b.setAttribute('aria-label',lbl);b.title=lbl;
   }
   function autoShow(){
     if(!HOME||!st||!st.on)return;
     if(document.querySelector('dialog[open]'))return; // never on top of another sheet
-    if((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0){chestView();return}
-    if(st.guest&&!st.pending&&st.would&&st.would.tokens>0){const k='dc.tk.seen.'+st.would.date;try{if(sessionStorage.getItem(k)||LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}guestView()}
+    if(!st.guest&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0)){chestView();return}
+    if(st.guest){const info=window.dcDailyInfo?dcDailyInfo():[];if(!info.length||!info.every(g=>g.done))return;
+      const k='dc.tk.join.'+new Date().toDateString();try{if(LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}signupView()}
   }
 
-  window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0)),pending:()=>(st&&st.guest&&st.pending)||0,on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
+  window.DCTokens={invite:signupView,ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&!st.guest&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&!st.guest&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0)),on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
 
   let lastUid,shown=false; // undefined until the first auth event, so 'no player yet' also counts as a change
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
