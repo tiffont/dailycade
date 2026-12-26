@@ -20,8 +20,9 @@
   .dcchbd{display:none}
   @media (min-width:601px){ /* desktop: the readout opens as a modal window over the page */
     .dcchbd{display:block;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);animation:dcchIn .25s ease-out}.dcchbd.out{animation:dcchOut .25s ease-in forwards}
-    .dcch.sh{inset:auto;top:50%;left:50%;width:440px;height:min(86vh,820px);transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
-    .dcch.sh.in{animation:dcchPop .3s cubic-bezier(.2,.8,.2,1)}@keyframes dcchPop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+    .dcchf{position:fixed;top:50%;left:50%;z-index:9999;width:440px;height:min(86vh,820px);transform:translate(-50%,-50%);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);animation:dcchPop .3s cubic-bezier(.2,.8,.2,1)}
+    .dcchf.out{animation:dcchOut .25s ease-in forwards}@keyframes dcchPop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+    .dcchf>.dcch.sh{position:absolute;inset:0;animation:none} /* the frame doesn't scroll, so the title, close button, TV lines and More pill stay put inside it */
     .dcch.sh.done .pt{padding:24px 64px 16px 20px;border-radius:16px 16px 0 0}
     .dcch.sh.done .x{top:16px}
     .dcch.sh.done .win{margin-top:78px}}
@@ -132,7 +133,7 @@
     // the games' wide heading face (as on their How to play sheets)
     if(!document.querySelector('link[href*="family=Archivo:wdth"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&display=swap';document.head.appendChild(l)}};
   // the glass More pill on phones (dc-more.js), for the scrolling results pages
-  const more=el=>{const go=()=>window.DCMore&&DCMore.attach&&DCMore.attach(el);if(window.DCMore)go();else{const s=document.createElement('script');s.src='/dc-more.js?v=2';s.onload=go;document.head.appendChild(s)}};
+  const more=el=>{const go=()=>window.DCMore&&DCMore.attach&&DCMore.attach(el);if(window.DCMore)go();else{const s=document.createElement('script');s.src='/dc-more.js?v=3';s.onload=go;document.head.appendChild(s)}};
   const less=el=>{try{window.DCMore&&DCMore.detach&&DCMore.detach(el)}catch(e){}};
   const need3d=()=>window.DC3D?Promise.resolve():new Promise(r=>{const s=document.createElement('script');s.src='/dc-mini3d.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
 
@@ -220,8 +221,10 @@
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
     const bd=document.createElement('div');bd.className='dcchbd';document.body.appendChild(bd); // the dimmed page behind the modal (desktop)
-    document.body.appendChild(el);const ro=el.querySelector('.ro');reveal(ro);more(el);
-    const close=()=>{less(el);el.classList.add('out');bd.classList.add('out');setTimeout(()=>{el.remove();bd.remove()},300);removeEventListener('keydown',key)};bd.onclick=()=>close();const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+    const desk=matchMedia('(min-width:601px)').matches,fr=desk?document.createElement('div'):null;
+    if(fr){fr.className='dcchf';fr.appendChild(el);el.setAttribute('data-morein','');document.body.appendChild(fr)}else document.body.appendChild(el);
+    const ro=el.querySelector('.ro');reveal(ro);more(el);
+    const close=()=>{less(el);el.classList.add('out');bd.classList.add('out');if(fr)fr.classList.add('out');setTimeout(()=>{(fr||el).remove();bd.remove()},300);removeEventListener('keydown',key)};bd.onclick=()=>close();const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
     el.querySelector('.x').onclick=close;ro.querySelector('[data-d]').onclick=close;
     const m=ro.querySelector('[data-m]');if(m)m.onclick=()=>{close();o.onMarket&&o.onMarket()};return {close}}
   const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';

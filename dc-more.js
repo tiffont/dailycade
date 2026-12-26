@@ -15,7 +15,8 @@
 .dcmore.under{display:none}
 .dcmore.off{opacity:0;transform:translate(-50%,12px);pointer-events:none}
 .dcmore:active{transform:translate(-50%,2px)}
-@media (min-width:601px){.dcmore{display:none}}
+@media (min-width:601px){.dcmore:not(.inframe){display:none}}
+.dcmore.inframe{display:inline-flex}
 @media (prefers-reduced-motion:reduce){.dcmore{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -41,7 +42,9 @@
     pill.innerHTML = 'More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     // The pill lives in its own top layer (a popover) so it never sits inside the page that scrolls:
     // inside a scrolling dialog, iPhones treat it as part of the content and add empty space below.
-    const pop = typeof pill.showPopover === 'function';
+    // data-morein: the page sits in a desktop modal frame, so the pill stays inside it (at the frame's bottom) instead of the top layer
+    const inframe = d.hasAttribute('data-morein') && matchMedia('(min-width:601px)').matches; if (inframe) pill.classList.add('inframe');
+    const pop = !inframe && typeof pill.showPopover === 'function';
     // It stays a child of the dialog so the dialog doesn't make it untappable.
     d.appendChild(pill);
     if (pop) { pill.setAttribute('popover', 'manual'); try { pill.showPopover(); } catch (e) {} }
