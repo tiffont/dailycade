@@ -180,8 +180,8 @@
         if(!s.guest&&s.balance!=null){t.classList.add('gc'); // signed in: the same currency card as the account menu
           t.innerHTML='<div class="gcard"><div class="gct"><span class="gcl">Dailycade tokens</span>'+(chest?'<small class="gcr">Your chest is ready</small>':'<button type="button" class="gro" data-a="readout">Open chest</button>')+'</div>'
             +'<div class="gcb"><span class="cbob" aria-hidden="true">'+COIN+'<i></i></span><span class="gcn">'+Number(s.balance||0).toLocaleString('en-US')+'</span>'+(chest?'':'<button type="button" class="gmk" data-a="market">Store<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>')+'</div>'
-            +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'')+'</div>';return}
-        t.innerHTML='<span class="cbob" aria-hidden="true">'+COIN+'<i></i></span>'+(s.guest?'<span class="gtt gj"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:21px">Earn tokens every day</span><small>Create a free account, finish every daily, and open a chest full of tokens each morning</small></span>'
+            +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'')+'</div>'}
+        else t.innerHTML='<span class="cbob" aria-hidden="true">'+COIN+'<i></i></span>'+(s.guest?'<span class="gtt gj"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:21px">Earn tokens every day</span><small>Create a free account, finish every daily, and open a chest full of tokens each morning</small></span>'
           :s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Store</span><small>Earn tokens daily</small></span>'
           :'<span class="gtt tk"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
           +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>'
