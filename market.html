@@ -99,6 +99,7 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
 .cban h2{margin:0;font:400 34px/1 var(--font-display);text-transform:uppercase}
 .cban p{margin:0;color:#c9cdcb;font-size:14px;line-height:1.4}
 .cban img{position:absolute;right:14px;top:50%;height:160px;width:auto;transform:translateY(-50%) rotate(8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.mrow .it{flex:none;width:168px;scroll-snap-align:start}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px}
 .it{border:0;text-align:left;border-radius:14px;background:var(--panel);color:var(--fg);padding:8px 12px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;position:relative;font:inherit}
 .it canvas{display:block;width:100%;height:120px}
@@ -169,6 +170,8 @@ html,body{margin:0;overflow:hidden;height:100%;background:var(--bg);color:var(--
     <div class="dots" id="fDots" aria-hidden="true"></div>
     <div class="sh"><h3>Games</h3></div>
     <nav class="cats" id="cats" aria-label="Shop by game"></nav>
+    <div class="sh"><h3>Merch</h3></div>
+    <div class="cats mrow" id="merch" aria-label="Merch"></div>
     <div class="sh"><h3 id="secT">Recently added</h3></div>
     <div class="items" id="items"></div>
   </main>
@@ -236,8 +239,34 @@ const PH={ // examples for games without items yet (not for sale)
     {id:'rings-neon',name:'Neon rings',blurb:'Bright pink tubes of light',rarity:'rare',price:250,mesh:{m:D.torus((i)=>i%6<3?[255,138,216]:[255,190,236])},spin:'ring'},
     {id:'rings-candy',name:'Candy rings',blurb:'Striped like a candy cane',rarity:'epic',price:600,mesh:{m:D.torus((i,j)=>(i+j)%6<3?[229,72,77]:[245,245,240])},spin:'ring'}]
 };
-const GAMES={spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
-const GCOL={spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
+/* ---- merch: Dailycade apparel with the multicolour globe ---- */
+const GRAD=[[157,235,168],[242,193,78],[255,138,216],[196,155,255],[124,200,255]];
+const gcol=t=>{t=Math.max(0,Math.min(1,t))*(GRAD.length-1);const i=Math.min(GRAD.length-2,Math.floor(t)),f=t-i;return GRAD[i].map((v,k)=>Math.round(v+(GRAD[i+1][k]-v)*f))};
+// is (u,v) on the globe's lines? centre (cu,cv), radius R, line width w (all in 0..1 panel space)
+const onGlobe=(u,v,cu,cv,R,w)=>{const dx=u-cu,dy=v-cv,r=Math.hypot(dx,dy);if(Math.abs(r-R)<w)return true;if(r>R)return false;if(Math.abs(dy)<w*.8)return true;
+  const yy=dy/R,mx=.45*R*Math.sqrt(Math.max(0,1-yy*yy));return Math.abs(Math.abs(dx)-mx)<w*.9};
+const mv=(F,dx,dy,dz)=>F.map(f=>({...f,p:f.p.map(([x,y,z])=>[x+dx,y+dy,z+dz])}));
+const rz=(F,a,ox,oy)=>{const c=Math.cos(a),s=Math.sin(a);return F.map(f=>({...f,p:f.p.map(([x,y,z])=>{const X=x-ox,Y=y-oy;return [ox+X*c-Y*s,oy+X*s+Y*c,z]})}))};
+function tee(body){const W=.9,H=1.05,T=.22,rib=body.map(v=>Math.max(0,Math.min(255,v+(v>128?-28:30)))),edge=body.map(v=>Math.round(v*.82));
+  const front=D.panel(W,H,T/2,36,40,(i,j,gx,gy)=>{const u=(i+.5)/gx,v=1-(j+.5)/gy;if(v<.07&&Math.abs(u-.5)<.16)return rib;return onGlobe(u,v,.5,.38,.25,.028)?gcol((u+v)/2):body});
+  const back=D.panel(W,H,-T/2,14,16,(i,j,gx,gy)=>{const u=(i+.5)/gx,v=1-(j+.5)/gy;return v<.05&&Math.abs(u-.5)<.16?rib:body},true);
+  const sides=D.box(W,H,T,()=>edge).filter((f,i)=>i>1);
+  const sl=k=>rz(D.box(.36,.4,T*.9,f=>f==='f'?body:edge,k*.6,.3,0),k*.62,k*.45,.42);
+  return [...front,...back,...sides,...sl(-1),...sl(1)]}
+function cap(body){const out=[],n=16,m=64,R=.52,edge=body.map(v=>Math.round(v*.8));
+  const prof=[];for(let i=0;i<=n;i++){const a=Math.PI/2*i/n;prof.push([Math.sin(a)*R,Math.cos(a)*R*.86])}
+  out.push(...D.lathe(prof,m,(i,j,N,M)=>{const a=(j+.5)/M*2*Math.PI,u=.5+(a-Math.PI/2)/(Math.PI*.7),v=(i+.5)/N;if(u<0||u>1)return body;return onGlobe(u,v,.5,.58,.34,.045)?gcol((u+1-v)/2):body}));
+  out.push(...mv(D.sphere(()=>edge,.05,4,8),0,R*.86,0)); // the button on top
+  // the brim: a curved half ring out the front, a little lower at its edge
+  const S=14,P=(k,r,y)=>{const a=Math.PI*k/S;return [Math.cos(a)*r,y,Math.sin(a)*r]};
+  for(let k=0;k<S;k++){const a=P(k,.5,0),b=P(k+1,.5,0),c=P(k+1,.9,-.06),d=P(k,.9,-.06);out.push({p:[a,d,c,b],c:body},{p:[a,b,c,d],c:edge})}
+  return out}
+const MERCH=[
+  {id:'merch-tee-black',name:'Black tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([40,40,46]),la:.95},spin:'merch'},
+  {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
+  {id:'merch-tee-white',name:'White tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([236,236,232]),la:.6},spin:'merch'}];
+const GAMES={merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
+const GCOL={merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
 const TAG={spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.'};
 const NEW_GAMES=['trace','spiral','frames','rings'];
 let hidden=[];try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'[]'),l=JSON.parse(localStorage.getItem('dc.live')||'[]');hidden=h.concat(NEW_GAMES.filter(g=>!l.includes(g)&&!h.includes(g)))}catch(e){hidden=NEW_GAMES}
@@ -252,6 +281,7 @@ const itemsOf=g=>{
     else for(const k of ['nfl','water','glass','fire'])list.push({id:'spiral-ball-'+k,game:'spiral',name:{nfl:'Pro ball',water:'Water ball',glass:'Glass ball',fire:'Fire ball'}[k],
       blurb:{nfl:'Leather, laces and stripes',water:'Splashes on impact',glass:'Shatters on impact',fire:'Bursts into flames'}[k],rarity:k==='nfl'?'common':k==='fire'?'epic':'rare',price:{nfl:100,water:250,glass:250,fire:600}[k],mesh:BALL[k],spin:'ball',real:true});
     return list}
+  if(g==='merch')return MERCH.map(i=>({...i,game:'merch',soon:true}));
   return (PH[g]||[]).map(i=>({...i,game:g,soon:true}))};
 const all=()=>ORDER.flatMap(itemsOf);
 const owned=id=>id==='spiral-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
@@ -264,7 +294,7 @@ const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x
 const shelf=()=>{const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
 /* ---- drawing ---- */
 const views=new Map();let yaw=0,drag=null;
-const pose=it=>({ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
+const pose=it=>({ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
 function paint(cv,it,t,k,spinYaw){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const cx=cv.getContext('2d');cx.clearRect(0,0,w,h);
   const M=it.mesh,mesh=M.frames?M.frames[Math.floor(t/70)%M.frames.length]:M.m,p=pose(it);
@@ -288,7 +318,7 @@ function paintCats(){const box=$('cats');box.innerHTML='';
   for(const g of ORDER){const b=document.createElement('button');b.type='button';b.className='cat';b.style.setProperty('--c',GCOL[g]);b.setAttribute('aria-pressed',String(cat===g));
     const n=itemsOf(g).length;b.innerHTML=`<img src="/handheld-${g}.webp" alt=""><b>${GAMES[g]}</b><small>${n} item${n===1?'':'s'}</small>`;
     b.onclick=()=>openCat(g,true);box.append(b)}}
-function paintShelf(){[...views.keys()].forEach(cv=>{if(!cv.closest('#sheet'))views.delete(cv)});
+function paintShelf(){[...views.keys()].forEach(cv=>{if(!cv.closest('#sheet')&&!cv.closest('#merch'))views.delete(cv)});
   const box=$('items');box.innerHTML='';for(const it of shelf())box.append(tile(it,true))}
 function paintCat(){if(!cat)return;const g=cat,n=itemsOf(g).length;[...views.keys()].forEach(cv=>{if(cv.closest('#cpage'))views.delete(cv)});
   $('cpage').style.setProperty('--c',GCOL[g]);$('cTitle').textContent=GAMES[g];$('cName').textContent=GAMES[g];$('cBlurb').textContent=TAG[g]||'';
@@ -299,7 +329,8 @@ function openCat(g,push){cat=g;paintCat();paintCats();const c=$('cpage');c.hidde
 function closeCat(){cat='';const c=$('cpage');c.classList.remove('on');setTimeout(()=>{if(!cat)c.hidden=true},320);[...views.keys()].forEach(cv=>{if(cv.closest('#cpage'))views.delete(cv)});paintCats()}
 $('cBack').onclick=()=>{if(history.state&&history.state.cat)history.back();else{history.replaceState(null,'',location.pathname);closeCat()}};
 addEventListener('popstate',()=>{const g=(location.hash.slice(1)||'').toLowerCase();if(ORDER.includes(g))openCat(g,false);else if(cat)closeCat()});
-function render(){paintTop();paintFeat();paintCats();paintShelf();paintCat();if(open)paintItem()}
+function paintMerch(){const box=$('merch');[...views.keys()].forEach(cv=>{if(cv.closest('#merch'))views.delete(cv)});box.innerHTML='';for(const it of itemsOf('merch'))box.append(tile(it,false))}
+function render(){paintTop();paintFeat();paintCats();paintShelf();paintMerch();paintCat();if(open)paintItem()}
 /* ---- an item's page ---- */
 function openItem(it){open=it;confirmId='';msg='';err=false;yaw=0;paintItem();$('sheet').classList.add('on');fixScroll();$('sheet').querySelector('.sbody').scrollTop=0;setTimeout(()=>{$('sBack').focus({preventScroll:true});fixScroll()},50);setTimeout(fixScroll,360)}
 // some browsers scroll a clipped container to reach a focused element in a sliding panel: undo that
