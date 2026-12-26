@@ -189,7 +189,7 @@
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
       ${toks!=null&&who().u?'<div id="hRo"><p class="lbl">Daily Chest</p><div class="ro1 ph" aria-hidden="true"></div></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
-      <p class="note">${stats?'Best rank counts daily challenges since December 20, 2026.':'Loading your stats…'}${who().u?'':' Sign in to keep your stats on every device.'}</p>`;
+      ${!stats||!who().u?`<p class="note">${stats?'':'Loading your stats… '}${who().u?'':'Sign in to keep your stats on every device.'}</p>`:''}`;
     // the latest chest's readout: tap to open the Daily Chest
     // fetched once per opening and kept, so tab switches and the stats refresh don't make it pop in again
     const fill=list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
