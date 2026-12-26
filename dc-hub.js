@@ -34,7 +34,7 @@
 .dchub .hx{position:absolute;top:18px;right:18px;width:34px;height:34px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
 .dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
-.dchub .lbl{font-size:12.5px;font-weight:700;color:var(--h-muted);margin:26px 0 8px}
+.dchub .lbl{font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:calc(.62rem + 2px);letter-spacing:.08em;text-transform:uppercase;color:var(--h-ink);margin:28px 0 10px} /* like the game sheets' section labels */
 @property --hang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .dchub .htimer{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:14px;color:var(--h-ink);border:3px solid transparent;width:max-content;max-width:100%;box-sizing:border-box;
   background:linear-gradient(var(--h-bg),var(--h-bg)) padding-box,conic-gradient(from var(--hang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box;animation:hRing 3s linear infinite}
@@ -193,7 +193,7 @@
     // fetched once per opening and kept, so tab switches and the stats refresh don't make it pop in again
     const fill=list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
       const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
-      box.innerHTML=`<p class="lbl">Daily Chest</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<canvas class="rochest" aria-hidden="true"></canvas><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">View${CHEV}</span>`
+      box.innerHTML=`<p class="lbl">Daily Chest</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<canvas class="rochest" aria-hidden="true"></canvas><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">Open${CHEV}</span>`
         :`<span class="rot"><b>No readout yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></span>`}</button>`;
       const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()};
       const ic=box.querySelector('.rochest');if(ic&&T.loadChest)T.loadChest().then(ok=>{if(ok&&window.DCChest.icon)DCChest.icon(ic)})};
