@@ -247,23 +247,53 @@ const onGlobe=(u,v,cu,cv,R,w)=>{const dx=u-cu,dy=v-cv,r=Math.hypot(dx,dy);if(Mat
   const yy=dy/R,mx=.45*R*Math.sqrt(Math.max(0,1-yy*yy));return Math.abs(Math.abs(dx)-mx)<w*.9};
 const mv=(F,dx,dy,dz)=>F.map(f=>({...f,p:f.p.map(([x,y,z])=>[x+dx,y+dy,z+dz])}));
 const rz=(F,a,ox,oy)=>{const c=Math.cos(a),s=Math.sin(a);return F.map(f=>({...f,p:f.p.map(([x,y,z])=>{const X=x-ox,Y=y-oy;return [ox+X*c-Y*s,oy+X*s+Y*c,z]})}))};
-function tee(body){const W=.9,H=1.05,T=.22,rib=body.map(v=>Math.max(0,Math.min(255,v+(v>128?-28:30)))),edge=body.map(v=>Math.round(v*.82));
-  const front=D.panel(W,H,T/2,36,40,(i,j,gx,gy)=>{const u=(i+.5)/gx,v=1-(j+.5)/gy;if(v<.07&&Math.abs(u-.5)<.16)return rib;return onGlobe(u,v,.5,.38,.25,.028)?gcol((u+v)/2):body});
-  const back=D.panel(W,H,-T/2,14,16,(i,j,gx,gy)=>{const u=(i+.5)/gx,v=1-(j+.5)/gy;return v<.05&&Math.abs(u-.5)<.16?rib:body},true);
-  const sides=D.box(W,H,T,()=>edge).filter((f,i)=>i>1);
-  const sl=k=>rz(D.box(.36,.4,T*.9,f=>f==='f'?body:edge,k*.6,.3,0),k*.62,k*.45,.42);
-  return [...front,...back,...sides,...sl(-1),...sl(1)]}
-function cap(body){const out=[],n=16,m=64,R=.52,edge=body.map(v=>Math.round(v*.8));
-  const prof=[];for(let i=0;i<=n;i++){const a=Math.PI/2*i/n;prof.push([Math.sin(a)*R,Math.cos(a)*R*.86])}
-  out.push(...D.lathe(prof,m,(i,j,N,M)=>{const a=(j+.5)/M*2*Math.PI,u=.5+(a-Math.PI/2)/(Math.PI*.7),v=(i+.5)/N;if(u<0||u>1)return body;return onGlobe(u,v,.5,.58,.34,.045)?gcol((u+1-v)/2):body}));
-  out.push(...mv(D.sphere(()=>edge,.05,4,8),0,R*.86,0)); // the button on top
-  // the brim: a curved half ring out the front, a little lower at its edge
-  const S=14,P=(k,r,y)=>{const a=Math.PI*k/S;return [Math.cos(a)*r,y,Math.sin(a)*r]};
-  for(let k=0;k<S;k++){const a=P(k,.5,0),b=P(k+1,.5,0),c=P(k+1,.9,-.06),d=P(k,.9,-.06);out.push({p:[a,d,c,b],c:body},{p:[a,b,c,d],c:edge})}
+// distance from a point to a polygon's outline, and whether it's inside
+const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+// a soft, padded tee: the silhouette is puffed out front and back so it reads like fabric, not boxes
+function tee(body){const rib=body.map(v=>Math.max(0,Math.min(255,v+(v>128?-30:34))));
+  const R=[[.12,.53],[.24,.5],[.33,.46],[.47,.37],[.64,.25],[.57,.09],[.5,.06],[.36,.16],[.35,.0],[.355,-.4],[.35,-.58]];
+  const P=[...R,...R.slice().reverse().map(([x,y])=>[-x,y])];
+  const NX=0,NY=.6,NR=.15,T=.16;
+  const inside=(x,y)=>inPoly(x,y,P)&&Math.hypot(x-NX,y-NY)>NR;
+  const edge=(x,y)=>{let d=Math.abs(Math.hypot(x-NX,y-NY)-NR);for(let i=0;i<P.length;i++){const [ax,ay]=P[i],[bx,by]=P[(i+1)%P.length];d=Math.min(d,segD(x,y,ax,ay,bx,by))}return d};
+  const z=(x,y)=>inside(x,y)?T*Math.sqrt(Math.min(1,edge(x,y)/.14)):0;
+  const GX=56,GY=50,x0=-.68,x1=.68,y0=-.6,y1=.62,out=[];
+  // snap the grid points just outside the outline onto it, so the edge is smooth instead of stepped
+  const snap=(x,y)=>{if(inside(x,y))return [x,y];let best=[x,y],bd=1e9;const tryP=(px,py)=>{const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[px,py]}};
+    for(let i=0;i<P.length;i++){const [ax,ay]=P[i],[bx,by]=P[(i+1)%P.length],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));tryP(ax+t*dx,ay+t*dy)}
+    const nd=Math.hypot(x-NX,y-NY);if(nd<NR)tryP(NX+(x-NX)/nd*NR,NY+(y-NY)/nd*NR);return bd<.05?best:[x,y]};
+  const V=[],Z=[];
+  for(let i=0;i<=GX;i++){V[i]=[];Z[i]=[];for(let j=0;j<=GY;j++){const p=snap(x0+(x1-x0)*i/GX,y0+(y1-y0)*j/GY);V[i][j]=p;Z[i][j]=z(p[0]+(inside(...p)?0:0),p[1])}}
+  const X=i=>x0+(x1-x0)*i/GX,Y=j=>y0+(y1-y0)*j/GY;
+  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const cx=(X(i)+X(i+1))/2,cy=(Y(j)+Y(j+1))/2;if(!inside(cx,cy))continue;
+    const nk=Math.abs(Math.hypot(cx-NX,cy-NY)-NR)<.035,hem=cy<-.54,cuff=Math.abs(cx)>.5&&edge(cx,cy)<.035&&cy<.3&&cy>.04;
+    const u=(cx+.2)/.4,v=1-(cy+.1)/.4,print=!nk&&onGlobe(u,v,.5,.5,.46,.05);
+    const front=nk||hem||cuff?rib:print?gcol((u+v)/2):body,back=nk||hem||cuff?rib:body;
+    const c=(a,b)=>V[a][b];
+    const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];
+    out.push({p:q.map(([a,b])=>[...c(a,b),Z[a][b]]),c:front});
+    out.push({p:q.slice().reverse().map(([a,b])=>[...c(a,b),-Z[a][b]]),c:back})}
+  return out}
+// a six-panel cap: a rounded crown with seams and a top button, and a curved brim that dips at the sides
+function cap(body){const out=[],n=24,m=96,R=.5,H=.52,seam=body.map(v=>v>128?v-40:v+26),under=body.map(v=>Math.round(v*.7));
+  const prof=[];for(let i=0;i<=n;i++){const a=Math.PI/2*i/n;prof.push([Math.sin(a)*R*(1-.06*Math.cos(a)),Math.pow(Math.cos(a),.85)*H])}
+  out.push(...D.lathe(prof,m,(i,j,N,M)=>{if(j%(M/6)===0)return seam;// the six seams
+    const a=(j+.5)/M*2*Math.PI,pr=prof[i],q=prof[i+1],r=(pr[0]+q[0])/2,y=(pr[1]+q[1])/2,x=Math.cos(a)*r,zz=Math.sin(a)*r; // print projected flat onto the front panel
+    const u=(x+.2)/.4,v=1-(y-.06)/.4;if(zz>.15&&onGlobe(u,v,.5,.5,.42,.05))return gcol((u+v)/2);return body}));
+  out.push(...mv(D.sphere(()=>seam,.045,6,10),0,H+.01,0));
+  // brim: longest at the front, curving down toward the sides, with a little thickness
+  const S=28,L=10,t=.028;
+  const pt=(k,l,off)=>{const a=Math.PI*(.06+.88*k/S),ext=.46*Math.pow(Math.sin(a),1.1),r=R*.98+ext*l/L,side=Math.cos(a);
+    return [Math.cos(a)*r,-.01-.06*side*side*(l/L)-.05*(l/L)*(l/L)+off,Math.sin(a)*r]};
+  for(let k=0;k<S;k++)for(let l=0;l<L;l++){
+    out.push({p:[pt(k,l,t),pt(k,l+1,t),pt(k+1,l+1,t),pt(k+1,l,t)],c:body});
+    out.push({p:[pt(k,l,0),pt(k+1,l,0),pt(k+1,l+1,0),pt(k,l+1,0)],c:under})}
+  for(let k=0;k<S;k++)out.push({p:[pt(k,L,0),pt(k+1,L,0),pt(k+1,L,t),pt(k,L,t)],c:seam});
   return out}
 const MERCH=[
   {id:'merch-tee-black',name:'Black tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([40,40,46]),la:.95},spin:'merch'},
-  {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
+  {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, a curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-tee-white',name:'White tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([236,236,232]),la:.6},spin:'merch'}];
 const GAMES={merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
 const GCOL={merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
