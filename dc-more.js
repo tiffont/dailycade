@@ -77,6 +77,7 @@
   }
   function sync() {
     document.querySelectorAll('dialog').forEach(d => d.open ? attach(d) : detach(d));
+    for (const d of [...live.keys()]) if (!d.isConnected) detach(d);
     // only the most recently opened page shows its pill; re-raise it so it stays above that page
     let top = null; for (const r of live.values()) if (!top || r.seq > top.seq) top = r;
     for (const r of live.values()) {
@@ -86,5 +87,6 @@
   }
   new MutationObserver(sync).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
   sync();
-  window.DCMore = { sync };
+  // pages that aren't <dialog>s (the chest's full-screen pages) can ask for the pill too
+  window.DCMore = { sync, attach: d => { attach(d); sync(); }, detach: d => { detach(d); sync(); } };
 })();

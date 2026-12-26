@@ -119,6 +119,9 @@
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
     // the games' wide heading face (as on their How to play sheets)
     if(!document.querySelector('link[href*="family=Archivo:wdth"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&display=swap';document.head.appendChild(l)}};
+  // the glass More pill on phones (dc-more.js), for the scrolling results pages
+  const more=el=>{const go=()=>window.DCMore&&DCMore.attach&&DCMore.attach(el);if(window.DCMore)go();else{const s=document.createElement('script');s.src='/dc-more.js?v=2';s.onload=go;document.head.appendChild(s)}};
+  const less=el=>{try{window.DCMore&&DCMore.detach&&DCMore.detach(el)}catch(e){}};
   const need3d=()=>window.DC3D?Promise.resolve():new Promise(r=>{const s=document.createElement('script');s.src='/dc-mini3d.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
 
   // the chest, built like the games' meshes: every surface is a grid of small panels (so it sorts cleanly and shows the
@@ -204,8 +207,8 @@
       `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
-    document.body.appendChild(el);const ro=el.querySelector('.ro');reveal(ro);
-    const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+    document.body.appendChild(el);const ro=el.querySelector('.ro');reveal(ro);more(el);
+    const close=()=>{less(el);el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
     el.querySelector('.x').onclick=close;ro.querySelector('[data-d]').onclick=close;
     const m=ro.querySelector('[data-m]');if(m)m.onclick=()=>{close();o.onMarket&&o.onMarket()};return {close}}
   function show(o){
@@ -234,7 +237,7 @@
       cx.save();cx.translate(0,bob*r.height*.4);
       DC3D.draw(cx,chestMesh(lid),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.3,lw:.6});cx.restore()};
     need3d().then(()=>{size();raf=requestAnimationFrame(draw)});addEventListener('resize',size);
-    const close=()=>{el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
+    const close=()=>{less(el);el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
     el.querySelector('.x').onclick=close;
     const keyer=e=>{if(e.key==='Escape')close()};addEventListener('keydown',keyer,{once:true});
     const tapEl=el.querySelector('.tap');
@@ -270,7 +273,7 @@
       const ro=el.querySelector('.ro');
       let h=one?lines(one,gifts,sum,COIN):`<div class="rt">Your chests</div><div class="ln al">`+chests.map(c=>[day(c)+(tierOf(c)?' · '+tierOf(c)[1]:''),c.tokens]).concat(gifts).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum)}</b></div></div>`;
       h+=`<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div>`;
-      ro.innerHTML=h;ro.classList.add('on');reveal(ro);
+      ro.innerHTML=h;ro.classList.add('on');reveal(ro);more(el);
       ro.querySelector('[data-m]').onclick=()=>{close();o.onMarket&&o.onMarket()};ro.querySelector('[data-d]').onclick=close;
       setTimeout(()=>ro.querySelector('[data-m]').focus({preventScroll:true}),900)}
     return {close};
