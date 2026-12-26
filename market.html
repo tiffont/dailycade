@@ -119,6 +119,7 @@ dialog .crt i{opacity:.04}
 .earn h3{margin:0;font:400 16px/1.2 var(--font-display);text-transform:uppercase}
 .earn ol{margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.55}
 .fine{margin:16px 18px 0;color:var(--muted);font-size:12.5px;text-align:center}
+.btn svg{width:18px;height:18px;flex:none}
 .btn{border:0;border-radius:10px;height:48px;padding:0 20px;font:800 15px/1 var(--font-body);cursor:pointer;background:var(--mint);color:var(--mint-ink);box-shadow:0 4px 0 #4f9a5c;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4f9a5c}
 .btn.ask{background:var(--gold);color:#3a2600;box-shadow:0 4px 0 #b07a10}
@@ -375,6 +376,7 @@ function openItem(it){open=it;confirmId='';msg='';err=false;yaw=0;paintItem();$(
 // some browsers scroll a clipped container to reach a focused element in a sliding panel: undo that
 function fixScroll(){for(const el of [document.documentElement,document.body,document.querySelector('.app'),$('sheet'),$('cpage')])if(el){el.scrollTop=0;el.scrollLeft=0}}
 function closeItem(){open=null;$('sheet').classList.remove('on');[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)})}
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>'; // the same person icon as the header
 function paintItem(){const it=open;if(!it)return;paintTop();
   $('sRar').className='rar '+(it.soon?'soon':it.rarity);$('sRar').textContent=it.soon?'Coming soon':it.free?'Free':it.rarity;
   $('sGame').textContent=GAMES[it.game];$('sName').textContent=it.name;$('sBlurb').textContent=it.blurb||'';
@@ -382,7 +384,7 @@ function paintItem(){const it=open;if(!it)return;paintTop();
   if(it.soon){b.className='btn off';b.textContent='Coming soon';b.disabled=true}
   else if(owned(it.id)){b.className='btn off';b.innerHTML=CHECK+(it.free?'Yours':'Owned');b.disabled=true}
   else if(!on()){b.className='btn off';b.textContent='Opens soon';b.disabled=true}
-  else if(!st||st.guest)b.textContent='Sign in to buy';
+  else if(!st||st.guest)b.innerHTML=PERSON+'Sign in to buy';
   else if(bal<it.price){b.className='btn off';b.textContent=fmt(it.price-bal)+' more to go';b.disabled=true}
   else if(confirmId===it.id){b.className='btn ask';b.textContent='Buy for '+fmt(it.price)+'?'}
   else b.textContent='Buy';
