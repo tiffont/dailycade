@@ -60,9 +60,9 @@
 .dchub .cta{line-height:1}
 @supports (text-box:trim-both cap alphabetic){.dchub .cta{text-box:trim-both cap alphabetic;padding-top:12px;padding-bottom:12px}.dchub .cta.soft{padding-top:10px;padding-bottom:10px}} /* centre on the capital letters, not the font's line box */.dchub .cta svg{width:14px;height:14px;display:block;flex:none;margin-right:-4px} /* the arrow's drawing sits left in its box: pull the empty right edge in so the padding looks even */ /* text and arrow on one centre line */
 .dchub .cta.soft{font-weight:600;padding:8px 14px;font-size:13.5px}
-.dchub .ro1{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
+.dchub .ro1{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;background:var(--h-card)}
 .dchub .ro1:disabled{cursor:default}.dchub .ro1.ph{height:76px;cursor:default}.dchub .ro1:focus-visible{outline:2px solid var(--h-ink);outline-offset:2px}
-.dchub .ro1 .rochest{width:58px;height:54px;flex:none;margin:-6px 0}
+.dchub .ro1 .rochest{width:48px;height:48px;flex:none} /* same box as the game cards' handhelds, so the text lines up with the game names */
 .dchub .ro1 .rot{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:16px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
 .dchub .ro1 .cta{flex:none}
 .dchub .rodays{display:flex;gap:8px;overflow-x:auto;margin:4px -2px 18px;padding:2px;scrollbar-width:none}
