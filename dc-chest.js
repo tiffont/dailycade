@@ -17,6 +17,14 @@
   .dcch{position:fixed;inset:0;z-index:9999;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;overflow:hidden;
     background:radial-gradient(120% 80% at 50% 38%,#1d1a2a 0%,#0c0d0d 70%);display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
   .dcch *{box-sizing:border-box}
+  .dcchbd{display:none}
+  @media (min-width:601px){ /* desktop: the readout opens as a modal window over the page */
+    .dcchbd{display:block;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);animation:dcchIn .25s ease-out}.dcchbd.out{animation:dcchOut .25s ease-in forwards}
+    .dcch.sh{inset:auto;top:50%;left:50%;width:440px;height:min(86vh,820px);transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+    .dcch.sh.in{animation:dcchPop .3s cubic-bezier(.2,.8,.2,1)}@keyframes dcchPop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+    .dcch.sh.done .pt{padding:24px 64px 16px 20px;border-radius:16px 16px 0 0}
+    .dcch.sh.done .x{top:16px}
+    .dcch.sh.done .win{margin-top:78px}}
   .dcch.in{animation:dcchIn .45s ease-out}@keyframes dcchIn{from{opacity:0}}
   .dcch.out{animation:dcchOut .3s ease-in forwards}@keyframes dcchOut{to{opacity:0}}
   .dcch .tv{position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);animation:dcchFl 4s steps(60) infinite}
@@ -211,8 +219,9 @@
       `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to market</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
+    const bd=document.createElement('div');bd.className='dcchbd';document.body.appendChild(bd); // the dimmed page behind the modal (desktop)
     document.body.appendChild(el);const ro=el.querySelector('.ro');reveal(ro);more(el);
-    const close=()=>{less(el);el.classList.add('out');setTimeout(()=>el.remove(),300);removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+    const close=()=>{less(el);el.classList.add('out');bd.classList.add('out');setTimeout(()=>{el.remove();bd.remove()},300);removeEventListener('keydown',key)};bd.onclick=()=>close();const key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
     el.querySelector('.x').onclick=close;ro.querySelector('[data-d]').onclick=close;
     const m=ro.querySelector('[data-m]');if(m)m.onclick=()=>{close();o.onMarket&&o.onMarket()};return {close}}
   const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
