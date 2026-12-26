@@ -267,12 +267,12 @@
 
   window.DCTokens={ready,demoChest:chestDemo,readouts,openReadouts,loadChest:needChest,coin:()=>COIN,openChest:()=>{if(st&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0))chestView();else openMarket()},hasChest:()=>!!(st&&st.on&&((st.chests&&st.chests.length)||(st.welcome>0||st.claimed>0)||st.honorary>0)),pending:()=>(st&&st.guest&&st.pending)||0,on:()=>!!(st&&st.on),owns:id=>!!(st&&st.on&&!st.guest&&(st.owned||[]).includes(id)),openMarket,refresh,state:()=>st};
 
-  let lastUid=null,shown=false;
+  let lastUid,shown=false; // undefined until the first auth event, so 'no player yet' also counts as a change
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
     if(uid===lastUid)return;lastUid=uid;
     // a different player on this device (signed out, or someone else signed in): never show the last player's tokens
     if(st&&st.uid!==uid){st=null;try{LS.removeItem(CACHE)}catch(e){}paintBtn()}
-    if(!uid)return;
+    if(!uid){setTimeout(refresh,0);return} // no player yet (first visit, or just signed out): still a guest, so the market shows
     setTimeout(async()=>{await refresh();if(!shown&&HOME){shown=true;setTimeout(autoShow,900)}else if(HOME&&st&&((st.welcome>0||st.claimed>0)||st.honorary>0||(st.chests&&st.chests.length)))autoShow()},0)});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
   if(window.DC_STAGING&&/[?&]chestdemo\b/.test(location.search))setTimeout(chestDemo,600);
