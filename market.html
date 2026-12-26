@@ -103,7 +103,12 @@ dialog .crt i{opacity:.04}
 .cban p{margin:0;color:#c9cdcb;font-size:14px;line-height:1.4}
 .cban img{position:absolute;right:14px;top:50%;height:160px;width:auto;transform:translateY(-50%) rotate(8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 .gjp h3{margin:0 34px 0 0}
-.gjp .btn{width:100%;margin:16px 0 0;position:relative;background:#f4f4f2;color:#141414;box-shadow:0 4px 0 #9a9a9a} /* light on the dark glass, as in the homepage menu */.gjp .btn svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+.gjh{display:flex;align-items:center;gap:12px}
+.gjc{flex:none;width:40px;height:40px;position:relative;animation:gjFloat 2.6s ease-in-out infinite}.gjc svg{width:100%;height:100%;display:block}
+.gjc::after{content:"";position:absolute;left:8px;right:8px;bottom:-9px;height:5px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(2px);animation:gjShadow 2.6s ease-in-out infinite}
+@keyframes gjFloat{50%{transform:translateY(-5px)}}@keyframes gjShadow{50%{transform:translateY(5px) scale(.75);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.gjc,.gjc::after{animation:none}}
+.gjp .btn{width:100%;margin:16px 0 6px;position:relative} /* the site's green button */.gjp .btn svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
 .gjp.out{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;pointer-events:none}
 .mrow .it{flex:none;width:168px;scroll-snap-align:start}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px}
@@ -166,7 +171,7 @@ dialog .crt i{opacity:.04}
     <span class="bal" id="bal" title="Your tokens" hidden></span>
     <div class="pop gjp" id="gJoin" role="dialog" aria-labelledby="gJoinT" hidden>
       <button class="px" type="button" id="gJoinX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h3 id="gJoinT">Earn tokens every day</h3>
+      <div class="gjh"><span class="gjc" id="gJoinCoin" aria-hidden="true"></span><h3 id="gJoinT">Earn tokens every day</h3></div>
       <p>Create a free account to collect tokens for your dailies and spend them here.</p>
       <button class="btn" type="button" id="gJoinBtn">Sign in or create account</button>
     </div>
@@ -401,7 +406,7 @@ function paintItem(){const it=open;if(!it)return;paintTop();
   $('sMoreT').textContent='More from '+GAMES[it.game];[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)});
   const m=$('sMore');m.innerHTML='';for(const x of itemsOf(it.game))if(x.id!==it.id)m.append(tile(x,false))}
 $('sBack').onclick=closeItem;
-$('gJoinBtn').innerHTML=PERSON+'Sign in or create account';$('gJoinBtn').onclick=()=>{window.DCAccount&&DCAccount.open()};
+$('gJoinCoin').innerHTML=COIN;$('gJoinBtn').innerHTML=PERSON+'Sign in or create account';$('gJoinBtn').onclick=()=>{window.DCAccount&&DCAccount.open()};
 $('appsBtn').onclick=()=>{if(window.DCSwitch)DCSwitch.open();else location.href='/'};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(open)closeItem();else if(cat)$('cBack').click()});
 $('sBtn').onclick=async()=>{const it=open;if(!it||it.soon||owned(it.id)||busy)return;
