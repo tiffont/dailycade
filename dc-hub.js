@@ -181,7 +181,7 @@
     const next=info.find(g=>!g.done), done=info.filter(g=>g.done).length;
     const ico=g=>`<span class="gico" style="--shape:${g.shape};--blob:${g.blob};--tilt:${g.tilt}">${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span>`;
     const card=g=>{const s=S[g.id];const sk=g.streak?`<small class="hot">${FLAME}${g.streak===1?'1-day streak':g.streak+'-day streak'}</small>`:`<small>${FLAME}${g.best?'Best streak '+g.best:'No streak yet'}</small>`;
-      if(!s||!s.games)return `<div class="gc new"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b><small>${esc(BLURB[g.id]||'')}</small></div></div><a class="cta soft" href="/${esc(g.id)}">Play ${esc(g.name)}${CHEV}</a></div>`;
+      if(!s||!s.games)return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>–</b><span>Dailies</span></div><div><b>–</b><span>Avg score</span></div><div><b>–</b><span>Best rank</span></div></div></div>`; // not played yet: the same card, dashes for now
       return `<div class="gc"><div class="gh">${ico(g)}<div><b>${esc(g.name)}</b>${sk}</div></div><div class="gs"><div><b>${fmt(s.games)}</b><span>${s.games===1?'Daily':'Dailies'}</span></div><div><b>${s.avg!=null?Number(s.avg).toLocaleString('en-US',{maximumFractionDigits:2}):'–'}</b><span>Avg score</span></div><div><b>${s.bestRank?'#'+fmt(s.bestRank):'–'}</b><span>Best rank</span></div></div></div>`};
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
