@@ -34,7 +34,8 @@
 .dchub .hx{position:absolute;top:18px;right:18px;width:34px;height:34px;border:0;border-radius:50%;background:var(--h-card);color:var(--h-ink);display:grid;place-items:center;cursor:pointer;z-index:2}
 .dchub .hx svg{width:16px;height:16px}
 .dchub h1{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.02em}
-.dchub .lbl{font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:calc(.62rem + 2px);letter-spacing:.08em;text-transform:uppercase;color:var(--h-ink);margin:28px 0 10px} /* like the game sheets' section labels */
+.dchub .lbl{font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:calc(.62rem + 2px);letter-spacing:.08em;text-transform:uppercase;color:var(--h-ink);margin:28px 0 10px}
+.dchub .lbl.pl{font-family:inherit;font-stretch:normal;font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--h-muted);margin:26px 0 8px} /* the Account tab keeps its original labels */ /* like the game sheets' section labels */
 @property --hang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .dchub .htimer{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:14px;color:var(--h-ink);border:3px solid transparent;width:max-content;max-width:100%;box-sizing:border-box;
   background:linear-gradient(var(--h-bg),var(--h-bg)) padding-box,conic-gradient(from var(--hang),#ff8ad8,#c49bff,#7cc8ff,#9deba8,#f2c14e,#ff8ad8) border-box;animation:hRing 3s linear infinite}
@@ -207,12 +208,12 @@
     const emos=(A&&A.emojis)||[];
     const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
     el.innerHTML=`<h1>Account</h1>
-      <p class="lbl">Preferences</p>
+      <p class="lbl pl">Preferences</p>
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
         ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" style="--ac:${window.DCAccount&&DCAccount.color?DCAccount.color():'#9deba8'}" aria-label="Your initials" aria-pressed="${!w.emo}">${w.ini?esc(w.ini):PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
       </div>
-      <p class="lbl">Account</p>
+      <p class="lbl pl">Account</p>
       <div class="grp">${w.u?`
         <div class="row"><div class="rt"><b>Email</b></div><span class="rv">${esc(w.u.email||'')}</span></div>
         <div class="row"><div class="rt"><b>Signed in with</b></div><span class="rv">${esc(A&&A.provider?A.provider():'')}</span></div>
@@ -220,7 +221,7 @@
         <div class="row"><button class="rb red" type="button" id="hDel">Delete account</button></div>`
         :`<div class="guestbox"><p>You're playing as a guest. Sign in to keep your streaks, scores and tokens on every device.</p><button class="cta" type="button" id="hIn">Save your progress</button></div>`}
       </div>
-      <p class="lbl">Help and legal</p>
+      <p class="lbl pl">Help and legal</p>
       <div class="grp">
         <div class="row"><button class="rl" type="button" id="hFb">Send feedback${CHEV}</button></div>
         <div class="row"><a class="rl" href="/updates">Updates${CHEV}</a></div>

@@ -567,6 +567,9 @@ html[data-theme="dark"] .memenu .mtok .mtt small{color:#666}
 .memenu .mcs{margin:0}.memenu .mcl{padding-top:0!important}
 .memenu .mcb{margin-bottom:14px}
 .memenu .mtcard>button{flex:none;width:100%}
+.memenu .mtcard>button:not(.gold){background:#f4f4f2;color:#141414;position:relative}
+html[data-theme="dark"] .memenu .mtcard>button:not(.gold){background:#161616;color:#f4f4f2}
+.memenu .mtcard>button svg{position:absolute;right:16px;top:50%;transform:translateY(-50%)} /* arrow at the right, label stays centered */
 .memenu .mcl{font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);padding-top:4px}
 .memenu .mtcard .cbob{width:36px;height:42px;margin:0}.memenu .mtcard .cbob svg{width:34px;height:34px}.memenu .mtcard .cbob i{--sh:rgba(255,255,255,.2)}
 .memenu .mcn{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:800;font-size:30px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.4)}
@@ -1092,7 +1095,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
-<script src="dc-hub.js?v=27" defer></script>
+<script src="dc-hub.js?v=28" defer></script>
 <script src="dc-feedback.js"></script>
 <script>
 (()=>{
