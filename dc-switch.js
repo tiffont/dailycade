@@ -111,6 +111,8 @@
   #gamesm.mk .shead h2{flex:1;min-width:0;margin:0;font:400 1.15rem/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
   #gamesm.mk .sbtn{flex:none;width:42.5px;height:42.5px;border:0;border-radius:50%;background:#1c1c1c;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
   #gamesm.mk .sbtn svg{width:22px;height:22px}
+  #gamesm .ghm{flex:none;margin-right:12px;order:-1} /* home: same circle as the close button, left of the title */
+  #gamesm .ghm+h2{flex:1;margin-left:0}
   #gamesm.mk .sbody{display:flex;flex-direction:column;gap:28px;padding:20px 24px 24px}
   #gamesm.mk .ghome{width:100%;height:60px;border:0;border-radius:6px;background:#fff;color:#0b0b0b;font:600 1.05rem/1 var(--font-body);box-shadow:0 4px 0 #9a9a9a;cursor:pointer}
   #gamesm.mk .ghome:active{transform:translateY(3px);box-shadow:0 1px 0 #9a9a9a}
@@ -152,14 +154,16 @@
   function build(){
     if(dlg)return dlg;style();
     const d=document.createElement('dialog');d.id='gamesm';d.setAttribute('aria-labelledby','gmT');
+const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10.5h4.5v-5.5h3v5.5H18V9"/></svg>';
     const body='<div class="gtok" id="gmTok" hidden></div><p class="gleft" id="gmLeft"></p><div class="dcsw-list" id="gmList"></div><button class="'+(DF?'drop sumprac white':'drop go2 white')+' ghome" type="button" id="gmHome">'+MARK()+'<span>Back to Dailycade</span></button>';
-    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
-    else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
+    if(DF){d.className='modal dfm';d.innerHTML='<div class="mhead"><button class="x ghm" type="button" aria-label="Back to Dailycade" title="Dailycade home">'+HOUSE+'</button><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'}
+    else{d.className=MK?'mk':'modal sumv';d.innerHTML='<div class="shead"><button class="sbtn ghm" type="button" aria-label="Back to Dailycade" title="Dailycade home">'+HOUSE+'</button><h2 id="gmT" tabindex="-1" autofocus>Dailycade</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>'}
     if(MK)d.insertAdjacentHTML('beforeend','<div class="crt" aria-hidden="true" style="position:fixed"><i></i></div>'); // the market's own TV lines, over the menu too (a dialog sits above the page's)
     document.body.appendChild(d);slideClose(d);
-    d.querySelector('.x').onclick=()=>d.close();
+    d.querySelector('.x:not(.ghm)').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
-    d.querySelector('#gmHome').onclick=()=>{track('switch_home');d.close();go('/')};
+    {const h=d.querySelector('.ghm'),x=d.querySelector('.x:not(.ghm)'),cs=getComputedStyle(x);requestAnimationFrame(()=>{const c=getComputedStyle(x);h.style.width=c.width;h.style.height=c.height;h.style.background=c.backgroundColor})} // home: exactly the close button's circle
+    d.querySelector('#gmHome').onclick=d.querySelector('.ghm').onclick=()=>{track('switch_home');d.close();go('/')};
     d.querySelector('#gmTok').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.close();
       if(b.dataset.a==='chest'){window.DCTokens&&DCTokens.openChest();return}
       if(b.dataset.a==='readout'){window.DCTokens&&DCTokens.openReadouts&&DCTokens.openReadouts();return}
