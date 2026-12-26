@@ -47,7 +47,7 @@
 @media (prefers-reduced-motion:reduce){.dchub .htimer,.dchub[open]{animation:none!important}}
 .dchub .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}
 .dchub .kpi b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.dchub .kpi span{font-size:13px;color:var(--h-ink)}
+.dchub .kpi span{font-size:13px;color:var(--h-muted)}
 .dchub .today{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;background:var(--h-card)}
 .dchub .today .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--h-muted)}
 .dchub .today h3{margin:2px 0;font-size:17px}
