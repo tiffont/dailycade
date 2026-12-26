@@ -102,10 +102,9 @@ dialog .crt i{opacity:.04}
 .cban h2{margin:0;font:400 34px/1 var(--font-display);text-transform:uppercase}
 .cban p{margin:0;color:#c9cdcb;font-size:14px;line-height:1.4}
 .cban img{position:absolute;right:14px;top:50%;height:160px;width:auto;transform:translateY(-50%) rotate(8deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
-.gjoin{margin:4px 18px 18px;padding:16px;border-radius:12px;background:#f4f4f2;color:#0d0d0d;display:flex;flex-direction:column;gap:12px}
-.gjoin[hidden]{display:none}
-.gjoin p{margin:0;font-size:14px;line-height:1.4;color:#555}.gjoin p b{display:block;font-size:17px;color:#0d0d0d;margin-bottom:2px}
-.gjoin .btn{align-self:stretch;margin:0;position:relative}.gjoin .btn svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+.gjp h3{margin:0 34px 0 0}
+.gjp .btn{width:100%;margin:16px 0 0;position:relative}.gjp .btn svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+.gjp.out{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;pointer-events:none}
 .mrow .it{flex:none;width:168px;scroll-snap-align:start}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px}
 .it{border:0;text-align:left;border-radius:14px;background:var(--panel);color:var(--fg);padding:8px 12px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;position:relative;font:inherit}
@@ -165,6 +164,12 @@ dialog .crt i{opacity:.04}
     <h1>Market</h1>
     <button class="help" type="button" id="helpBtn" aria-label="How to earn tokens" aria-expanded="false" aria-controls="helpPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
     <span class="bal" id="bal" title="Your tokens" hidden></span>
+    <div class="pop gjp" id="gJoin" role="dialog" aria-labelledby="gJoinT" hidden>
+      <button class="px" type="button" id="gJoinX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 id="gJoinT">Earn tokens every day</h3>
+      <p>Create a free account to collect tokens for your dailies and spend them here.</p>
+      <button class="btn" type="button" id="gJoinBtn">Sign in or create account</button>
+    </div>
     <div class="pop" id="helpPop" role="dialog" aria-labelledby="helpT" hidden>
       <button class="px" type="button" id="helpX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <span class="peb"><span class="pv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="w1" d="M4 10v4"/><path class="w2" d="M8 7v10"/><path class="w3" d="M12 4v16"/><path class="w4" d="M16 7v10"/><path class="w5" d="M20 10v4"/></svg></span>How to earn</span>
@@ -174,7 +179,6 @@ dialog .crt i{opacity:.04}
     </div>
   </header>
   <main class="scroll" id="main">
-    <div class="gjoin" id="gJoin" hidden><p><b>Earn tokens every day</b>Create a free account to collect tokens for your dailies and spend them here.</p><button class="btn" type="button" id="gJoinBtn">Sign in or create account</button></div>
     <button class="feat" type="button" id="feat"><span class="fx"><span class="k" id="fK"></span><h2 id="fName"></h2><p id="fBlurb"></p><span class="fp"><b id="fPrice"></b><span id="fCta">View</span></span></span><canvas id="fCv" aria-hidden="true"></canvas></button>
     <div class="dots" id="fDots" aria-hidden="true"></div>
     <div class="sh"><h3>Games</h3></div>
@@ -351,7 +355,7 @@ const tile=(it,showGame)=>{const b=document.createElement('button');b.type='butt
   b.innerHTML=(it.soon?'<span class="rar soon tag">Soon</span>':it.free?'<span class="rar tag">Free</span>':'')+'<canvas aria-hidden="true"></canvas>'+(showGame?'<span class="g">'+GAMES[it.game]+'</span>':'')+'<b>'+esc(it.name)+'</b>'
     +(owned(it.id)?`<span class="pr own">${CHECK}${it.free?'Yours':'Owned'}</span>`:`<span class="pr">${COIN}${fmt(it.price)}</span>`);
   b.onclick=()=>openItem(it);views.set(b.querySelector('canvas'),it);return b};
-function paintTop(){{const j=$('gJoin');if(j)j.hidden=!(on()&&st&&st.guest)} // guests: an invitation to make an account, no balance
+function paintTop(){if(on()&&st&&st.guest&&window.dcJoinFirst)dcJoinFirst();
 [$('bal'),$('sBal'),$('cBal')].forEach(b=>{if(on()&&st&&!st.guest){b.hidden=false;b.innerHTML=COIN+fmt(st.balance);b.title='Your tokens'}
   else b.hidden=true})}
 function paintFeat(){const F=featured();if(!F.length)return;fi=fi%F.length;const f=F[fi];
@@ -411,8 +415,14 @@ $('sBtn').onclick=async()=>{const it=open;if(!it||it.soon||owned(it.id)||busy)re
 const cv=$('sCv');cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)/60});cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 // the how-to popover
-{const hb=$('helpBtn'),hp=$('helpPop');const show=v=>{hp.hidden=!v;hb.setAttribute('aria-expanded',String(v))};
-  hb.onclick=e=>{e.stopPropagation();show(hp.hidden)};$('helpX').onclick=$('helpOk').onclick=e=>{e.stopPropagation();show(false);hb.focus({preventScroll:true})};document.addEventListener('click',e=>{if(!hp.hidden&&!hp.contains(e.target))show(false)});addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})}
+{const hb=$('helpBtn'),hp=$('helpPop'),gj=$('gJoin');const show=v=>{hp.hidden=!v;hb.setAttribute('aria-expanded',String(v))};
+  // guests: the account invitation is a glass pop that shows on arrival, fades after a few seconds, and comes back from the ? button
+  let gt=0,shown=false;const join=(v,auto)=>{clearTimeout(gt);gj.classList.remove('out');gj.hidden=!v;hb.setAttribute('aria-expanded',String(v));
+    if(v&&auto)gt=setTimeout(()=>{if(gj.matches(':hover')||gj.contains(document.activeElement))return;gj.classList.add('out');setTimeout(()=>{if(gj.classList.contains('out'))join(false)},400)},5000)};
+  window.dcJoinFirst=()=>{if(shown)return;shown=true;join(true,true)};
+  $('gJoinX').onclick=e=>{e.stopPropagation();join(false);hb.focus({preventScroll:true})};
+  document.addEventListener('click',e=>{if(!gj.hidden&&!gj.contains(e.target)&&e.target!==hb&&!hb.contains(e.target))join(false)});
+  hb.onclick=e=>{e.stopPropagation();if(st&&st.guest){show(false);join(gj.hidden)}else{join(false);show(hp.hidden)}};$('helpX').onclick=$('helpOk').onclick=e=>{e.stopPropagation();show(false);hb.focus({preventScroll:true})};document.addEventListener('click',e=>{if(!hp.hidden&&!hp.contains(e.target))show(false)});addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})}
 // the featured block rotates through a few items
 setInterval(()=>{if(!open&&!document.hidden){fi++;paintFeat()}},6000);
 addEventListener('dc-tokens',e=>{st=e.detail||st;render()});
