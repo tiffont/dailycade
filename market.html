@@ -266,14 +266,18 @@ function tee(body){const rib=body.map(v=>Math.max(0,Math.min(255,v+(v>128?-30:34
   const V=[],Z=[];
   for(let i=0;i<=GX;i++){V[i]=[];Z[i]=[];for(let j=0;j<=GY;j++){const p=snap(x0+(x1-x0)*i/GX,y0+(y1-y0)*j/GY);V[i][j]=p;Z[i][j]=z(p[0]+(inside(...p)?0:0),p[1])}}
   const X=i=>x0+(x1-x0)*i/GX,Y=j=>y0+(y1-y0)*j/GY;
-  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const cx=(X(i)+X(i+1))/2,cy=(Y(j)+Y(j+1))/2;if(!inside(cx,cy))continue;
+  // a cell is kept when any of its corners is inside; the outline gets a thin side wall so no gaps show from the side
+  const keep=(i,j)=>i>=0&&j>=0&&i<GX&&j<GY&&[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].some(([a,b])=>inside(X(a),Y(b)));
+  const E=.018,zf=(a,b)=>Math.max(E,Z[a][b]);
+  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){if(!keep(i,j))continue;const [cx,cy]=[0,1].map(k=>(V[i][j][k]+V[i+1][j+1][k])/2);
     const nk=Math.abs(Math.hypot(cx-NX,cy-NY)-NR)<.035,hem=cy<-.54,cuff=Math.abs(cx)>.5&&edge(cx,cy)<.035&&cy<.3&&cy>.04;
     const u=(cx+.2)/.4,v=1-(cy+.1)/.4,print=!nk&&onGlobe(u,v,.5,.5,.46,.05);
     const front=nk||hem||cuff?rib:print?gcol((u+v)/2):body,back=nk||hem||cuff?rib:body;
-    const c=(a,b)=>V[a][b];
     const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];
-    out.push({p:q.map(([a,b])=>[...c(a,b),Z[a][b]]),c:front});
-    out.push({p:q.slice().reverse().map(([a,b])=>[...c(a,b),-Z[a][b]]),c:back})}
+    out.push({p:q.map(([a,b])=>[...V[a][b],zf(a,b)]),c:front});
+    out.push({p:q.slice().reverse().map(([a,b])=>[...V[a][b],-zf(a,b)]),c:back});
+    const wall=(A,B)=>out.push({p:[[...V[A[0]][A[1]],-zf(...A)],[...V[B[0]][B[1]],-zf(...B)],[...V[B[0]][B[1]],zf(...B)],[...V[A[0]][A[1]],zf(...A)]],c:nk||hem||cuff?rib:body});
+    if(!keep(i,j-1))wall([i,j],[i+1,j]);if(!keep(i+1,j))wall([i+1,j],[i+1,j+1]);if(!keep(i,j+1))wall([i+1,j+1],[i,j+1]);if(!keep(i-1,j))wall([i,j+1],[i,j])}
   return out}
 // a six-panel cap: a rounded crown with seams and a top button, and a curved brim that dips at the sides
 function cap(body){const out=[],n=24,m=96,R=.5,H=.52,seam=body.map(v=>v>128?v-40:v+26),under=body.map(v=>Math.round(v*.7));
@@ -284,7 +288,7 @@ function cap(body){const out=[],n=24,m=96,R=.5,H=.52,seam=body.map(v=>v>128?v-40
   out.push(...mv(D.sphere(()=>seam,.045,6,10),0,H+.01,0));
   // brim: longest at the front, curving down toward the sides, with a little thickness
   const S=28,L=10,t=.028;
-  const pt=(k,l,off)=>{const a=Math.PI*(.06+.88*k/S),ext=.46*Math.pow(Math.sin(a),1.1),r=R*.98+ext*l/L,side=Math.cos(a);
+  const pt=(k,l,off)=>{const a=Math.PI*(.2+.6*k/S),ext=.36*Math.pow(Math.sin(a),2.2),r=R*.98+ext*l/L,side=Math.cos(a);
     return [Math.cos(a)*r,-.01-.06*side*side*(l/L)-.05*(l/L)*(l/L)+off,Math.sin(a)*r]};
   for(let k=0;k<S;k++)for(let l=0;l<L;l++){
     out.push({p:[pt(k,l,t),pt(k,l+1,t),pt(k+1,l+1,t),pt(k+1,l,t)],c:body});
