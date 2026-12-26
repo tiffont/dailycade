@@ -116,7 +116,7 @@
   let styled=false;
   const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
 
-  function set(v){st=v;try{LS.setItem(CACHE,JSON.stringify(v?{on:v.on,guest:v.guest,balance:v.balance,owned:v.owned,pending:v.pending}:null))}catch(e){}
+  function set(v){st=v;try{LS.setItem(CACHE,JSON.stringify(v?{on:v.on,guest:v.guest,balance:v.balance,owned:v.owned,pending:v.pending,uid:lastUid}:null))}catch(e){}
     paintBtn();try{dispatchEvent(new CustomEvent('dc-tokens',{detail:v}))}catch(e){}}
   async function refresh(){
     // a guest's claim code is kept on the device, so signing in (even into a new user id) brings their pending chests along
@@ -269,7 +269,10 @@
 
   let lastUid=null,shown=false;
   sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;
-    if(uid===lastUid)return;lastUid=uid;if(!uid)return;
+    if(uid===lastUid)return;lastUid=uid;
+    // a different player on this device (signed out, or someone else signed in): never show the last player's tokens
+    if(st&&st.uid!==uid){st=null;try{LS.removeItem(CACHE)}catch(e){}paintBtn()}
+    if(!uid)return;
     setTimeout(async()=>{await refresh();if(!shown&&HOME){shown=true;setTimeout(autoShow,900)}else if(HOME&&st&&((st.welcome>0||st.claimed>0)||st.honorary>0||(st.chests&&st.chests.length)))autoShow()},0)});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
   if(window.DC_STAGING&&/[?&]chestdemo\b/.test(location.search))setTimeout(chestDemo,600);

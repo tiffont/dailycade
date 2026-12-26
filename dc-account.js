@@ -118,11 +118,13 @@
     await pushNow();
     try{await sb.auth.signOut()}catch(e){}
     for(const k of Object.keys(LS))if(SYNC(k)&&!KEEP_ON_SIGNOUT.test(k))remI.call(LS,k); // your progress stays on your account, not on this device
+    try{remI.call(LS,'dc.tk.cache')}catch(e){} // and so do your tokens
     location.reload();
   }
   async function deleteAccount(){
     const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;
     try{await sb.auth.signOut({scope:'local'})}catch(e){}
+    try{remI.call(LS,'dc.tk.cache')}catch(e){}
     for(const k of Object.keys(LS))if(SYNC(k)&&!KEEP_ON_SIGNOUT.test(k))remI.call(LS,k);
     location.reload();
   }
