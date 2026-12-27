@@ -60,7 +60,7 @@ export function GET(req) {
 <meta name="twitter:image" content="${esc(image)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0b;color:#fff;font:16px system-ui,sans-serif}a{color:#9deba8}</style>
-<script>location.replace(${JSON.stringify(dest)});</script>
+<script>try{sessionStorage.setItem('dc.crton','1')}catch(e){}location.replace(${JSON.stringify(dest)});</script>
 </head><body><p><a href="${esc(dest)}">Play ${esc(g.name)} on Dailycade</a></p></body></html>`;
 
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });

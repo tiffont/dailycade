@@ -179,3 +179,14 @@ window.DCBot={
     if(!document.getElementById('dcBotCss')){const s=document.createElement('style');s.id='dcBotCss';
       s.textContent='.dcbot{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;font:800 9.5px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;vertical-align:2px;background:rgba(127,127,127,.22);color:inherit;opacity:.85}';
       document.head.appendChild(s)}}};
+
+/* Every way into a game opens it with the tube-TV switch-on (dc-crt.js reads dc.crton): homepage cards, the account menu,
+   the Store, Updates posts, any link on any page. Links that already set it (Play game, the game menu) are unaffected. */
+document.addEventListener('click',function(e){
+  if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;
+  let u;try{u=new URL(a.getAttribute('href'),location.href)}catch(err){return}
+  if(u.origin!==location.origin||!/^\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?\/?$/.test(u.pathname))return;
+  if(u.pathname.replace(/\.html$|\/$/,'')===location.pathname.replace(/\.html$|\/$/,''))return; // same game: no switch-on
+  try{sessionStorage.setItem('dc.crton','1')}catch(err){}
+},true);
