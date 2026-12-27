@@ -94,7 +94,7 @@
   #gamesm .gcl{font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.6)}
   #gamesm .gcr{font-size:12px;color:#b7811a;font-weight:700}
   #gamesm .gtok button.gro{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:rgba(0,0,0,.6);text-decoration:underline;text-underline-offset:2px;flex:none;padding:0!important;background:none!important;box-shadow:none!important}
-  #gamesm .gcb{display:flex;align-items:center;gap:10px}
+  #gamesm .gcb{display:flex;align-items:center;gap:10px;margin-top:12px}
   #gamesm .gcard .cbob{width:36px;height:42px}#gamesm .gcard .cbob svg{width:34px;height:34px}
   #gamesm .gcn{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:800;font-size:30px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#111}
   #gamesm .gtok button.gmk{flex:none;margin-left:auto;height:38px;padding:0 14px 0 16px!important;border-radius:999px;background:#161616;color:#f4f4f2;gap:6px}
@@ -181,7 +181,7 @@ const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
       t.classList.remove('gc');
       if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest());
         if(!s.guest&&s.balance!=null){t.classList.add('gc'); // signed in: the same currency card as the account menu
-          t.innerHTML='<div class="gcard">'+'<div class="gcb"><span class="cbob" aria-hidden="true">'+COIN+'<i></i></span><span class="gcn">'+Number(s.balance||0).toLocaleString('en-US')+'</span>'+('<button type="button" class="gmk" data-a="market">Store<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>')+'</div>'
+          t.innerHTML='<div class="gcard"><div class="gct"><span class="gcl">Dailycade tokens</span></div>'+'<div class="gcb"><span class="cbob" aria-hidden="true">'+COIN+'<i></i></span><span class="gcn">'+Number(s.balance||0).toLocaleString('en-US')+'</span>'+('<button type="button" class="gmk" data-a="market">Store<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>')+'</div>'
             +'</div>'} // the chest is opened from the homepage's account menu only
         else t.innerHTML='<span class="cbob" aria-hidden="true">'+COIN+'<i></i></span>'+(s.guest?'<span class="gtt gj"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:21px">Earn tokens every day</span><small>Create a free account, finish every daily, and open a chest full of tokens each morning</small></span>'
           :s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Store</span><small>Earn tokens daily</small></span>'
