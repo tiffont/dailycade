@@ -181,13 +181,12 @@ const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
       t.classList.remove('gc');
       if(on){const s=(T.state&&T.state())||{},chest=!!(T.hasChest&&T.hasChest());
         if(!s.guest&&s.balance!=null){t.classList.add('gc'); // signed in: the same currency card as the account menu
-          t.innerHTML='<div class="gcard">'+'<div class="gcb"><span class="cbob" aria-hidden="true">'+COIN+'<i></i></span><span class="gcn">'+Number(s.balance||0).toLocaleString('en-US')+'</span>'+(chest?'':'<button type="button" class="gmk" data-a="market">Store<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>')+'</div>'
-            +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>':'')+'</div>'}
+          t.innerHTML='<div class="gcard">'+'<div class="gcb"><span class="cbob" aria-hidden="true">'+COIN+'<i></i></span><span class="gcn">'+Number(s.balance||0).toLocaleString('en-US')+'</span>'+('<button type="button" class="gmk" data-a="market">Store<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>')+'</div>'
+            +'</div>'} // the chest is opened from the homepage's account menu only
         else t.innerHTML='<span class="cbob" aria-hidden="true">'+COIN+'<i></i></span>'+(s.guest?'<span class="gtt gj"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:21px">Earn tokens every day</span><small>Create a free account, finish every daily, and open a chest full of tokens each morning</small></span>'
           :s.balance==null?'<span class="gtt"><span class="gtn" style="color:#0d0d0d;font-weight:800;font-size:17px">Store</span><small>Earn tokens daily</small></span>'
-          :'<span class="gtt tk"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+(chest?'<small>Your chest is ready</small>':'')+'</span>')
-          +(chest?'<button type="button" class="gold" data-a="chest">Open chest'+ARR+'</button>'
-            :s.guest?'<button type="button" class="gacct" data-a="acct">'+PERSON+'Sign in or create account</button>' // guests: the card is the reason to sign in
+          :'<span class="gtt tk"><span class="gtn"><b>'+Number(s.balance||0).toLocaleString('en-US')+'</b>tokens</span>'+'</span>')
+          +(s.guest?'<button type="button" class="gacct" data-a="acct">'+PERSON+'Sign in or create account</button>' // guests: the card is the reason to sign in
             :'<button type="button" data-a="market">Go to store'+ARR+'</button>')}}}
     const list=d.querySelector('#gmList');list.innerHTML='';
     L.forEach(g=>list.appendChild(row(g,id=>{d.close();if(id===HERE)return;track('switch_go');go('/'+id,true)}))); // the game you're in just closes the page
