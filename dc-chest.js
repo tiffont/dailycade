@@ -193,7 +193,7 @@
   const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
-    let h=`<div class="rt">${esc(day(c))}</div>
+    let h=`<div class="rt">Results from ${esc(day(c))}</div>
       <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
       <div class="ln">${dist(P,rank,T)}</div>`;
