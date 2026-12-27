@@ -126,7 +126,7 @@
   .dcch .none{color:rgba(255,255,255,.65);font-size:15px;line-height:1.5}
   /* on phones the reopened readout slides up like the site's other sheets, and readouts slide down to close */
   @keyframes dcchSU{from{transform:translateY(100%)}to{transform:none}}@keyframes dcchSD{from{transform:none}to{transform:translateY(100%)}}
-  @media (max-width:600px){.dcch.sh.in{animation:dcchSU .34s cubic-bezier(.2,.8,.2,1)}.dcch.done.out{animation:dcchSD .28s cubic-bezier(.4,0,1,1) forwards}}
+  @media (max-width:600px){.dcch.in{animation:dcchSU .34s cubic-bezier(.2,.8,.2,1)}.dcch.out{animation:dcchSD .28s cubic-bezier(.4,0,1,1) forwards}} /* phones: every chest screen slides up to open and down to close */
   @media (max-height:700px){.dcch .hd{margin-top:calc(env(safe-area-inset-top,0px) + 44px)}.dcch h2{font-size:24px}.dcch .num{font-size:52px}}
   @media (prefers-reduced-motion:reduce){.dcch .tv,.dcch .tap,.dcch.open .rays{animation:none}}`;
   let styled=false;const style=()=>{if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
