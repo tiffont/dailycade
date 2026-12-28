@@ -655,6 +655,8 @@ body.is-playing .mutebtn{display:none} /* sound settings live in the home header
 .bopt{flex:0 0 116px;scroll-snap-align:start;position:relative}
 .bopt[aria-disabled="true"]{cursor:default}
 .bopt[aria-disabled="true"] b{color:var(--muted)}
+.bopt[aria-disabled="true"] canvas{filter:grayscale(1) brightness(.75);opacity:.45} /* locked: grayed out (see it in color in the store) */
+.bopt[aria-disabled="true"] small{opacity:.7}
 .bopt .lk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
 .bopt .lk svg{width:12px;height:12px}
 .bopt .rule{color:var(--fg);opacity:.75}
