@@ -655,7 +655,7 @@ body.is-playing .mutebtn{display:none} /* sound settings live in the home header
 .bopt{flex:0 0 116px;scroll-snap-align:start;position:relative}
 .bopt[aria-disabled="true"]{cursor:default}
 .bopt[aria-disabled="true"] b{color:var(--muted)}
-.bopt[aria-disabled="true"] canvas{filter:grayscale(1) brightness(.75);opacity:.45} /* locked: grayed out (see it in color in the store) */
+.bopt[aria-disabled="true"] canvas{filter:grayscale(1) brightness(.75);opacity:.45} /* locked: grayed out in Customize (see it in color in the store) */
 .bopt[aria-disabled="true"] small{opacity:.7}
 .bopt .lk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
 .bopt .lk svg{width:12px;height:12px}
@@ -1186,7 +1186,7 @@ body.cele-on .dock{visibility:hidden}
       <button class="icon" id="helpBtn" aria-label="How to play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></svg>
       </button>
-      <button class="icon" id="wardBtn" type="button" aria-label="Wardrobe" title="Wardrobe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.2a1.9 1.9 0 1 1 1.9-1.9c0 .9-.5 1.3-1.1 1.7-.5.3-.8.7-.8 1.3v.4"/><path d="M12 8.7 3.4 15a1.1 1.1 0 0 0 .7 2h15.8a1.1 1.1 0 0 0 .7-2z"/></svg></button>
+      <button class="icon" id="wardBtn" type="button" aria-label="Customize" title="Customize" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8l-7.8 7.8-3.6.8.8-3.6z"/><path d="M9.6 14.4c-1.9-.6-3.9.5-4.4 2.4-.3 1.2-.9 2.1-2.2 2.6 2.6 1.6 6.4 1.3 7.7-1.3.5-1 .4-2.1-.1-2.9"/></svg></button>
       <button class="icon" id="sumIcon" aria-label="See daily summary" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button>
     </nav>
   </header>
@@ -1222,7 +1222,7 @@ body.cele-on .dock{visibility:hidden}
 
 <dialog class="modal sumv ballv" id="ballm" aria-labelledby="ballT">
   <div class="shead">
-    <h2 id="ballT" tabindex="-1" autofocus>Wardrobe</h2>
+    <h2 id="ballT" tabindex="-1" autofocus>Customize</h2>
   </div>
   <div class="sbody">
     <p class="wlbl">Ball</p>
@@ -2719,7 +2719,7 @@ function pickLoop(now){
 function chooseBall(cb){if(!ballOn(ballId)||!ballOwned(ballId))ballId='classic';if(!BALL_PICK){R3.setBall('classic');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
   try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
-// the ball is picked in the wardrobe (hanger icon) and stays until it's changed there; games start straight away with it
+// the ball is picked in Customize (paintbrush icon) and stays until it's changed there; games start straight away with it
 function startWithPick(){if(!ballOn(ballId)||!ballOwned(ballId))ballId='classic';R3.setBall(BALL_PICK?ballId:'classic');start(true)}
 function openWardrobe(){if(!ballOn(ballId)||!ballOwned(ballId))ballId='classic';pickCb=null;buildPick();paintPick();
   setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
