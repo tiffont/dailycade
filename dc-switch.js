@@ -41,7 +41,7 @@
   .dcsw-ico{position:relative;flex:none;width:45px;height:45px;border-radius:50%;background:var(--c);overflow:hidden}
   .dcsw-ico img{position:absolute;left:50%;top:5px;width:35px;height:auto;transform:translateX(-50%) rotate(-6deg)}
   .dcsw-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .dcsw-mid b{display:flex;align-items:center;gap:8px;font-family:var(--font-wide,inherit);font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.01em;text-transform:uppercase}
+  .dcsw-mid b{display:flex;align-items:center;gap:8px;font-family:var(--font-wide,"Archivo","Archivo Black",system-ui,sans-serif);font-stretch:125%;font-weight:800;font-size:14px;letter-spacing:.01em;text-transform:uppercase}
   .dcsw-new{padding:2px 7px;border-radius:999px;background:#9deba8;color:#000;font-family:system-ui,sans-serif;font-stretch:100%;font-size:.65rem;font-weight:800;letter-spacing:.04em}
   .dcsw-sub{color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35}
   .dcsw-stk{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.6);font-size:.85rem;font-weight:600}
