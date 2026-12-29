@@ -375,7 +375,7 @@ let FB=null;const FBALL=()=>FB||(FB={
   cosmic:{m:D.bowling((i,j)=>hash(i,j,1)>.9?[255,255,255]:(i*2+j)%7<3?[150,110,235]:[40,30,90])},
   rose:{m:D.bowling((i,j)=>(i>5&&i<11&&j%6<3)?[242,193,78]:[226,236,240]),la:.35}});
 // profile pictures (Dec 29): 3 free, the rest in the Store; each is drawn from the 3D model its picture was made from
-const PFP_FREE=[['slice-apple','Apple'],['slice-donut','Donut'],['slice-cupcake','Cupcake']];
+const PFP_FREE=[['slice-apple','Apple'],['slice-donut','Donut'],['slice-cupcake','Cupcake'],['slice-duck','Duck']];
 const hexc=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const PFPM={};
 function pfpMesh(src){if(PFPM[src])return PFPM[src];const [g,id]=[src.slice(0,src.indexOf('-')),src.slice(src.indexOf('-')+1)];let r=null;

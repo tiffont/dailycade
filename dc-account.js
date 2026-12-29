@@ -25,7 +25,7 @@
     ['frames-planet','Planet ball'],['dailycade-chest','Chest'],['dailycade-chest-open','Open chest']].map(([id,name])=>({v:'av:'+id,id,name,src:'/avatars/'+id+'.png'}));
   const avOf=v=>v&&AVATARS.find(a=>a.v===v)||null;
   // Dec 29: apple, donut and cupcake are free; the rest are bought in the Store (item 'pfp-<id>'); while tokens are off, every picture is free
-  const PFP_FREE=['slice-apple','slice-donut','slice-cupcake'];
+  const PFP_FREE=['slice-apple','slice-donut','slice-cupcake','slice-duck'];
   const avOwned=a=>PFP_FREE.includes(a.id)||!(window.DCTokens&&DCTokens.on&&DCTokens.on())||DCTokens.owns('pfp-'+a.id);
   const mine=()=>AVATARS.filter(avOwned);
   const STORE_TILE=`<a class="avcta" href="/market#pfp">More in the Store<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
@@ -175,7 +175,7 @@
 .dcac .aava b svg{width:34px;height:34px;margin-top:15px}
 .dcac .aava b:has(img){display:grid;place-items:center}
 .dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcac .aemo{display:grid;grid-template-columns:repeat(auto-fill,46px);justify-content:start;gap:8px}
+.dcac .aemo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px}
 .dcac .aemo img,.dcac .aava img{width:84%;height:84%;object-fit:contain;pointer-events:none}
 .dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--a-muted)}
 .dcac .aemo button svg{width:22px;height:22px}
