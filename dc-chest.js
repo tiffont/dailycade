@@ -54,6 +54,8 @@
   @keyframes dcchShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
   .dcch .coins{position:absolute;inset:0;z-index:6;pointer-events:none}
   .dcch .coins svg{position:absolute;left:0;top:0;width:34px;height:34px;will-change:transform}
+  .dcch .nop{margin:0;font-size:15px;line-height:1.45;opacity:.75}
+  .dcch .kv.pity span,.dcch .kv.pity b{color:#a9a9b3}
   .dcch .gd{display:block;margin-top:8px;font-size:12.5px;opacity:.6}
   .dcch .kv.gold span,.dcch .kv.gold b{color:#f2c14e}
   .dcch .kv.gold span::before{content:'★ ';}
@@ -196,7 +198,16 @@
   const day=c=>new Date((c.date||c.play_date)+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
   const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
-  function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
+  // Dec 29: a chest for a day with no dailies played holds only a pity amount
+  function noneLines(c,gifts,sum,COIN){
+    return `<div class="rt">Results from ${esc(day(c))}</div>
+      <div class="ln"><p class="nop">No dailies played that day, so the chest was nearly empty. Here's a little something anyway.</p></div>
+      <div class="ln al">`+[['Pity tokens',c.pity||c.tokens,'pity'],...(gifts||[])].map(r=>`<div class="kv${r[2]?' '+r[2]:''}"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')
+      +`<div class="kv miss"><span>Played today <small>Play any daily for +${fmt(c.baseOffer||10)} and a spot in the ranking</small></span><b>+0</b></div>`
+      +`<div class="kv miss"><span>All dailies bonus <small>Play all ${c.gamesTotal||4} dailies for +${fmt(c.completeOffer||25)}</small></span><b>+0</b></div>`
+      +`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum!=null?sum:c.tokens)}</b></div></div>`}
+  const stampOf=c=>{const T=tierOf(c);if(T)return[T[1],T[3]];if(c&&c.none)return['Pity tokens','#a9a9b3'];if(c&&c.gamesTotal!=null&&!c.complete)return['Played','#9deba8'];return['Every daily done','#9deba8']};
+  function lines(c,gifts,sum,COIN){if(c&&c.none)return noneLines(c,gifts,sum,COIN);const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
     let h=`<div class="rt">Results from ${esc(day(c))}</div>
       <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div>${c.gamesTotal?`<small class="gd">${c.gamesDone||0} of ${c.gamesTotal} dailies played</small>`:''}</div>`;
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
@@ -227,7 +238,7 @@
     const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const T=c&&tierOf(c);
     el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Chest</h2>`+(c?
-      `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
+      `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${(S=>`<span class="stamp on" style="color:${S[1]}">${esc(S[0])}</span>`)(stampOf(c))}</div>
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to store</button><button class="s" type="button" data-d>Done</button></div></div>`
       :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Play a daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
     const bd=document.createElement('div');bd.className='dcchbd';document.body.appendChild(bd); // the dimmed page behind the modal (desktop)
@@ -253,7 +264,7 @@
       <div class="tap">Tap to open</div>
       <div class="coins"></div>
       <h2 class="pt">Daily Chest</h2>
-      <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${o.guest?`<span class="lock">${LOCK}Pending</span><br>`:''}${T?`<span class="stamp" style="color:${T[3]}">${T[1]}</span>`:chests.length?'<span class="stamp" style="color:#9deba8">Every daily done</span>':''}</div>
+      <div class="win"><div class="num"><span>${COIN}</span><span class="n">0</span></div><br>${o.guest?`<span class="lock">${LOCK}Pending</span><br>`:''}${one?(S=>`<span class="stamp" style="color:${S[1]}">${esc(S[0])}</span>`)(stampOf(one)):''}</div>
       <div class="ro" aria-live="polite"></div>`;
     document.body.appendChild(el);
     const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),stage=el.querySelector('.stage');

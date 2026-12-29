@@ -138,7 +138,7 @@
   const wire=()=>{const x=dlg.querySelector('[data-x]');if(x)x.onclick=()=>dlg.close()};
 
   // the morning chest: the full-screen opening and readout (dc-chest.js); the old sheet stays as a fallback
-  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=37';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
+  const needChest=()=>window.DCChest?Promise.resolve(true):new Promise(r=>{const s=document.createElement('script');s.src='/dc-chest.js?v=38';s.onload=()=>r(!!window.DCChest);s.onerror=()=>r(false);document.head.appendChild(s)});
   function chestGifts(){const g=[];if(st&&st.claimed>0)g.push(['Saved before you signed in',st.claimed]);if(st&&st.welcome>0)g.push(['Welcome gift',st.welcome]);if(st&&st.honorary>0)g.push([(st.honoraryItems||[]).join(', ')+' (now in the store)',st.honorary]);return g}
   function chestView(){if(st&&st.guest)return;needChest().then(ok=>{const ch=(st&&st.chests)||[],guest=false;if(!ok){chestSheet();return}
     DCChest.show({chests:ch,gifts:guest?[]:chestGifts(),balance:st&&st.balance,coin:COIN,onMarket:()=>openMarket(),
