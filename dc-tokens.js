@@ -145,9 +145,12 @@
       guest,pending:st&&st.pending,onSignIn:()=>{window.DCAccount&&DCAccount.open()},
       open:async()=>{let bal=st&&st.balance,pend=st&&st.pending;if(ch.length){const {data,error}=await sb.rpc('open_chests',{p_scope:SCOPE});if(error)throw error;bal=data.balance;if(guest)pend=data.pending}
         set(Object.assign({},st,{chests:[],welcome:0,claimed:0,honorary:0,balance:bal,pending:pend}));return bal}})})}
-  // a made-up chest to try the opening (staging: add ?chestdemo to any page)
-  function chestDemo(){needChest().then(ok=>ok&&DCChest.show({demo:true,coin:COIN,balance:400,gifts:[],onMarket:()=>openMarket(),
-    chests:[{date:new Date(Date.now()-864e5).toISOString().slice(0,10),tokens:60,base:20,tier:'top10',tierBonus:35,streak:4,streakBonus:5,total:352.6,maxTotal:400,players:38,rank:3}]}))}
+  // a made-up chest to try the opening (staging: add ?chestdemo to any page; ?chestdemo=partial or ?chestdemo=pity for the other kinds)
+  function chestDemo(kind){const date=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    const C={full:{date,tokens:75,base:10,tier:'top10',tierBonus:35,streak:4,streakBonus:5,complete:true,completeBonus:25,completeOffer:25,gamesDone:4,gamesTotal:4,total:352.6,maxTotal:400,players:38,rank:3},
+      partial:{date,tokens:20,base:10,tier:'top50',tierBonus:10,streak:1,streakBonus:0,complete:false,completeBonus:0,completeOffer:25,gamesDone:2,gamesTotal:4,total:161.2,maxTotal:400,players:38,rank:17},
+      pity:{date,tokens:3,pity:3,none:true,gamesDone:0,gamesTotal:4,completeOffer:25,baseOffer:10,total:0,maxTotal:400,ranked:38,pityCount:6,players:44,rank:39}};
+    needChest().then(ok=>ok&&DCChest.show({demo:true,coin:COIN,balance:400,gifts:[],onMarket:()=>openMarket(),chests:[C[kind]||C.full]}))}
   // past readouts (opened chests, newest first)
   async function readouts(){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
     if(error)throw error;return (data||[]).map(r=>Object.assign({},r.contents||{},{date:r.play_date,tokens:r.tokens}))}catch(e){return []}}
@@ -274,5 +277,5 @@
     if(!uid){setTimeout(refresh,0);return} // no player yet (first visit, or just signed out): still a guest, so the market shows
     setTimeout(async()=>{await refresh();if(!shown&&HOME){shown=true;setTimeout(autoShow,900)}else if(HOME&&st&&((st.welcome>0||st.claimed>0)||st.honorary>0||(st.chests&&st.chests.length)))autoShow()},0)});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paintBtn);else paintBtn();
-  if(window.DC_STAGING&&/[?&]chestdemo\b/.test(location.search))setTimeout(chestDemo,600);
+  if(window.DC_STAGING&&/[?&]chestdemo\b/.test(location.search))setTimeout(()=>chestDemo(new URLSearchParams(location.search).get('chestdemo')),600);
 })();
