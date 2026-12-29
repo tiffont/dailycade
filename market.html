@@ -326,6 +326,11 @@ const ORDER=['spiral','slice','dropface','trace','frames','rings','gambit'].filt
 let st=null,cat=(location.hash.slice(1)||'').toLowerCase(),open=null,confirmId='',busy=false,msg='',err=false,fi=0;
 if(cat&&!ORDER.includes(cat))cat='';
 // Frames' bowling balls (the game draws the real ones; these are the Store's likenesses)
+// the exact balls from the game (frames-balls.json: the game's own ball meshes, exported) replace these as soon as they load
+if(typeof ORDER==='undefined'||true)fetch('/frames-balls.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const F={};
+  for(const k in j)F[k]={m:j[k].map(f=>({p:f.p.map(([x,y,z])=>[x*.62,y*.62,-z*.62]),c:f.c,a:f.a,two:!!f.two})),la:.25};
+  FB=F;FBX=true;try{render()}catch(e){}}).catch(()=>{});
+let FBX=false;
 let FB=null;const FBALL=()=>FB||(FB={
   mint:{m:D.bowling((i,j)=>(i+j)%5===0?[120,205,140]:[157,235,168])},
   prism:{m:D.bowling((i,j)=>gcol(((j/24)+(i/40))%1))},
