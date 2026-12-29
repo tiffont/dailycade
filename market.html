@@ -209,10 +209,10 @@ dialog .crt i{opacity:.04}
   <main class="scroll" id="main">
     <button class="feat" type="button" id="feat"><span class="fx"><span class="k" id="fK"></span><h2 id="fName"></h2><p id="fBlurb"></p><span class="fp"><b id="fPrice"></b><span id="fCta">View</span></span></span><canvas id="fCv" aria-hidden="true"></canvas></button>
     <div class="dots" id="fDots" aria-hidden="true"></div>
-    <div class="sh"><h3>Games</h3></div>
+    <div class="sh"><h3>Categories</h3></div>
     <nav class="cats" id="cats" aria-label="Shop by game"></nav>
     <div class="sh"><h3 id="secT">Recently added</h3></div>
-    <div class="cats mrow" id="items" aria-label="Recently added"></div>
+    <div class="items" id="items" aria-label="Recently added"></div>
   </main>
   <section class="cpage" id="cpage" aria-labelledby="cName" hidden>
     <header class="top"><button class="back" type="button" id="cBack" aria-label="Back to the store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="cTitle">Game</h1><span class="bal" id="cBal" hidden></span></header>
@@ -345,13 +345,13 @@ const MERCH=[
   {id:'merch-tee-black',name:'Black tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, a curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-tee-white',name:'White tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([236,236,232]),la:.6},spin:'merch'}];
-const GAMES={pfp:'Pictures',merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
+const GAMES={pfp:'PFPs',merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
 const GCOL={pfp:'#ffd36e',merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
 const TAG={pfp:'Profile pictures made from the games. Shown in your menu.',spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.'};
 const NEW_GAMES=['trace','spiral','frames','rings'];
 let hidden=[];try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'[]'),l=JSON.parse(localStorage.getItem('dc.live')||'[]');hidden=h.concat(NEW_GAMES.filter(g=>!l.includes(g)&&!h.includes(g)))}catch(e){hidden=NEW_GAMES}
 if(window.DC_STAGING)hidden=[];
-const ORDER=['pfp','spiral','slice','dropface','trace','frames','rings','gambit'].filter(g=>!hidden.includes(g));
+const ORDER=['spiral','slice','dropface','trace','frames','rings','gambit','pfp'].filter(g=>!hidden.includes(g));
 let st=null,cat=(location.hash.slice(1)||'').toLowerCase(),open=null,confirmId='',busy=false,msg='',err=false,fi=0;
 if(cat&&!ORDER.includes(cat))cat='';
 // Frames' bowling balls (the game draws the real ones; these are the Store's likenesses)
@@ -477,7 +477,7 @@ function paintItem(){const it=open;if(!it)return;paintTop();
   else if(confirmId===it.id){b.className='btn ask';b.textContent='Buy for '+fmt(it.price)+'?'}
   else b.textContent='Buy';
   $('sMsg').textContent=msg;$('sMsg').className='msg'+(err?' err':'');
-  $('sMoreT').textContent=it.game==='pfp'?'More pictures':'More from '+GAMES[it.game];[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)});
+  $('sMoreT').textContent=it.game==='pfp'?'More PFPs':'More from '+GAMES[it.game];[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)});
   const m=$('sMore');m.innerHTML='';for(const x of itemsOf(it.game))if(x.id!==it.id)m.append(tile(x,false))}
 
 /* ---- the wow moment after buying: the item bursts in, spins up, gets stamped UNLOCKED, and can be put to use right away ---- */
