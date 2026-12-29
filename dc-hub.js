@@ -127,12 +127,12 @@
 .dchub .sw[aria-checked="true"]{background:#3fae55}
 .dchub .sw[aria-checked="true"]::after{transform:translateX(18px)}
 .dchub .ini{width:78px;height:40px;border-radius:9px;border:1px solid var(--h-line);background:var(--h-bg);color:var(--h-ink);font:800 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase}
-.dchub .emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;padding:0 18px 16px}
+.dchub .emos{display:grid;grid-template-columns:repeat(auto-fill,58px);justify-content:space-between;gap:10px;padding:0 18px 16px}
 .dchub .emos button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--h-bg)}
 .dchub .emos button img{width:82%;height:82%;object-fit:contain;pointer-events:none}
 .dchub .emos button[aria-pressed="true"]{box-shadow:0 0 0 2px #9deba8}
 .dchub .emos button svg{width:26px;height:26px}
-.dchub .emos button.eini{background:var(--h-ink);color:var(--h-bg);font-size:16px;font-weight:800;letter-spacing:.02em}
+.dchub .emos button.eini{background:var(--h-ink);color:var(--h-bg);font-size:14px;font-weight:800;letter-spacing:.02em}
 .dchub .saved{font-size:12.5px;color:#3fae55;min-width:44px}
 .dchub .guestbox{padding:18px;display:flex;align-items:center;gap:14px}
 .dchub .guestbox p{margin:0;flex:1;color:var(--h-muted);font-size:14px}

@@ -170,7 +170,7 @@
 .dcac .aava b svg{width:34px;height:34px;margin-top:15px}
 .dcac .aava b:has(img){display:grid;place-items:center}
 .dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcac .aemo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dcac .aemo{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .dcac .aemo img,.dcac .aava img{width:84%;height:84%;object-fit:contain;pointer-events:none}
 .dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--a-muted)}
 .dcac .aemo button svg{width:22px;height:22px}
