@@ -1524,7 +1524,23 @@ const R3 = (() => {
     feast: { hole: 'rgba(40,52,54,.5)', glass: true,
       mesh: sphereFaces(BALL_R, 11, 16, () => ({ c: [205, 232, 238], a: .12, two: true, la: .32 })).concat(feastMesh()) },
     rose: { hole: 'rgba(40,52,54,.5)', glass: true,
-      mesh: sphereFaces(BALL_R, 11, 16, () => ({ c: [205, 232, 238], a: .12, two: true, la: .32 })).concat(roseMesh()) }
+      mesh: sphereFaces(BALL_R, 11, 16, () => ({ c: [205, 232, 238], a: .12, two: true, la: .32 })).concat(roseMesh()) },
+    // Store balls (Dec 28): their looks; special effects come later
+    lava: { hole: 'rgba(10,6,4,.96)', mesh: sphereFaces(BALL_R, 11, 16, m => { const u = m[0] / BALL_R, v = m[1] / BALL_R, w = m[2] / BALL_R;
+      const n = Math.abs(Math.sin(5.2 * u + 2.1 * w) + Math.sin(4.4 * v - 3.1 * u) * .8); // glowing seams where the noise crosses zero
+      return { c: n < .22 ? [255, 132 + Math.round(n * 300), 36] : n < .4 ? [150, 58, 20] : [44 + Math.round(n * 8), 34, 32] }; }) },
+    disco: { hole: 'rgba(20,20,26,.95)', mesh: sphereFaces(BALL_R, 13, 20, (m, i, j) => { const b = 150 + Math.round(hash(i * 31 + j, 5) * 105); return { c: [b, b, Math.min(255, b + 12)] }; }) },
+    ice: { hole: 'rgba(30,60,80,.7)', mesh: sphereFaces(BALL_R, 11, 16, (m, i, j) => { const k = hash(i * 17 + j, 9); return { c: k > .82 ? [245, 252, 255] : [176 + Math.round(k * 40), 220 + Math.round(k * 20), 240], a: .85 }; }) },
+    melon: { hole: 'rgba(20,30,16,.95)', mesh: sphereFaces(BALL_R, 11, 16, (m, i, j) => { const v = m[1] / BALL_R;
+      if (Math.abs(v) < .3) return { c: hash(i * 13 + j, 2) > .82 ? [34, 24, 22] : [246, 92, 112] }; // the pink band with seeds
+      return { c: Math.floor(Math.atan2(m[2], m[0]) / 6.283 * 16 + 16) % 2 ? [46, 132, 64] : [98, 178, 90] }; }) },
+    neon: { hole: 'rgba(4,10,6,.96)', mesh: sphereFaces(BALL_R, 12, 18, (m, i, j) => ({ c: i % 3 === 0 || j % 3 === 0 ? [157, 235, 168] : [16, 20, 20] })) },
+    planet: { hole: 'rgba(6,14,30,.95)', mesh: sphereFaces(BALL_R, 11, 16, m => { const u = m[0] / BALL_R, v = m[1] / BALL_R, w = m[2] / BALL_R;
+      if (Math.abs(v) > .82) return { c: [236, 242, 246] }; // ice caps
+      const n = Math.sin(3.3 * u + 1.7 * w) + Math.sin(2.9 * w - 2.2 * v + 1) * .9 + Math.sin(5.1 * v + u) * .4;
+      return { c: n > .7 ? [96, 160, 74] : n > .45 ? [168, 140, 84] : [38, 104 + Math.round(n * 20), 196] }; }) },
+    trophy: { hole: 'rgba(60,40,6,.95)', mesh: sphereFaces(BALL_R, 11, 16, (m, i, j) => { const v = m[1] / BALL_R, sh = hash(i * 7 + j, 4);
+      return { c: sh > .9 ? [255, 244, 196] : v > .2 ? [250, 206, 92] : v > -.4 ? [232, 180, 64] : [184, 132, 34] }; }) }
   };
   let skin = SKINS.mint;
   // finger holes: round, drawn on the surface where they face the camera (two fingers and a thumb)
@@ -2555,7 +2571,14 @@ const BALLS={
   prism:{name:'Daily',sub:'Challenge the world',rule:'Play the daily challenge 3 days in a row'},
   feast:{name:'Feast',sub:'Thanksgiving in clear glass',rule:'Unlocks on Thanksgiving',ruleDone:'Unlocks on Thanksgiving'},
   cosmic:{name:'Cosmic',sub:'Swirls and stars',rule:'Bowl 5 strikes in one game'},
-  rose:{name:'Gold rose',sub:'A rose in clear glass',rule:'Score 200 or more in one game'}};
+  rose:{name:'Gold rose',sub:'A rose in clear glass',rule:'Score 200 or more in one game'},
+  melon:{name:'Watermelon',sub:'Juicy, seeded, summery',rule:'In the store'},
+  disco:{name:'Disco',sub:'Mirror tiles all the way round',rule:'In the store'},
+  ice:{name:'Ice',sub:'Frosted and cold to the touch',rule:'In the store'},
+  neon:{name:'Neon grid',sub:'Glowing lines, like the lane',rule:'In the store'},
+  lava:{name:'Lava',sub:'Cracked stone, glowing seams',rule:'In the store'},
+  planet:{name:'Planet',sub:'A small world, spinning',rule:'In the store'},
+  trophy:{name:'Gold trophy',sub:'Solid gold. The top ball',rule:'In the store'}};
 // US Thanksgiving: the fourth Thursday of November, by the player's own calendar
 function thanksgiving(y){const d=new Date(y,10,1),first=1+((4-d.getDay()+7)%7);return new Date(y,10,first+21)}
 {const now=new Date(),tg=thanksgiving(now.getFullYear());

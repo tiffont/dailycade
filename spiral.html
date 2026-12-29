@@ -1517,7 +1517,17 @@ const R3 = (() => {
   const FIRE = [0, 1, 2].map(k => shell(.4, (i, j) => FIRE_C[Math.min(3, Math.floor(hash(i, j, k) * 3.2 + (i > 5 && i < 13 ? .9 : 0)))]));
   const WATER = shell(.6, (i, j) => (j + i) % 9 < 2 ? [170, 222, 255] : [70, 150, 240]);
   const BALLS = { classic: { mesh: BALL, a: 1, la: .45 }, nfl: { mesh: NFL, a: 1, la: .4 }, glass: { mesh: GLASS_BALL, a: .42, la: .9 },
-    fire: { mesh: FIRE[0], frames: FIRE, a: 1, la: .25 }, water: { mesh: WATER, a: .62, la: .7 } };
+    fire: { mesh: FIRE[0], frames: FIRE, a: 1, la: .25 }, water: { mesh: WATER, a: .62, la: .7 },
+    // Store balls (Dec 28): their looks; special effects come later
+    leather: { a: 1, la: .4, mesh: shell(0, (i, j, n, m) => { const mid = i >= n * .3 && i < n * .7;
+      if (i === 0 || i === n - 1) return [110, 64, 30]; if (mid && j === 0) return [250, 244, 230]; if (mid && i % 2 === 0 && (j === m - 1 || j === 1)) return [250, 244, 230];
+      return hash(i, j, 3) > .8 ? [150, 92, 46] : [178, 114, 62]; }) },
+    glow: { a: 1, la: .15, mesh: shell(0, (i, j, n) => (i === 2 || i === n - 3) ? [236, 255, 228] : hash(i, j, 5) > .75 ? [212, 255, 196] : [150, 248, 150]) },
+    snow: { a: 1, la: .3, mesh: shell(.15, (i, j) => { const k = hash(i, j, 7); return k > .85 ? [200, 222, 240] : k > .55 ? [236, 244, 250] : [250, 252, 255]; }) },
+    pixel: { a: 1, la: .6, mesh: shell(0, (i, j, n, m) => { const bi = i >> 1, bj = j >> 1, mid = i >= n * .3 && i < n * .7;
+      if (mid && j < 2) return [250, 250, 250]; return (bi + bj) % 2 ? [160, 86, 40] : [116, 58, 24]; }) },
+    chrome: { a: 1, la: .3, mesh: shell(0, (i, j, n, m) => { const t = (Math.sin(j / m * 6.283 * 2 + i * .35) + 1) / 2, b = Math.round(110 + t * 140); return [b, b + 4, Math.min(255, b + 12)]; }) },
+    comet: { a: 1, la: .3, mesh: shell(.25, (i, j, n) => { const k = hash(i, j, 9), hot = i > n * .65; return hot && k > .45 ? FIRE_C[Math.floor(k * 3.9) % 4] : k > .8 ? [104, 92, 86] : [66, 58, 54]; }) } };
   let ballKind = 'classic';
   function setBall(id) { if (BALLS[id]) ballKind = id; }
   // a glass ball breaking: little clear cubes thrown on from where it hit
@@ -2623,7 +2633,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||docum
 
 /* ---------- buttons and sheets ---------- */
 /* ---------- ball picker: asked before every game; remembers the last pick ---------- */
-const BALLS={classic:{name:'Classic',sub:'The Spiral ball'},nfl:{name:'Pro',sub:'Leather, laces and stripes'},glass:{name:'Glass',sub:'Shatters on impact'},fire:{name:'Fire',sub:'Bursts into flames'},water:{name:'Water',sub:'Splashes on impact'}};
+const BALLS={classic:{name:'Classic',sub:'The Spiral ball'},nfl:{name:'Pro',sub:'Leather, laces and stripes'},glass:{name:'Glass',sub:'Shatters on impact'},fire:{name:'Fire',sub:'Bursts into flames'},water:{name:'Water',sub:'Splashes on impact'},leather:{name:'Retro',sub:'Old brown leather, white stitches'},glow:{name:'Glow',sub:'Glows in the dark'},snow:{name:'Snow',sub:'Packed snow, ready to burst'},pixel:{name:'Pixel',sub:'Chunky 8-bit football'},chrome:{name:'Chrome',sub:'A mirror finish'},comet:{name:'Comet',sub:'A rock with a burning tail'}};
 let ballId=lsGet('ball','classic');if(!BALLS[ballId])ballId='classic';R3.setBall(ballId);
 let pickCb=null,pickRaf=0,pickOk=false;
 const BREAKS={glass:1,fire:1,water:1}; // balls that don't survive the hit
@@ -2696,7 +2706,8 @@ function glassSmash(){if(!live())return;const t=AC.currentTime;
   const n=Math.floor(AC.sampleRate*.35),buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
   const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;hp.type='highpass';hp.frequency.value=2500;g.gain.value=.35;src.connect(hp);hp.connect(g);out(g,.6,.4);src.start(t)}
 function buildPick(){const box=$('#bpick');box.replaceChildren();
-  for(const id of Object.keys(BALLS)){if(!ballOn(id))continue;const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
+  const ids=Object.keys(BALLS),order=ids.filter(id=>ballOwned(id)).concat(ids.filter(id=>!ballOwned(id))); // yours first, then the locked ones
+  for(const id of order){if(!ballOn(id))continue;const B=BALLS[id],b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
     const own=ballOwned(id),pr=own?null:ballPrice(id);
     b.innerHTML='<canvas></canvas><b>'+B.name+'</b><small'+(own?'':' class="rule"')+'>'+(own?B.sub:(pr!=null?pr.toLocaleString('en-US')+' tokens in the store':'In the store'))+'</small>'+(own?'':'<span class="lk">'+LOCK_SVG+'</span>');
     b.setAttribute('aria-label',B.name+': '+(own?B.sub:'locked. Get it in the store'));if(!own)b.setAttribute('aria-disabled','true');

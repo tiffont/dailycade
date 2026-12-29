@@ -858,7 +858,7 @@ html,body{touch-action:manipulation}
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
-<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=4"></script>
+<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=5"></script>
 <script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
@@ -1019,13 +1019,38 @@ function peg(ctx,x,y,r,shape){
 }
 const BINCOLOR={bomb:['--red',.4],x10:['--violet',.35],split:['--sky',.35],portal:['--pink',.35],rewind:['--orange',.35],trip:['--lime',.3],half:['--teal',.32],freefall:['--fg',.22],aim:['--blue',.32],bonus:['gold',.34],magnet:['--steel',.3],100:['--mint',.2],25:['--amber',.1]};
 
-function drawBall(ctx,b,color){
+/* ---- ball looks from the Store (Dec 28): picked in Customize; the split's second ball and the bonus gold stay as they are ---- */
+const DF_BALLS={
+  classic:{name:'Classic',sub:'The Dropface ball',free:true,glow:null},
+  pinball:{name:'Pinball',sub:'Shiny steel',glow:'#c9d2dc',paint(c,x,y,r){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#d7dde4');g.addColorStop(1,'#6d7681');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}},
+  cookie:{name:'Cookie',sub:'Chocolate chips included',glow:'#d9a35f',paint(c,x,y,r){c.fillStyle='#d9a35f';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#4a2a14';
+    for(const [a,d,s] of [[.3,.45,.2],[2.1,.5,.18],[4,.4,.22],[5.2,.6,.15],[1.2,.1,.17]]){c.beginPath();c.arc(x+Math.cos(a)*d*r,y+Math.sin(a)*d*r,s*r,0,7);c.fill()}}},
+  eyeball:{name:'Eyeball',sub:'It\'s watching where it lands',glow:'#f4f4f2',paint(c,x,y,r,b){c.fillStyle='#f6f4ef';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    const t=b&&b.trail&&b.trail.length?b.trail[b.trail.length-1]:null;let dx=0,dy=.5;if(t){const vx=x-t.x,vy=y-t.y,l=Math.hypot(vx,vy);if(l>.01){dx=vx/l;dy=vy/l}} // it looks where it's going
+    c.fillStyle='#3d8bd6';c.beginPath();c.arc(x+dx*r*.38,y+dy*r*.38,r*.48,0,7);c.fill();c.fillStyle='#0b0b0b';c.beginPath();c.arc(x+dx*r*.45,y+dy*r*.45,r*.22,0,7);c.fill()}},
+  bubble:{name:'Bubble',sub:'Wobbly and see-through',glow:'#bfe6ff',paint(c,x,y,r){c.fillStyle='rgba(190,230,255,.18)';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    c.strokeStyle='rgba(220,240,255,.9)';c.lineWidth=Math.max(1,r*.14);c.beginPath();c.arc(x,y,r*.92,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(x-r*.35,y-r*.38,r*.22,r*.12,-.7,0,7);c.fill()}},
+  blackhole:{name:'Black hole',sub:'A swirl of light round a dark core',glow:'#b48cff',paint(c,x,y,r){const t=performance.now()/600;c.lineWidth=Math.max(1,r*.18);
+    for(let k=0;k<3;k++){c.strokeStyle=['#ffb347','#c49bff','#ff8ad8'][k];c.beginPath();c.arc(x,y,r*(.95-k*.08),t+k*2.1,t+k*2.1+2.4);c.stroke()}
+    c.fillStyle='#050308';c.beginPath();c.arc(x,y,r*.55,0,7);c.fill()}}};
+let dfBall=(()=>{try{return localStorage.getItem('dropface.ball')||'classic'}catch(e){return 'classic'}})();
+const dfOwns=id=>id==='classic'||!(window.DCTokens&&DCTokens.on())||DCTokens.owns('dropface-ball-'+id);
+const dfSkin=()=>{const id=DF_BALLS[dfBall]&&dfOwns(dfBall)?dfBall:'classic';return id==='classic'?null:DF_BALLS[id]};
+function drawBall(ctx,b,color,skin){
+  if(skin&&skin.glow)color=skin.glow;
   ctx.fillStyle=color; ctx.strokeStyle=color;
   b.trail.forEach((p,j)=>{ ctx.globalAlpha=(j+1)/b.trail.length*.25; ctx.beginPath(); ctx.arc(p.x,p.y,ballR*.55,0,7); ctx.fill(); });
   ctx.globalAlpha=.15; ctx.beginPath(); ctx.arc(b.x,b.y,ballR*2.1,0,7); ctx.fill();
   ctx.globalAlpha=.35; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(b.x,b.y,ballR*2.1,0,7); ctx.stroke();
-  ctx.globalAlpha=1; ctx.beginPath(); ctx.arc(b.x,b.y,ballR*.75,0,7); ctx.fill();
+  ctx.globalAlpha=1;
+  if(skin&&skin.paint){ctx.save();skin.paint(ctx,b.x,b.y,ballR*.75,b);ctx.restore();return}
+  ctx.beginPath(); ctx.arc(b.x,b.y,ballR*.75,0,7); ctx.fill();
 }
+if(window.DCCustomize)DCCustomize.register({label:'Ball',game:'dropface',items:Object.entries(DF_BALLS).map(([id,B])=>({id,name:B.name,sub:B.sub,free:!!B.free})),
+  get:()=>dfBall,set:id=>{dfBall=id;try{localStorage.setItem('dropface.ball',id)}catch(e){}},
+  draw:(c,w,id,now)=>{const B=DF_BALLS[id],r=w*.26,x=w/2,y=w/2+Math.sin(now/500+id.length)*w*.03;
+    c.globalAlpha=.15;c.fillStyle=B.glow||getComputedStyle(document.documentElement).getPropertyValue('--mint').trim()||'#9deba8';c.beginPath();c.arc(x,y,r*1.9,0,7);c.fill();c.globalAlpha=1;
+    if(B.paint)B.paint(c,x,y,r,null);else{c.beginPath();c.arc(x,y,r,0,7);c.fill()}}});
 
 function drawLevel(i){
   const {ctx}=L[i]; ctx.clearRect(0,0,W,H);
@@ -1043,9 +1068,9 @@ function drawLevel(i){
   if(ballLevel===i) balls.filter(b=>b.mag).forEach(b=>{ const tx=slotX(b.k); ctx.save(); ctx.strokeStyle=css('--steel'); ctx.globalAlpha=.35; ctx.setLineDash([2,5]); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(tx,H-10); ctx.stroke(); ctx.restore(); });
   // the main ball is gold during a bonus replay; a split's second ball stays blue
   const mainBall=inBonus?'--gold-solid':'--mint';
-  if(ballLevel===i) balls.forEach(b=>drawBall(ctx,b,css(b.id?'--sky':mainBall)));
+  if(ballLevel===i) balls.forEach(b=>drawBall(ctx,b,css(b.id?'--sky':mainBall),!b.id&&!inBonus?dfSkin():null));
   // a ball waiting for the others rests at the top of its next board inside a dashed ring
-  waiting.filter(w=>w.next===i).forEach(w=>{ const c=css(w.id?'--sky':mainBall); drawBall(ctx,{x:w.x,y:14,trail:[]},c);
+  waiting.filter(w=>w.next===i).forEach(w=>{ const c=css(w.id?'--sky':mainBall); drawBall(ctx,{x:w.x,y:14,trail:[]},c,!w.id&&!inBonus?dfSkin():null);
     ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle=c; ctx.globalAlpha=.7; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(w.x,14,ballR*2.8,0,7); ctx.stroke(); ctx.restore(); });
 }
 const drawAll=()=>{ for(let i=0;i<LEVELS;i++) drawLevel(i); };
