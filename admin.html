@@ -642,10 +642,10 @@ const GAMES={
       ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the Classic ball'],['balls','Balls players can pick','chips',[['classic','Classic'],['nfl','Pro'],['glass','Glass'],['fire','Fire'],['water','Water']],'classic']]],
     ]},
   frames:{name:'Frames',color:'var(--frames)',
-    defaults:{speed:1,hook:1,ballPick:true,balls:[['mint','Classic'],['prism','Daily'],['feast','Feast'],['cosmic','Cosmic'],['rose','Gold rose']].map(b=>b[0])},
+    defaults:{speed:1,hook:1},
     groups:[
       ['Ball',[['speed','Ball speed down the lane',.5,2,.05,pct],['hook','How much the ball curves',.25,2,.05,pct]]],
-      ['Balls',[['ballPick','Players choose a ball before each game','toggle','Off: everyone plays with the Classic ball'],['balls','Balls players can pick','chips',[['mint','Classic'],['prism','Daily'],['feast','Feast'],['cosmic','Cosmic'],['rose','Gold rose']],'mint']]],
+      // balls now come from the Store and Customize (Dec 28)
     ]},
   rings:{name:'Rings',color:'var(--rings)',
     defaults:{speed:1,hook:1},

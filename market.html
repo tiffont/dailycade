@@ -325,6 +325,13 @@ if(window.DC_STAGING)hidden=[];
 const ORDER=['spiral','slice','dropface','trace','frames','rings','gambit'].filter(g=>!hidden.includes(g));
 let st=null,cat=(location.hash.slice(1)||'').toLowerCase(),open=null,confirmId='',busy=false,msg='',err=false,fi=0;
 if(cat&&!ORDER.includes(cat))cat='';
+// Frames' bowling balls (the game draws the real ones; these are the Store's likenesses)
+let FB=null;const FBALL=()=>FB||(FB={
+  mint:{m:D.bowling((i,j)=>(i+j)%5===0?[120,205,140]:[157,235,168])},
+  prism:{m:D.bowling((i,j)=>gcol(((j/24)+(i/40))%1))},
+  feast:{m:D.bowling((i,j)=>hash(i,j,4)>.8?[255,214,140]:(i+j)%4<2?[214,130,52]:[180,98,40]),la:.35},
+  cosmic:{m:D.bowling((i,j)=>hash(i,j,1)>.9?[255,255,255]:(i*2+j)%7<3?[150,110,235]:[40,30,90])},
+  rose:{m:D.bowling((i,j)=>(i>5&&i<11&&j%6<3)?[242,193,78]:[226,236,240]),la:.35}});
 const itemsOf=g=>{
   if(g==='spiral'){const real=((st&&st.items)||[]).filter(i=>i.game==='spiral');
     const list=[{id:'spiral-ball-classic',game:'spiral',name:'Classic ball',blurb:'The Spiral ball. Always yours.',rarity:'common',price:0,free:true,mesh:BALL.classic,spin:'ball'}];
@@ -332,10 +339,13 @@ const itemsOf=g=>{
     else for(const k of ['nfl','water','glass','fire'])list.push({id:'spiral-ball-'+k,game:'spiral',name:{nfl:'Pro ball',water:'Water ball',glass:'Glass ball',fire:'Fire ball'}[k],
       blurb:{nfl:'Leather, laces and stripes',water:'Splashes on impact',glass:'Shatters on impact',fire:'Bursts into flames'}[k],rarity:k==='nfl'?'common':k==='fire'?'epic':'rare',price:{nfl:100,water:250,glass:250,fire:600}[k],mesh:BALL[k],spin:'ball',real:true});
     return list}
+  if(g==='frames'){const real=((st&&st.items)||[]).filter(i=>i.game==='frames');
+    if(real.length){const list=[{id:'frames-ball-mint',game:'frames',name:'Classic ball',blurb:'The house ball. Always yours.',rarity:'common',price:0,free:true,mesh:FBALL().mint,spin:'ball'}];
+      for(const it of real)list.push({...it,mesh:FBALL()[(it.data||{}).ball]||FBALL().mint,spin:'ball',real:true});return list}}
   if(g==='merch')return MERCH.map(i=>({...i,game:'merch',soon:true}));
   return (PH[g]||[]).map(i=>({...i,game:g,soon:true}))};
 const all=()=>ORDER.flatMap(itemsOf);
-const owned=id=>id==='spiral-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
+const owned=id=>id==='spiral-ball-classic'||id==='frames-ball-mint'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
 const on=()=>!!(st&&st.on);
 // featured: the real items you don't own yet (priciest first), then the best examples
 const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x,y)=>y.price-x.price),soon=a.filter(i=>i.soon&&(i.rarity==='epic'||i.rarity==='legendary'));const rest=a.filter(i=>!real.includes(i)&&!soon.includes(i)),seen=new Set(),out=[];

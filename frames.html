@@ -5,6 +5,10 @@
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])){margin-top:4px!important} /* Challenge a friend first, then Play again under it */
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
+.app.playing #wardBtn{display:none}
+.ballv .wlbl{margin:0 0 10px;font-family:"Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;font-weight:900;font-size:calc(.62rem + 2px);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.bopt[aria-disabled="true"] small{opacity:.7}
+.bopt[aria-disabled="true"] canvas{filter:grayscale(1) brightness(.85)} /* locked: grayed out (see it in color in the store) */
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
@@ -1103,6 +1107,7 @@ body.cele-on .dock{visibility:hidden}
       <button class="icon" id="helpBtn" aria-label="How to play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></svg>
       </button>
+      <button class="icon" id="wardBtn" type="button" aria-label="Customize" title="Customize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8l-7.8 7.8-3.6.8.8-3.6z"/><path d="M9.6 14.4c-1.9-.6-3.9.5-4.4 2.4-.3 1.2-.9 2.1-2.2 2.6 2.6 1.6 6.4 1.3 7.7-1.3.5-1 .4-2.1-.1-2.9"/></svg></button>
       <button class="icon" id="sumIcon" aria-label="See daily summary" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button>
     </nav>
   </header>
@@ -1138,11 +1143,12 @@ body.cele-on .dock{visibility:hidden}
 
 <dialog class="modal sumv ballv" id="ballm" aria-labelledby="ballT">
   <div class="shead">
-    <h2 id="ballT" tabindex="-1" autofocus>Choose your ball</h2>
+    <h2 id="ballT" tabindex="-1" autofocus>Customize</h2>
   </div>
   <div class="sbody">
+    <p class="wlbl">Ball</p>
     <div class="bpick" role="radiogroup" aria-label="Ball" id="bpick"></div>
-    <button class="drop go2" id="ballGo">Play</button>
+    <button class="drop go2" id="ballGo">Done</button>
   </div>
 </dialog>
 
@@ -1216,7 +1222,7 @@ body.cele-on .dock{visibility:hidden}
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
-<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=4"></script>
+<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script>
 <script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
@@ -1850,7 +1856,7 @@ const TF_DEF={speed:1,hook:1};const TF=window.FRAMES_TF=Object.assign({},TF_DEF)
 const PREVIEW_VALS=window.DCTune?DCTune.preview('frames'):null,PREVIEW=!!PREVIEW_VALS; // admin test mode
 let BALL_PICK=true,BALLS_ON=null; // BALLS_ON: the balls the admin offers (null = all)
 const ballOn=id=>id==='mint'||!BALLS_ON||BALLS_ON.includes(id); // admin: players choose a ball before each game (off: everyone bowls the mint ball)
-function applyTF(v){Object.assign(TF,TF_DEF);for(const k in TF_DEF){const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}BALL_PICK=!(v&&v.ballPick===false);BALLS_ON=v&&Array.isArray(v.balls)?v.balls:null;TF_PENDING=null}
+function applyTF(v){Object.assign(TF,TF_DEF);for(const k in TF_DEF){const n=Number(v&&v[k]);if(isFinite(n)&&n>0)TF[k]=Math.max(.25,Math.min(3,n))}BALL_PICK=true;BALLS_ON=null;TF_PENDING=null}
 if(PREVIEW)applyTF(PREVIEW_VALS);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(K+k);return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}};
@@ -2269,7 +2275,7 @@ function finishRoll(){
     const perfect=G.strikes===12&&G.streak===12;
     if(G.streak===3){G.turkeys=(G.turkeys||0)+1;celebrate('turkey')}else if(!perfect){R3.led('STRIKE',[246,215,122],2.7);buzz(30)}
     // Cosmic: five strikes in one game, in a row or not (after the turkey, if this one made a turkey)
-    if(G.strikes===5&&unlockBall('cosmic')&&BALL_PICK&&ballOn('cosmic'))setTimeout(()=>stageBanner({t:'Cosmic ball unlocked',s:'Pick it before your next game',c:'#c49bff',tint:'#241a36',i:BALL_ICON,ms:2800}),G.streak===3?2600:900);
+    if(G.strikes===5&&unlockBall('cosmic')&&BALL_PICK&&ballOn('cosmic'))setTimeout(()=>stageBanner({t:'Cosmic ball unlocked',s:'Pick it in Customize',c:'#c49bff',tint:'#241a36',i:BALL_ICON,ms:2800}),G.streak===3?2600:900);
     if(perfect)celebrate('perfect');
     else if(G.streak===2)stageBanner({t:'Double',s:'Two strikes in a row',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x});
     else if(G.streak>3)stageBanner({t:G.streak+' in a row',s:'Keep it going',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.x})}
@@ -2561,24 +2567,27 @@ if(Math.max(+lsGet('best',0)||0,+lsGet('abest',0)||0)>=200)unlocked.add('rose');
 if(new Date().toDateString()===thanksgiving(new Date().getFullYear()).toDateString()&&!unlocked.has('feast')){unlocked.add('feast');lsSet('feastNew','1')}
 lsSet('unlocked',JSON.stringify([...unlocked]));
 function unlockBall(id){if(unlocked.has(id))return false;unlocked.add(id);lsSet('unlocked',JSON.stringify([...unlocked]));if(G){G.unlocks=G.unlocks||[];G.unlocks.push(id)}return true}
-let ballId=lsGet('ball','mint');if(!BALLS[ballId]||!unlocked.has(ballId))ballId='mint';R3.setBall(ballId);
+// a ball is yours once earned (the old ways still count) or bought in the Store
+const tkOn=()=>!!(window.DCTokens&&DCTokens.on()),ballOwned=id=>id==='mint'||unlocked.has(id)||(tkOn()&&DCTokens.owns('frames-ball-'+id));
+const ballPrice=id=>{const st=window.DCTokens&&DCTokens.state(),it=st&&(st.items||[]).find(i=>i.id==='frames-ball-'+id);return it?it.price:null};
+let ballId=lsGet('ball','mint');if(!BALLS[ballId])ballId='mint';R3.setBall(unlocked.has(ballId)?ballId:'mint');
 let pickCb=null,pickRaf=0;const pickMesh={};
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function buildPick(){const box=$('#bpick');box.replaceChildren();
   // unlocked balls first (in list order), then the locked ones
-  const ids=Object.keys(BALLS),order=ids.filter(id=>unlocked.has(id)).concat(ids.filter(id=>!unlocked.has(id)));
-  for(const id of order){if(!ballOn(id))continue;const B=BALLS[id],open=unlocked.has(id),b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
+  const ids=Object.keys(BALLS),order=ids.filter(id=>ballOwned(id)).concat(ids.filter(id=>!ballOwned(id)));
+  for(const id of order){if(!ballOn(id))continue;const B=BALLS[id],open=ballOwned(id),pr=open?null:ballPrice(id),b=document.createElement('button');b.className='bopt';b.setAttribute('role','radio');b.dataset.ball=id;
     if(!open)b.setAttribute('aria-disabled','true');
-    b.innerHTML='<canvas></canvas>'+(open?'':'<span class="lk">'+LOCK_SVG+'</span>')+'<b>'+B.name+'</b><small'+(open?'':' class="rule"')+'>'+((open&&B.ruleDone)||B.rule||B.sub)+'</small>'; // the card keeps how it was earned, locked or not (no next-year date once Feast is earned)
+    b.innerHTML='<canvas></canvas>'+(open?'':'<span class="lk">'+LOCK_SVG+'</span>')+'<b>'+B.name+'</b><small'+(open?'':' class="rule"')+'>'+(open?(B.sub):(pr!=null&&tkOn()?pr.toLocaleString('en-US')+' tokens in the store':B.rule||B.sub))+'</small>'; // the card keeps how it was earned, locked or not (no next-year date once Feast is earned)
     b.setAttribute('aria-label',B.name+(open?'':' (locked: '+B.rule+')'));
-    b.addEventListener('click',()=>{if(!unlocked.has(id)){buzz(8);return}ballId=id;lsSet('ball',ballId);R3.setBall(ballId);SFX.click();paintPick()});
+    b.addEventListener('click',()=>{if(!ballOwned(id)){if(tkOn()){SFX.click();DCTokens.openMarket('frames')}else buzz(8);return}ballId=id;lsSet('ball',ballId);R3.setBall(ballId);SFX.click();paintPick()});
     box.append(b)}}
 function paintPick(){document.querySelectorAll('.bopt').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ball===ballId)))}
 function pickLoop(now){
   document.querySelectorAll('.bopt').forEach(b=>{const cv2=b.querySelector('canvas'),d=Math.min(2,devicePixelRatio||1),w=cv2.clientWidth||80,id=b.dataset.ball;
     if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(w*d)}
     const ctx=cv2.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,w);
-    const open=unlocked.has(id);ctx.globalAlpha=open?1:.28;
+    const open=ballOwned(id);ctx.globalAlpha=open?1:.28;
     const sel=id===ballId,yaw=Math.sin(now/1000*(sel?1.1:.6)+id.length)*.5,mesh=pickMesh[id]||(pickMesh[id]=R3.ballPreview(id));
     // the picker renderer looks from +z and the lane camera from -z: flip z so the grip faces the viewer
     const c=Math.cos(yaw),s=Math.sin(yaw),t=.55,ct=Math.cos(t),st=Math.sin(t);
@@ -2590,7 +2599,13 @@ function feastNote(){if(lsGet('feastNew','0')!=='1')return;lsDel('feastNew');
   setTimeout(()=>stageBanner({t:'Happy Thanksgiving!',s:'The Feast ball is unlocked',c:'#f2c14e',tint:'#332d0c',i:BALL_ICON,ms:3200}),600)}
 function chooseBall(cb){if(!ballOn(ballId))ballId='mint';if(!BALL_PICK){R3.setBall('mint');cb();return}R3.setBall(ballId);pickCb=cb;buildPick();paintPick();setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);try{$('#ballm').showModal()}catch(e){pickCb=null;cb();return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
 // the game screen comes up first; the ball choice floats over it, and play begins when it closes
-function startWithPick(){start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;chooseBall(()=>{if(G===g&&g.intro)g.intro();if(BALL_PICK&&ballOn('feast'))feastNote()})},450)}
+// the ball is picked in Customize (paintbrush icon) and stays until it's changed there; games start straight away with it
+function startWithPick(){if(!ballOwned(ballId))ballId='mint';R3.setBall(ballId);start(true);const g=G;if(!g)return;setTimeout(()=>{if(G!==g)return;if(g.intro)g.intro();feastNote()},450)}
+function openCustomize(){if(!ballOwned(ballId))ballId='mint';pickCb=null;buildPick();paintPick();
+  setTimeout(()=>{const sel=document.querySelector('.bopt[aria-checked="true"]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'})},30);
+  try{$('#ballm').showModal()}catch(e){return}cancelAnimationFrame(pickRaf);pickRaf=requestAnimationFrame(pickLoop)}
+$('#wardBtn').addEventListener('click',()=>{SFX.click();openCustomize()});
+addEventListener('dc-tokens',()=>{if($('#ballm').open){buildPick();paintPick()}}); // bought in the Store: unlock it right away
 let pickOk=false;
 $('#ballGo').addEventListener('click',()=>{SFX.click();pickOk=true;$('#ballm').close()});
 // only Play closes it: if the browser closes it any other way (Esc, the back gesture), it comes straight back
@@ -2669,9 +2684,9 @@ $('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openHelp()
     d.addEventListener('cancel',e=>{if(sheet.matches&&!still.matches){e.preventDefault();d.close()}});
   }})();
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='ballm')d.close()}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 // the ball choice only closes with Play: no Esc, no tapping outside
-$('#ballm').addEventListener('cancel',e=>e.preventDefault());
+
 
 new ResizeObserver(resize).observe(board);
 resize();paintSound();setBar();updateHUD();

@@ -8,7 +8,6 @@
     dropface:['Ball','New balls for every drop are on the way.'],
     slice:['Blade','New knives and blades are on the way.'],
     trace:['Pen','New pens and ink colors are on the way.'],
-    frames:['Ball','Bowling balls and lane looks are on the way.'],
     rings:['Rings','New ring styles are on the way.']
   }[GAME];
   if(!COPY)return;
