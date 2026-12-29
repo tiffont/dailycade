@@ -1551,13 +1551,16 @@ function ballIntro(dur){const sk=dfSkin(),id=dfBall,fr=window.DCDFBalls&&DCDFBal
     if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
     // where the ball will drop from: the top board's start slot
     const r0=L[0].canvas.getBoundingClientRect(),sx=r0.left+slotX(startSlot)*r0.width/W0(),sy=r0.top+14*r0.height/H0();
-    const big=Math.min(W,H)*.3;let x=W/2,y=H*.46,s=big,a=1,spin=now/90;
-    if(k<.22){const e=ease(k/.22);y=H+big+(H*.46-H-big)*e;s=big*(.35+.65*e);spin=now/40}           // flies up into view, spinning fast
-    else if(k<.7){y=H*.46+Math.sin((now-t0)/260)*6}                                                // floats, so you can see it
-    else{const e=inout((k-.7)/.3);x=W/2+(sx-W/2)*e;y=H*.46+(sy-H*.46)*e;s=big+(ballR*1.45-big)*e;a=k>.94?(1-k)/.06:1} // shrinks into the drop spot
+    // stay clear of the 3-2-1: float below the countdown (or above it when there isn't room), never over it
+    const rc=$('count').getBoundingClientRect(),ccy=rc.top+rc.height/2,big=Math.min(W,H)*.26,gap=Math.min(W,H)*.16;
+    let fy=ccy+gap+big;if(fy+big*1.05+34>H)fy=Math.max(big+10,ccy-gap-big);
+    let x=W/2,y=fy,s=big,a=1,spin=now/90;
+    if(k<.22){const e=ease(k/.22);y=H+big+(fy-H-big)*e;s=big*(.35+.65*e);spin=now/40}           // flies up into view, spinning fast
+    else if(k<.7){y=fy+Math.sin((now-t0)/260)*6}                                                // floats, so you can see it
+    else{const e=inout((k-.7)/.3),ex=sx<W/2?W*.1:W*.9,u=1-e;x=u*u*W/2+2*u*e*ex+e*e*sx;y=u*u*fy+2*u*e*ccy+e*e*sy; /* curves round the side of the countdown */ s=big+(ballR*1.45-big)*e;a=k>.94?(1-k)/.06:1} // shrinks into the drop spot
     s=Math.max(2,s||2);c.globalAlpha=a*.35;const g=c.createRadialGradient(x,y,0,x,y,s*1.4);g.addColorStop(0,sk.glow||'#9deba8');g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(x,y,s*1.4,0,7);c.fill();
     c.globalAlpha=a;const f=fr[Math.floor(spin)%fr.length],R=id==='blackhole'?s*1.45:s;c.drawImage(f,x-R,y-R,R*2,R*2);
-    lab.style.opacity=k>.12&&k<.66?'1':'0';lab.style.top=(H*.46+big*1.05)+'px';
+    lab.style.opacity=k>.12&&k<.66?'1':'0';lab.style.top=(fy+big*1.05)+'px';
     if(k<1)requestAnimationFrame(step);else{cv.remove();lab.remove()}};
   requestAnimationFrame(step)}
 const W0=()=>W,H0=()=>H;
