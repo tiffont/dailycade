@@ -16,7 +16,7 @@
       // white, faint red veins, a blue iris and a black pupil facing you
       eyeball:{m:S((i,j,n,m)=>{const di=(i-n/2)/n,dj=(j-m/4)/m,d=Math.hypot(di,dj*1.6);
         if(d<.07)return [10,10,12];if(d<.16)return d<.12?[44,110,190]:[70,150,224];if(d<.19)return [30,60,110];
-        return hash(i,j,3)>.93?[236,150,150]:[248,246,240]},18,28),la:.15},
+        return hash(i,j,3)>.95?[236,150,150]:[248,246,240]},30,44),la:.15},
       // a soap bubble: clear, with a rainbow sheen and a bright highlight
       bubble:{m:S((i,j,n,m)=>{if(i===3&&j>=m*.18&&j<=m*.3)return [255,255,255];const k=((i/n)+(j/m)*.5)%1;
         return ['#ff8ad8','#c49bff','#7cc8ff','#9deba8','#f2c14e'].map(hex)[Math.floor(k*5)]}),a:.38,la:.7},

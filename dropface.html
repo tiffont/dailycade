@@ -3,6 +3,8 @@
 /* Challenge a friend: paper plane, placed like the start buttons' icons */
 #sumChallenge::after,#sumShareBtn::after{content:"";position:absolute;left:18px;top:50%;margin-top:-11px;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14 3 10.5a.55.55 0 0 1 0-1L21 3z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 #sumChallenge,#sumShareBtn{position:relative}
+.dfin{position:fixed;inset:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
+.dfinl{position:fixed;left:0;right:0;z-index:61;pointer-events:none;text-align:center;font-family:var(--font-wide,"Archivo");font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:#fff;opacity:0;transition:opacity .3s;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
@@ -858,7 +860,7 @@ html,body{touch-action:manipulation}
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
-<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=5"></script><script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=1"></script>
+<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=5"></script><script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=2"></script>
 <script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
@@ -1527,7 +1529,9 @@ function countdown(){
   else { startSlot=rnd(SLOTS); rand=Math.random; }
   busy=true; counting=true; score=carry; results=results.map(()=>[]); landed=landed.map(()=>[]); render();
   scrollToY({top:0,behavior:reduce?'auto':'smooth'});
-  const el=$('count'), beat=reduce?600:850;
+  const el=$('count'), beat=reduce?600:850, wt=waitTop();
+  // the first drop of a visit with a Store ball: the ball shows itself big during the countdown, then shrinks to where it drops
+  if(!dfIntroDone&&!inBonus&&!tut&&!reduce&&dfSkin()){dfIntroDone=true;setTimeout(()=>ballIntro(beat*3.15),wt)}
   const show=(t,cls)=>{ el.innerHTML=`<span class="${cls||''}${inBonus?' goldc':''}">${t}</span>`; }; // bonus replays count down in gold
   const seq=['3','2','1'];
   let n=0;
@@ -1536,8 +1540,27 @@ function countdown(){
     show('DROP','go'); SFX.go();
     setTimeout(()=>{ el.innerHTML=''; },beat);
     counting=false; run();
-  },waitTop());
+  },wt);
 }
+let dfIntroDone=false;
+function ballIntro(dur){const sk=dfSkin(),id=dfBall,fr=window.DCDFBalls&&DCDFBalls.sprites(id,220,24);if(!sk||!fr)return;
+  const cv=document.createElement('canvas');cv.className='dfin';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  const lab=document.createElement('div');lab.className='dfinl';lab.textContent=sk.name+' ball';document.body.appendChild(lab);
+  const t0=performance.now(),ease=k=>1-Math.pow(1-k,3),inout=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);
+    if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+    // where the ball will drop from: the top board's start slot
+    const r0=L[0].canvas.getBoundingClientRect(),sx=r0.left+slotX(startSlot)*r0.width/W0(),sy=r0.top+14*r0.height/H0();
+    const big=Math.min(W,H)*.3;let x=W/2,y=H*.46,s=big,a=1,spin=now/90;
+    if(k<.22){const e=ease(k/.22);y=H+big+(H*.46-H-big)*e;s=big*(.35+.65*e);spin=now/40}           // flies up into view, spinning fast
+    else if(k<.7){y=H*.46+Math.sin((now-t0)/260)*6}                                                // floats, so you can see it
+    else{const e=inout((k-.7)/.3);x=W/2+(sx-W/2)*e;y=H*.46+(sy-H*.46)*e;s=big+(ballR*1.45-big)*e;a=k>.94?(1-k)/.06:1} // shrinks into the drop spot
+    s=Math.max(2,s||2);c.globalAlpha=a*.35;const g=c.createRadialGradient(x,y,0,x,y,s*1.4);g.addColorStop(0,sk.glow||'#9deba8');g.addColorStop(1,'transparent');c.fillStyle=g;c.beginPath();c.arc(x,y,s*1.4,0,7);c.fill();
+    c.globalAlpha=a;const f=fr[Math.floor(spin)%fr.length],R=id==='blackhole'?s*1.45:s;c.drawImage(f,x-R,y-R,R*2,R*2);
+    lab.style.opacity=k>.12&&k<.66?'1':'0';lab.style.top=(H*.46+big*1.05)+'px';
+    if(k<1)requestAnimationFrame(step);else{cv.remove();lab.remove()}};
+  requestAnimationFrame(step)}
+const W0=()=>W,H0=()=>H;
 // repeat: put back the last drop's picks; the player still presses Drop (a level whose slot now holds a special is left to pick)
 // a last pick that now sits under a special (new Practice or Lab board) moves to the nearest open slot, left first
 const fitPick=(i,p)=>{ for(let d=0;d<SLOTS;d++) for(const k of [p-d,p+d]) if(k>=0&&k<SLOTS&&!specials[i][k]) return k; return null; };
