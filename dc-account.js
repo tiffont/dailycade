@@ -18,7 +18,14 @@
   // keys that follow the account: the site's own (dc.) and each game's; not admin/tracking/session bits or Supabase's own
   const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct|tk)/.test(k);
   const KEEP_ON_SIGNOUT=/(\.sfx|\.music|\.musicVol|\.muted|-muted|\.theme)$/; // sound and theme stay on the device after signing out
-  const EMOJI=['😎','🦊','🐸','🐼','🐙','🦄','🐯','🐵','🐧','🦖','👾','🤖','👻','🐝','⭐','🔥','⚡','🍕','🌮','🎯','🎲','🃏','🏀'];
+  // pictures (Dec 29): 3D objects from the games, pre-rendered to /avatars/<id>.png; stored as 'av:<id>' (old emoji picks fall back to the default)
+  const AVATARS=[['slice-apple','Apple'],['slice-donut','Donut'],['slice-cupcake','Cupcake'],['slice-duck','Duck'],['slice-rocket','Rocket'],['slice-crown','Crown'],
+    ['slice-dino','Dinosaur'],['slice-octopus','Octopus'],['slice-whale','Whale'],['slice-mushroom','Mushroom'],['slice-icecream','Ice cream'],['slice-pineapple','Pineapple'],
+    ['dropface-eyeball','Eyeball'],['dropface-cookie','Cookie'],['dropface-blackhole','Black hole'],['frames-disco','Disco ball'],['frames-lava','Lava ball'],['frames-melon','Watermelon ball'],
+    ['frames-planet','Planet ball'],['dailycade-chest','Chest'],['dailycade-chest-open','Open chest']].map(([id,name])=>({v:'av:'+id,id,name,src:'/avatars/'+id+'.png'}));
+  const avOf=v=>v&&AVATARS.find(a=>a.v===v)||null;
+  const pic=(v,cls)=>{const a=avOf(v);return a?`<img class="${cls||'dcav'}" src="${a.src}" alt="" draggable="false">`:''};
+  const EMOJI=AVATARS.map(a=>a.v);
   const real=u=>!!(u&&!u.is_anonymous);
   let user=null, pulled=false;
 
@@ -161,8 +168,10 @@
 .dcac .aava{display:flex;align-items:center;gap:14px}
 .dcac .aava b{display:block;width:64px;height:64px;border-radius:50%;background:var(--a-soft);font-size:34px;line-height:64px;text-align:center;font-weight:400;box-shadow:inset 0 0 0 1px var(--a-line);flex:none;overflow:hidden;color:var(--a-muted)}
 .dcac .aava b svg{width:34px;height:34px;margin-top:15px}
+.dcac .aava b:has(img){display:grid;place-items:center}
 .dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcac .aemo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.dcac .aemo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dcac .aemo img,.dcac .aava img{width:84%;height:84%;object-fit:contain;pointer-events:none}
 .dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--a-muted)}
 .dcac .aemo button svg{width:22px;height:22px}
 .dcac .aemo button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #9deba8}
@@ -185,8 +194,8 @@
         <button class="abtn red" type="button" data-a="del">Delete my account</button><button class="alink" type="button" data-a="main">Cancel</button>`}
     else if(real(user)){title='Your account';
       const emo=LS.getItem('dc.emoji'),ini=LS.getItem('dc.initials')||'',who=user.email||(user.user_metadata&&user.user_metadata.email)||'';
-      body=`<div class="aava"><b>${emo?esc(emo):PERSON}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
-        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!emo}" aria-label="No emoji, use the default picture">${PERSON}</button>${EMOJI.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}" aria-label="Use ${e}">${e}</button>`).join('')}</div>
+      body=`<div class="aava"><b>${pic(emo)||PERSON}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
+        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!avOf(emo)}" aria-label="No picture, use the default">${PERSON}</button>${AVATARS.map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${a.v===emo}" aria-label="${a.name}" title="${a.name}">${pic(a.v)}</button>`).join('')}</div>
         <p class="alab">Leaderboard initials</p><input class="aini" id="dcAcIni" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ini)}" aria-label="Leaderboard initials">
         <p>Your streaks, scores and unlocks are saved to your account and follow you to any device you sign in on.</p>
         <button class="abtn g" type="button" data-a="out">Sign out</button><button class="alink red" type="button" data-a="delete">Delete account</button>`}
@@ -234,7 +243,7 @@
 
   /* ---- the header button (homepage) ---- */
   // the header button's own style is added at load (not with the sheet), so the emoji is the same size before and after the sheet opens
-  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;font-size:22px;line-height:1;text-align:center}';document.head.appendChild(st)}
+  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;width:30px;height:30px;object-fit:contain}';document.head.appendChild(st)}
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
@@ -243,7 +252,7 @@
       if(window.DCMeMenu){b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');b.addEventListener('click',e=>{e.stopPropagation();DCMeMenu.toggle()});host.insertBefore(b,host.querySelector('.hhmenu'))}
       else{b.addEventListener('click',open);host.insertBefore(b,host.firstChild)}}
     const emo=real(user)&&LS.getItem('dc.emoji');
-    b.innerHTML=emo?`<span class="emo">${esc(emo)}</span>`:PERSON;
+    b.innerHTML=pic(emo,'emo')||PERSON;
     if(window.DCMeMenu){b.setAttribute('aria-label','Menu');b.title='Menu';b.insertAdjacentHTML('beforeend','<i class="medot" hidden></i>');DCMeMenu.paint()}
     else{b.setAttribute('aria-label',real(user)?'Your account':'Save your progress');b.title=real(user)?'Your account':'Save your progress'}
   }
@@ -257,6 +266,6 @@
   // all light enough for dark initials, and different players with the same initials usually differ
   const AVC=['#9deba8','#f2c14e','#ff8ad8','#c49bff','#7cc8ff','#ffa45c','#5fe0c8','#ff9b9e','#b8e986','#ffd36e','#8fb3ff','#e9a6ff'];
   const avColor=id=>{id=String(id||'');let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return AVC[(h>>>0)%AVC.length]};
-  window.DCAccount={open,signOut,user:()=>real(user)?user:null,color:()=>avColor(real(user)&&user.id),repaint:()=>paintBtn(),emojis:EMOJI,saveProfile,
+  window.DCAccount={open,signOut,user:()=>real(user)?user:null,color:()=>avColor(real(user)&&user.id),repaint:()=>paintBtn(),emojis:EMOJI,avatars:AVATARS,pic,avOf,saveProfile,
     provider:()=>{const u=real(user)&&user;if(!u)return '';const ids=(u.identities||[]).map(i=>i.provider);return ids.includes('google')?(ids.includes('email')?'Google and email link':'Google'):'Email link'}};
 })();

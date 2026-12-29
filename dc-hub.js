@@ -127,11 +127,12 @@
 .dchub .sw[aria-checked="true"]{background:#3fae55}
 .dchub .sw[aria-checked="true"]::after{transform:translateX(18px)}
 .dchub .ini{width:78px;height:40px;border-radius:9px;border:1px solid var(--h-line);background:var(--h-bg);color:var(--h-ink);font:800 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase}
-.dchub .emos{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 16px}
-.dchub .emos button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--h-bg)}
+.dchub .emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;padding:0 18px 16px}
+.dchub .emos button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--h-bg)}
+.dchub .emos button img{width:82%;height:82%;object-fit:contain;pointer-events:none}
 .dchub .emos button[aria-pressed="true"]{box-shadow:0 0 0 2px #9deba8}
-.dchub .emos button svg{width:18px;height:18px}
-.dchub .emos button.eini{background:var(--ac,var(--h-ink));color:#0d0d0d;font-size:12px;font-weight:800;letter-spacing:.02em}
+.dchub .emos button svg{width:26px;height:26px}
+.dchub .emos button.eini{background:var(--h-ink);color:var(--h-bg);font-size:16px;font-weight:800;letter-spacing:.02em}
 .dchub .saved{font-size:12.5px;color:#3fae55;min-width:44px}
 .dchub .guestbox{padding:18px;display:flex;align-items:center;gap:14px}
 .dchub .guestbox p{margin:0;flex:1;color:var(--h-muted);font-size:14px}
@@ -205,13 +206,13 @@
   /* ---- settings ---- */
   function settings(el){
     const w=who(),A=window.DCAccount,dark=isDark();
-    const emos=(A&&A.emojis)||[];
+    const avs=(A&&A.avatars)||[],cur=A&&A.avOf&&A.avOf(w.emo);
     const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
     el.innerHTML=`<h1>Account</h1>
       <p class="lbl pl">Preferences</p>
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-        ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" style="--ac:${window.DCAccount&&DCAccount.color?DCAccount.color():'#9deba8'}" aria-label="Your initials" aria-pressed="${!w.emo}">${w.ini?esc(w.ini):PERSON}</button>${emos.map(e=>`<button type="button" data-e="${e}" aria-pressed="${w.emo===e}">${e}</button>`).join('')}</div>`:''}
+        ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" aria-label="Your initials" aria-pressed="${!cur}">${w.ini?esc(w.ini):PERSON}</button>${avs.map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${w.emo===a.v}" aria-label="${a.name}" title="${a.name}"><img src="${a.src}" alt="" draggable="false"></button>`).join('')}</div>`:''}
       </div>
       <p class="lbl pl">Account</p>
       <div class="grp">${w.u?`
