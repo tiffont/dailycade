@@ -786,12 +786,12 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     const T=window.DCTokens,on=T&&T.on(),st=on&&T.state(),card=$m('meCard'),tok=$m('meTok');let h='';
     const chest=on&&T.hasChest();
     if(on&&st&&!st.guest){
-      // the daily chest gets its own card under the tokens: Open when it's waiting, Reopen for the latest one
+      // the daily chest gets its own card under the tokens: Open when it's waiting, View for the latest one
       if(chest){window.dcLastChest=undefined;window.dcLastChestP=null} // fetch the latest again once this one is opened
       const last=window.dcLastChest,DAY=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
       if(!chest&&last===undefined&&T.readouts&&!window.dcLastChestP)window.dcLastChestP=T.readouts().then(l=>{window.dcLastChest=(l&&l[0])||null;paint()},()=>{window.dcLastChest=null});
       const cc=chest?`<div class="mchest on"><canvas aria-hidden="true"></canvas><span class="mcht"><b>Your daily chest is ready.</b></span><button type="button" class="mchb go" data-a="chest">Open</button></div>`
-        :last?`<div class="mchest"><canvas aria-hidden="true"></canvas><span class="mcht"><b>Daily chest</b><small>${DAY(last.date)} · ${Number(last.tokens||0).toLocaleString('en-US')} tokens</small></span><button type="button" class="mchb" data-a="readout">Reopen</button></div>`:'';
+        :last?`<div class="mchest"><canvas aria-hidden="true"></canvas><span class="mcht"><b>Daily chest</b><small>${DAY(last.date)} · ${Number(last.tokens||0).toLocaleString('en-US')} tokens</small></span><button type="button" class="mchb" data-a="readout">View</button></div>`:'';
       tok.innerHTML=`<div class="mtcard"><div class="mct"><span class="mcl">Dailycade tokens</span></div><div class="mcb"><span class="cbob" aria-hidden="true">${COIN}<i></i></span><span class="mcn">${Number(st.balance||0).toLocaleString('en-US')}</span><button type="button" class="mmk" data-a="market">Store${ARROW}</button></div></div>`+cc;tok.hidden=false;
       {const cv=tok.querySelector('.mchest canvas');if(cv&&T.loadChest)T.loadChest().then(ok=>{if(ok&&window.DCChest&&DCChest.icon)DCChest.icon(cv,chest)})}}
     else if(on&&!w.u){ // guests: no tokens of their own, just the invitation, in the same currency card
