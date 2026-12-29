@@ -109,7 +109,7 @@
   #gamesm.mk{border:0;padding:0;color:var(--fg);background:var(--bg);border-radius:12px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   #gamesm.mk::backdrop{background:rgba(0,0,0,.65)}
   #gamesm.mk .shead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:16px 16px 10px 24px;background:var(--bg)}
-  #gamesm.mk .shead h2{flex:1;min-width:0;margin:0;font:400 1.15rem/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+  #gamesm.mk .shead h2{flex:1;min-width:0;margin:0;font:900 1.15rem/1.05 "Archivo","Archivo Black",system-ui,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
   #gamesm.mk .sbtn{flex:none;width:42.5px;height:42.5px;border:0;border-radius:50%;background:#1c1c1c;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
   #gamesm.mk .sbtn svg{width:22px;height:22px}
   #gamesm .ghm{flex:none;margin-right:12px;order:-1} /* home: same circle as the close button, left of the title */
