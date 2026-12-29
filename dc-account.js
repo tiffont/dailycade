@@ -28,7 +28,7 @@
   const PFP_FREE=['slice-apple','slice-donut','slice-cupcake'];
   const avOwned=a=>PFP_FREE.includes(a.id)||!(window.DCTokens&&DCTokens.on&&DCTokens.on())||DCTokens.owns('pfp-'+a.id);
   const mine=()=>AVATARS.filter(avOwned);
-  const STORE_TILE=`<a class="avcta" href="/market#pfp">More pictures in the Store<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
+  const STORE_TILE=`<a class="avcta" href="/market#pfp">More in the Store<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
   const pic=(v,cls)=>{const a=avOf(v);return a?`<img class="${cls||'dcav'}" src="${a.src}" alt="" draggable="false">`:''};
   const EMOJI=AVATARS.map(a=>a.v);
   const real=u=>!!(u&&!u.is_anonymous);
@@ -175,7 +175,7 @@
 .dcac .aava b svg{width:34px;height:34px;margin-top:15px}
 .dcac .aava b:has(img){display:grid;place-items:center}
 .dcac .aava div{min-width:0}.dcac .aava strong{display:block;font-size:15px}.dcac .aava span{display:block;color:var(--a-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcac .aemo{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dcac .aemo{display:grid;grid-template-columns:repeat(auto-fill,46px);justify-content:start;gap:8px}
 .dcac .aemo img,.dcac .aava img{width:84%;height:84%;object-fit:contain;pointer-events:none}
 .dcac .aemo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--a-soft);font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--a-muted)}
 .dcac .aemo button svg{width:22px;height:22px}
@@ -200,7 +200,7 @@
     else if(real(user)){title='Your account';
       const emo=LS.getItem('dc.emoji'),ini=LS.getItem('dc.initials')||'',who=user.email||(user.user_metadata&&user.user_metadata.email)||'';
       body=`<div class="aava"><b>${pic(emo)||PERSON}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
-        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!avOf(emo)}" aria-label="No picture, use the default">${PERSON}</button>${mine().map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${a.v===emo}" aria-label="${a.name}" title="${a.name}">${pic(a.v)}</button>`).join('')}</div>${mine().length<AVATARS.length?STORE_TILE:''}
+        <p class="alab">Profile image</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!avOf(emo)}" aria-label="No picture, use the default">${PERSON}</button>${mine().map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${a.v===emo}" aria-label="${a.name}" title="${a.name}">${pic(a.v)}</button>`).join('')}</div>${mine().length<AVATARS.length?STORE_TILE:''}
         <p class="alab">Leaderboard initials</p><input class="aini" id="dcAcIni" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ini)}" aria-label="Leaderboard initials">
         <p>Your streaks, scores and unlocks are saved to your account and follow you to any device you sign in on.</p>
         <button class="abtn g" type="button" data-a="out">Sign out</button><button class="alink red" type="button" data-a="delete">Delete account</button>`}
@@ -248,7 +248,7 @@
 
   /* ---- the header button (homepage) ---- */
   // the header button's own style is added at load (not with the sheet), so the emoji is the same size before and after the sheet opens
-  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;width:30px;height:30px;object-fit:contain}'+'.avcta{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:9px 14px;border-radius:999px;background:#0d0d0d;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none}.avcta svg{width:15px;height:15px}.dchub.dark .avcta,.dcac.dark .avcta{background:#f2f2f0;color:#0d0d0d}.dchub .avcta{margin:0 18px 16px}.avcta:hover{filter:brightness(1.15)}';document.head.appendChild(st)}
+  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;width:30px;height:30px;object-fit:contain}'+'.avcta{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:8px 14px;border-radius:999px;background:none;color:inherit;border:1.5px solid currentColor;font-size:13.5px;font-weight:700;text-decoration:none;opacity:.85}.avcta svg{width:15px;height:15px}.dchub .avcta{margin:0 18px 16px}.avcta:hover{opacity:1}';document.head.appendChild(st)}
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
