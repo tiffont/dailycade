@@ -93,6 +93,7 @@
   .dcch .zones{display:flex;gap:3px;margin:0 0 6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
   .dcch .zones span{border-top:2px solid var(--c);padding-top:4px;white-space:nowrap;overflow:visible;min-width:0}
   .dcch .zones span.me{color:#fff}
+  .dcch .zones span.pz{border-top-style:dashed}
   .dcch .al{margin-top:10px;border-radius:12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:4px 14px}
   .dcch .al .kv+.kv{border-top:1px solid rgba(255,255,255,.07)}
   .dcch .al .kv b{display:inline-flex;align-items:center;gap:6px}.dcch .al .kv b svg{width:18px;height:18px}
@@ -152,7 +153,7 @@
   function grid(a,b,d,nu,nv,col,out){for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const P=(u,v)=>[0,1,2].map(k=>a[k]+(b[k]-a[k])*u+(d[k]-a[k])*v);
       const u0=i/nu,u1=(i+1)/nu,v0=j/nv,v1=(j+1)/nv;out.push({p:[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],c:col((u0+u1)/2,(v0+v1)/2)})}}
   const band=x=>Math.abs(Math.abs(x)-.42)<.06; // the two gold bands, by x
-  function chestMesh(lid){const out=[],x=CW/2,z=CD/2,y0=-CH,y1=0,ix=x-WT,iz=z-WT,iy=y0+WT;
+  function chestMesh(lid,empty){const out=[],x=CW/2,z=CD/2,y0=-CH,y1=0,ix=x-WT,iz=z-WT,iy=y0+WT;
     const outer=(X)=>band(X)?G:V;
     // outside walls (counter-clockwise seen from outside)
     grid([-x,y0,z],[x,y0,z],[-x,y1,z],9,4,(u,v)=>{const X=-x+u*CW,Y=y0+v*CH;return Math.abs(X)<.1&&Y>-.24?G:outer(X)},out);        // front, with the lock plate
@@ -166,13 +167,17 @@
     if(lid<-.12){ // the inside (only once it can be seen)
       grid([ix,iy,iz],[-ix,iy,iz],[ix,y1,iz],6,2,()=>Vin,out);grid([-ix,iy,-iz],[ix,iy,-iz],[-ix,y1,-iz],6,2,()=>Vin,out);
       grid([ix,iy,-iz],[ix,iy,iz],[ix,y1,-iz],5,3,()=>Vin,out);grid([-ix,iy,iz],[-ix,iy,-iz],[-ix,y1,iz],5,3,()=>Vin,out);
+      if(empty){ // a pity chest (Dec 29): a bare floor with just a few tokens rattling around
+        grid([-ix,iy,-iz],[ix,iy,-iz],[-ix,iy,iz],6,4,()=>Vd,out);
+        for(const [cx0,cz0,rx,ry,k] of [[-.2,.12,1.45,.3,.1],[.12,-.08,1.5,-.9,.5],[.26,.16,1.4,1.2,.85]])out.push(...token(cx0,iy+.04,cz0,rx,ry,k))}
+      else{
       // a heap of gold: highest in the middle, a little above the rim
       const NU=10,NV=7,hy=(u,v)=>-.2+.27*Math.pow(Math.sin(Math.PI*u),.8)*Math.pow(Math.sin(Math.PI*v),.8);
       for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const P=(a,b)=>[-ix+2*ix*a,hy(a,b),iz-2*iz*b];const a0=i/NU,a1=(i+1)/NU,b0=j/NV,b1=(j+1)/NV;
         out.push({p:[P(a0,b0),P(a1,b0),P(a1,b1),P(a0,b1)],c:(i+j)%3===0?[255,214,110]:(i*7+j*3)%5===0?Gd:G})}
       // tokens resting on the heap, tipped at different angles
       for(const [cx0,cz0,rx,ry,k] of [[-.28,.1,.5,.4,.05],[.05,-.05,-.3,1.1,.35],[.3,.15,.9,-.6,.6],[-.05,.22,1.2,.2,.8],[.22,-.18,-.2,-1.3,.95]])
-        out.push(...token(cx0,hy(.5+cx0/(2*ix),.5-cz0/(2*iz))+.05,cz0,rx,ry,k))}
+        out.push(...token(cx0,hy(.5+cx0/(2*ix),.5-cz0/(2*iz))+.05,cz0,rx,ry,k))}}
     // the lid: built closed, hinge at the back top edge, then turned
     const L=[],lx=x+.01,lz=z+.01,ly0=0,ly1=LH;
     grid([-lx,ly0,lz],[lx,ly0,lz],[-lx,ly1,lz],9,2,(u,v)=>{const X=-lx+u*2*lx;return Math.abs(X)<.11?G:outer(X)},L); // front, lock hasp
@@ -200,9 +205,12 @@
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   // Dec 29: a chest for a day with no dailies played holds only a pity amount
   function noneLines(c,gifts,sum,COIN){
+    const P=c.players||1,rank=c.rank||P;
     return `<div class="rt">Results from ${esc(day(c))}</div>
-      <div class="ln"><p class="nop">No dailies played that day, so the chest was nearly empty. Here's a little something anyway.</p></div>
-      <div class="ln al">`+[['Pity tokens',c.pity||c.tokens,'pity'],...(gifts||[])].map(r=>`<div class="kv${r[2]?' '+r[2]:''}"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')
+      <div class="ln"><div class="kv"><span>Daily total</span><b>0 / ${fmt(c.maxTotal||(c.gamesTotal||4)*100)}</b></div><div class="bar"><i data-w="0"></i></div><small class="gd">0 of ${c.gamesTotal||4} dailies played</small></div>`
+      +(c.players?`<div class="ln"><div class="kv"><span>Your rank</span><b>${P>1?'Tied last':'#1'} of ${fmt(P)}</b></div></div>
+      <div class="ln">${dist(P,rank,null,{count:c.pityCount||1})}</div>`:'')
+      +`<div class="ln al">`+[['Pity tokens',c.pity||c.tokens,'pity'],...(gifts||[])].map(r=>`<div class="kv${r[2]?' '+r[2]:''}"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')
       +`<div class="kv miss"><span>Played today <small>Play any daily for +${fmt(c.baseOffer||10)} and a spot in the ranking</small></span><b>+0</b></div>`
       +`<div class="kv miss"><span>All dailies bonus <small>Play all ${c.gamesTotal||4} dailies for +${fmt(c.completeOffer||25)}</small></span><b>+0</b></div>`
       +`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum!=null?sum:c.tokens)}</b></div></div>`}
@@ -223,13 +231,17 @@
     return h}
   const reveal=ro=>{const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:220)))};
   // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
-  function dist(P,rank,T){const N=40;let myPct=(rank-.5)/P*100;if(T)myPct=Math.min(myPct,T[2]*.9); // the tier decides the zone (small days round oddly)
+  // pity (Dec 29): players who played nothing sit together in a gray Pity zone at the far right, below every ranked player
+  function dist(P,rank,T,pity){const N=40;let myPct=(rank-.5)/P*100;if(T)myPct=Math.min(myPct,T[2]*.9); // the tier decides the zone (small days round oddly)
+    const pz=pity?Math.min(40,Math.max(15,pity.count/P*100)):0,sc=(100-pz)/100,PC='rgba(150,150,150,.22)';
+    if(pity)myPct=100-pz/2;
     const me=Math.min(N-1,Math.floor(myPct/100*N)); // always 40 bars: the same chart however many played
-    const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(150,150,150,.38)'};
-    let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
-    const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Played',100,'rgba(150,150,150,.45)']];let prev=0,z='';
-    for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`}prev=s[1]}
-    return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
+    const col=i=>{const pc=(i+.5)/N*100;if(pc>100-pz)return PC;const t=TIERS.find(t=>pc<=t[2]*sc);return t?t[3]:'rgba(150,150,150,.38)'};
+    let bars='';for(let i=0;i<N;i++){const pc=(i+.5)/N*100,inP=pc>100-pz,hgt=inP?7:96-70*Math.pow(Math.min(1,i/((N-1)*sc||1)),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${i===me&&inP?'rgba(190,190,200,.9)':col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
+    const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Played',100,'rgba(150,150,150,.45)']].map(s=>[s[0],s[1]*sc,s[2]]);
+    if(pity)segs.push(['Pity',100,'rgba(150,150,150,.3)']);let prev=0,z='';
+    for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}${s[0]==='Pity'?' pz':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`}prev=s[1]}
+    return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${pity?'Pity zone':T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
       <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
   // past readouts: newest first, a chip per day
   // the latest readout again: the same page as right after the chest opened (title, amount and tier, readout, buttons)
@@ -273,7 +285,7 @@
     const draw=t=>{raf=requestAnimationFrame(draw);if(!window.DC3D)return;const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);
       lid+=(lidT-lid)*.18;const bob=opened?0:Math.sin((t-t0)/600)*.04;shakeYaw*=.86;
       cx.save();cx.translate(0,bob*r.height*.4);
-      DC3D.draw(cx,chestMesh(lid),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.3,lw:.6});cx.restore()};
+      DC3D.draw(cx,chestMesh(lid,!!(one&&one.none)),{w:r.width,h:r.height,yaw:-.55+Math.sin((t-t0)/2400)*.12+shakeYaw,pitch:.42,scale:1.25,dist:4,la:.3,lw:.6});cx.restore()};
     need3d().then(()=>{size();raf=requestAnimationFrame(draw)});addEventListener('resize',size);
     const close=()=>{less(el);el.classList.add('out');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);el.remove();o.onClose&&o.onClose()},300)};
     el.querySelector('.x').onclick=close;
@@ -292,7 +304,7 @@
     async function burst(){opened=true;
       el.querySelector('.flash').classList.add('go');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','open');lidT=-1.95;glow=true;
       try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}
-      fountain(Math.min(46,Math.max(18,sum)));
+      fountain(one&&one.none?Math.max(2,sum):Math.min(46,Math.max(18,sum)));
       // the total counts up over the chest
       const win=el.querySelector('.win'),n=win.querySelector('.n'),num=win.querySelector('.num');
       const sr=stage.getBoundingClientRect();win.style.top=(sr.top+sr.height*.06)+'px';
