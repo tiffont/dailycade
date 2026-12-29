@@ -54,6 +54,10 @@
   @keyframes dcchShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
   .dcch .coins{position:absolute;inset:0;z-index:6;pointer-events:none}
   .dcch .coins svg{position:absolute;left:0;top:0;width:34px;height:34px;will-change:transform}
+  .dcch .gd{display:block;margin-top:8px;font-size:12.5px;opacity:.6}
+  .dcch .kv.gold span,.dcch .kv.gold b{color:#f2c14e}
+  .dcch .kv.gold span::before{content:'★ ';}
+  .dcch .kv.miss{opacity:.55}.dcch .kv.miss small{display:block;font-size:12px;margin-top:2px;opacity:.85}
   .dcch .lock{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .dcch .lock svg{width:13px;height:13px}
 .dcch .gst{border-radius:12px;padding:14px 16px;background:rgba(242,193,78,.12);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35)}
@@ -194,11 +198,17 @@
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   function lines(c,gifts,sum,COIN){const T=tierOf(c),pct=c.maxTotal?Math.min(100,c.total/c.maxTotal*100):0,P=c.players||1,rank=c.rank||Math.max(1,Math.round((c.topPct||100)/100*P));
     let h=`<div class="rt">Results from ${esc(day(c))}</div>
-      <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
+      <div class="ln"><div class="kv"><span>Daily total</span><b>${fmt(Math.round(c.total*10)/10)} / ${fmt(c.maxTotal)}</b></div><div class="bar"><i data-w="${pct}"></i></div>${c.gamesTotal?`<small class="gd">${c.gamesDone||0} of ${c.gamesTotal} dailies played</small>`:''}</div>`;
     h+=`<div class="ln"><div class="kv"><span>Your rank</span><b>#${fmt(rank)} of ${fmt(P)}</b></div></div>
       <div class="ln">${dist(P,rank,T)}</div>`;
-    h+=`<div class="ln al">`+[['Finished every daily',c.base],T&&c.tierBonus?[T[1]+' bonus',c.tierBonus]:null,c.streakBonus?[c.streak+'-day streak',c.streakBonus]:null,...(gifts||[])]
-      .filter(Boolean).map(r=>`<div class="kv"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum!=null?sum:c.tokens)}</b></div></div>`;
+    // since Dec 29: everyone who plays is paid by rank; finishing every daily adds the All-dailies bonus (older chests: base was for finishing them all)
+    const newer=c.gamesTotal!=null,offer=c.completeOffer||25;
+    const rows=[[newer?'Played today':'Finished every daily',c.base],
+      newer&&c.complete?['All dailies bonus',c.completeBonus,'gold']:null,
+      T&&c.tierBonus?[T[1]+' bonus',c.tierBonus]:null,c.streakBonus?[c.streak+'-day streak',c.streakBonus]:null,...(gifts||[])];
+    h+=`<div class="ln al">`+rows.filter(Boolean).map(r=>`<div class="kv${r[2]?' '+r[2]:''}"><span>${esc(r[0])}</span><b>+${fmt(r[1])}</b></div>`).join('')
+      +(newer&&!c.complete?`<div class="kv miss"><span>All dailies bonus <small>Play all ${c.gamesTotal} dailies for +${fmt(offer)}</small></span><b>+0</b></div>`:'')
+      +`<div class="kv tot"><span>Total</span><b>${COIN}${fmt(sum!=null?sum:c.tokens)}</b></div></div>`;
     return h}
   const reveal=ro=>{const L=[...ro.querySelectorAll('.ln')];L.forEach((l,i)=>setTimeout(()=>{l.classList.add('on');const b=l.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';const d=l.querySelector('.dist');if(d)d.classList.add('on')},350+i*(still?0:220)))};
   // where you landed: every player as a bar, best on the left, coloured by tier; your bar is ringed
@@ -206,7 +216,7 @@
     const me=Math.min(N-1,Math.floor(myPct/100*N)); // always 40 bars: the same chart however many played
     const col=i=>{const pc=(i+.5)/N*100;const t=TIERS.find(t=>pc<=t[2]);return t?t[3]:'rgba(150,150,150,.38)'};
     let bars='';for(let i=0;i<N;i++){const hgt=96-70*Math.pow(i/(N-1||1),.8);bars+=`<i class="${i===me?'me':''}" style="--c:${col(i)};height:${hgt}%;transition-delay:${i*18}ms"></i>`}
-    const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Finished',100,'rgba(150,150,150,.45)']];let prev=0,z='';
+    const segs=[['Top 1%',1,'#f2c14e'],['Top 10%',10,'#ff8ad8'],['Top 25%',25,'#c49bff'],['Top 50%',50,'#7cc8ff'],['Played',100,'rgba(150,150,150,.45)']];let prev=0,z='';
     for(const s of segs){const w=s[1]-prev;if(w>0){const mine=myPct>prev&&myPct<=s[1];z+=`<span class="${mine?'me':''}" style="--c:${s[2]};flex:${w}">${mine||w>=25?s[0]:''}</span>`}prev=s[1]}
     return `<div class="kv" style="padding-bottom:0"><span>Among everyone</span><b>${T?T[1]:'Top '+Math.max(1,Math.round(myPct))+'%'}</b></div>
       <div class="dist" style="margin-top:28px">${bars}<span class="you" style="left:${(me+.5)/N*100}%">You</span></div><div class="zones">${z}</div>`}
@@ -219,7 +229,7 @@
     el.innerHTML=`<div class="tv"></div><button class="x" type="button" aria-label="Close">${X}</button><h2 class="pt">Daily Chest</h2>`+(c?
       `<div class="win on"><div class="num"><span>${COIN}</span><span class="n">${fmt(c.tokens)}</span></div><br>${T?`<span class="stamp on" style="color:${T[3]}">${T[1]}</span>`:'<span class="stamp on" style="color:#9deba8">Every daily done</span>'}</div>
        <div class="ro on">${lines(c,[],c.tokens,COIN)}<div class="ln bt"><button class="p" type="button" data-m>Go to store</button><button class="s" type="button" data-d>Done</button></div></div>`
-      :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Finish every daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
+      :`<div class="ro on" style="margin-top:calc(env(safe-area-inset-top,0px) + 78px)"><p class="none">No readouts yet. Play a daily challenge and tomorrow morning your first chest shows how you did.</p><div class="ln bt"><button class="s" type="button" data-d>Done</button></div></div>`);
     const bd=document.createElement('div');bd.className='dcchbd';document.body.appendChild(bd); // the dimmed page behind the modal (desktop)
     const desk=matchMedia('(min-width:601px)').matches,fr=desk?document.createElement('div'):null;
     if(fr){fr.className='dcchf';fr.appendChild(el);el.setAttribute('data-morein','');document.body.appendChild(fr)}else document.body.appendChild(el);

@@ -196,7 +196,7 @@
     const fill=list=>{const box=el.querySelector('#hRo');if(!box)return;const c=list[0];
       const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
       box.innerHTML=`<p class="lbl">Daily Chest</p><button type="button" class="ro1"${c?'':' disabled'}>${c?`<canvas class="rochest" aria-hidden="true"></canvas><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(new Date(c.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${c.tier&&TN[c.tier]?' · '+TN[c.tier]:''}</small></span><span class="cta soft">Open${CHEV}</span>`
-        :`<span class="rot"><b>No readout yet</b><small>Finish every daily challenge to get a chest tomorrow morning</small></span>`}</button>`;
+        :`<span class="rot"><b>No readout yet</b><small>Play a daily challenge to get a chest tomorrow morning</small></span>`}</button>`;
       const b=box.querySelector('.ro1');if(c)b.onclick=()=>{dlg.close();T.openReadouts()};
       const ic=box.querySelector('.rochest');if(ic&&T.loadChest)T.loadChest().then(ok=>{if(ok&&window.DCChest.icon)DCChest.icon(ic)})};
     if(el.querySelector('#hRo')&&T&&T.readouts){if(roCache)fill(roCache);else{(roReq=roReq||T.readouts()).then(l=>{roCache=l;fill(l)})}}

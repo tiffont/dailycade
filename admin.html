@@ -963,13 +963,13 @@ async function loadTk(){if(!window.DCSB)return;const sb=DCSB,sc=TK_SCOPE();
   $('tkGames').innerHTML='<span class="hint" style="margin:0 6px 0 0">Dailies that count:</span>'+TK_GAMES.map(g=>`<label><input type="checkbox" data-g="${g}" ${games.includes(g)?'checked':''}> ${GAMES[g]?GAMES[g].name:g}</label>`).join('');
   const tiers=(tkS.tiers||[]).slice().sort((a,b)=>a.top-b.top);while(tiers.length<4)tiers.push({top:'',bonus:''});
   const f=(id,l,v)=>`<label>${l}<input type="number" min="0" step="1" id="${id}" value="${tkEsc(v)}"></label>`;
-  $('tkForm').innerHTML=f('tkBase','Finished every daily',tkS.base??20)+tiers.map((t,i)=>f('tkT'+i,'Tier '+(i+1)+': top %',t.top)+f('tkB'+i,'Tier '+(i+1)+': bonus',t.bonus)).join('')
+  $('tkForm').innerHTML=f('tkBase','Played today (any daily)',tkS.base??10)+f('tkCB','All dailies bonus',tkS.completeBonus??25)+tiers.map((t,i)=>f('tkT'+i,'Tier '+(i+1)+': top %',t.top)+f('tkB'+i,'Tier '+(i+1)+': bonus',t.bonus)).join('')
     +f('tkSF','Streak bonus from day',tkS.streakFrom??3)+f('tkSB','Streak bonus a day',tkS.streakBonus??5)+f('tkWP','Welcome: tokens per daily played',tkS.welcomePer??5)+f('tkWC','Welcome: most',tkS.welcomeCap??300);
   $('tkSave').onclick=async()=>{const v=id=>{const x=$(id).value.trim();return x===''?null:Math.max(0,Math.round(+x))};
     const t=[0,1,2,3].map(i=>({top:v('tkT'+i),bonus:v('tkB'+i)})).filter(t=>t.top&&t.top<=100&&t.bonus!=null);
     const g=[...document.querySelectorAll('#tkGames input:checked')].map(i=>i.dataset.g);
     if(!g.length){$('tkSaveMsg').textContent='Pick at least one daily.';return}
-    const data=Object.assign({},tkS,{games:g,base:v('tkBase')??20,tiers:t,streakFrom:v('tkSF')??3,streakBonus:v('tkSB')??0,welcomePer:v('tkWP')??0,welcomeCap:v('tkWC')??0});
+    const data=Object.assign({},tkS,{games:g,base:v('tkBase')??10,completeBonus:v('tkCB')??0,tiers:t,streakFrom:v('tkSF')??3,streakBonus:v('tkSB')??0,welcomePer:v('tkWP')??0,welcomeCap:v('tkWC')??0});
     const r=await sb.from('token_settings').update({data,updated_at:new Date().toISOString()}).eq('scope',sc);
     $('tkSaveMsg').textContent=r.error?"Couldn't save: "+r.error.message:'Saved. Applies from the next nightly run.';if(!r.error)tkS=data};
   // nightly runs
