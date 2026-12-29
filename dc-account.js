@@ -24,6 +24,11 @@
     ['dropface-eyeball','Eyeball'],['dropface-cookie','Cookie'],['dropface-blackhole','Black hole'],['frames-disco','Disco ball'],['frames-lava','Lava ball'],['frames-melon','Watermelon ball'],
     ['frames-planet','Planet ball'],['dailycade-chest','Chest'],['dailycade-chest-open','Open chest']].map(([id,name])=>({v:'av:'+id,id,name,src:'/avatars/'+id+'.png'}));
   const avOf=v=>v&&AVATARS.find(a=>a.v===v)||null;
+  // Dec 29: apple, donut and cupcake are free; the rest are bought in the Store (item 'pfp-<id>'); while tokens are off, every picture is free
+  const PFP_FREE=['slice-apple','slice-donut','slice-cupcake'];
+  const avOwned=a=>PFP_FREE.includes(a.id)||!(window.DCTokens&&DCTokens.on&&DCTokens.on())||DCTokens.owns('pfp-'+a.id);
+  const mine=()=>AVATARS.filter(avOwned);
+  const STORE_TILE=`<a class="avcta" href="/market#pfp">More pictures in the Store<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
   const pic=(v,cls)=>{const a=avOf(v);return a?`<img class="${cls||'dcav'}" src="${a.src}" alt="" draggable="false">`:''};
   const EMOJI=AVATARS.map(a=>a.v);
   const real=u=>!!(u&&!u.is_anonymous);
@@ -195,7 +200,7 @@
     else if(real(user)){title='Your account';
       const emo=LS.getItem('dc.emoji'),ini=LS.getItem('dc.initials')||'',who=user.email||(user.user_metadata&&user.user_metadata.email)||'';
       body=`<div class="aava"><b>${pic(emo)||PERSON}</b><div><strong>${ini?esc(ini):'Player'}</strong><span>${who?'Signed in as '+esc(who):'Signed in'}</span></div></div>
-        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!avOf(emo)}" aria-label="No picture, use the default">${PERSON}</button>${AVATARS.map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${a.v===emo}" aria-label="${a.name}" title="${a.name}">${pic(a.v)}</button>`).join('')}</div>
+        <p class="alab">Your picture</p><div class="aemo"><button type="button" data-e="-" aria-pressed="${!avOf(emo)}" aria-label="No picture, use the default">${PERSON}</button>${mine().map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${a.v===emo}" aria-label="${a.name}" title="${a.name}">${pic(a.v)}</button>`).join('')}</div>${mine().length<AVATARS.length?STORE_TILE:''}
         <p class="alab">Leaderboard initials</p><input class="aini" id="dcAcIni" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ini)}" aria-label="Leaderboard initials">
         <p>Your streaks, scores and unlocks are saved to your account and follow you to any device you sign in on.</p>
         <button class="abtn g" type="button" data-a="out">Sign out</button><button class="alink red" type="button" data-a="delete">Delete account</button>`}
@@ -243,7 +248,7 @@
 
   /* ---- the header button (homepage) ---- */
   // the header button's own style is added at load (not with the sheet), so the emoji is the same size before and after the sheet opens
-  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;width:30px;height:30px;object-fit:contain}';document.head.appendChild(st)}
+  {const st=document.createElement('style');st.textContent='#dcAcctBtn .emo{display:block;width:30px;height:30px;object-fit:contain}'+'.avcta{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:9px 14px;border-radius:999px;background:#0d0d0d;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none}.avcta svg{width:15px;height:15px}.dchub.dark .avcta,.dcac.dark .avcta{background:#f2f2f0;color:#0d0d0d}.dchub .avcta{margin:0 18px 16px}.avcta:hover{filter:brightness(1.15)}';document.head.appendChild(st)}
   function paintBtn(){
     const host=document.querySelector('.nav .hicons');if(!host)return;
     let b=document.getElementById('dcAcctBtn');
@@ -266,6 +271,6 @@
   // all light enough for dark initials, and different players with the same initials usually differ
   const AVC=['#9deba8','#f2c14e','#ff8ad8','#c49bff','#7cc8ff','#ffa45c','#5fe0c8','#ff9b9e','#b8e986','#ffd36e','#8fb3ff','#e9a6ff'];
   const avColor=id=>{id=String(id||'');let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return AVC[(h>>>0)%AVC.length]};
-  window.DCAccount={open,signOut,user:()=>real(user)?user:null,color:()=>avColor(real(user)&&user.id),repaint:()=>paintBtn(),emojis:EMOJI,avatars:AVATARS,pic,avOf,saveProfile,
+  window.DCAccount={open,signOut,user:()=>real(user)?user:null,color:()=>avColor(real(user)&&user.id),repaint:()=>paintBtn(),emojis:EMOJI,avatars:AVATARS,pic,avOf,mine,storeTile:STORE_TILE,saveProfile,
     provider:()=>{const u=real(user)&&user;if(!u)return '';const ids=(u.identities||[]).map(i=>i.provider);return ids.includes('google')?(ids.includes('email')?'Google and email link':'Google'):'Email link'}};
 })();

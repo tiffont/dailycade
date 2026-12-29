@@ -178,11 +178,12 @@ dialog .crt i{opacity:.04}
 .sheet .mini .it{flex:none;width:130px}
 .sheet .mini .it canvas{height:90px}
 .sbody{flex:1;overflow:auto;padding-bottom:12px}
+.cat img.pfpi{object-fit:contain;padding:6px;box-sizing:border-box}
 </style></head><body>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
 <script src="dc-crt.js"></script>
-<script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=2"></script>
+<script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=2"></script><script src="slice-objects.js"></script><script src="dc-chest.js?v=40"></script>
 <script src="dc-more.js"></script><script src="dc-switch.js?v=4"></script>
 <div class="app">
   <div class="crt" aria-hidden="true"><i></i></div>
@@ -344,13 +345,13 @@ const MERCH=[
   {id:'merch-tee-black',name:'Black tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, a curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-tee-white',name:'White tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([236,236,232]),la:.6},spin:'merch'}];
-const GAMES={merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
-const GCOL={merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
-const TAG={spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.'};
+const GAMES={pfp:'Pictures',merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
+const GCOL={pfp:'#ffd36e',merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
+const TAG={pfp:'Profile pictures made from the games. Shown in your menu.',spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.'};
 const NEW_GAMES=['trace','spiral','frames','rings'];
 let hidden=[];try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'[]'),l=JSON.parse(localStorage.getItem('dc.live')||'[]');hidden=h.concat(NEW_GAMES.filter(g=>!l.includes(g)&&!h.includes(g)))}catch(e){hidden=NEW_GAMES}
 if(window.DC_STAGING)hidden=[];
-const ORDER=['spiral','slice','dropface','trace','frames','rings','gambit'].filter(g=>!hidden.includes(g));
+const ORDER=['pfp','spiral','slice','dropface','trace','frames','rings','gambit'].filter(g=>!hidden.includes(g));
 let st=null,cat=(location.hash.slice(1)||'').toLowerCase(),open=null,confirmId='',busy=false,msg='',err=false,fi=0;
 if(cat&&!ORDER.includes(cat))cat='';
 // Frames' bowling balls (the game draws the real ones; these are the Store's likenesses)
@@ -373,7 +374,26 @@ let FB=null;const FBALL=()=>FB||(FB={
   feast:{m:D.bowling((i,j)=>hash(i,j,4)>.8?[255,214,140]:(i+j)%4<2?[214,130,52]:[180,98,40]),la:.35},
   cosmic:{m:D.bowling((i,j)=>hash(i,j,1)>.9?[255,255,255]:(i*2+j)%7<3?[150,110,235]:[40,30,90])},
   rose:{m:D.bowling((i,j)=>(i>5&&i<11&&j%6<3)?[242,193,78]:[226,236,240]),la:.35}});
+// profile pictures (Dec 29): 3 free, the rest in the Store; each is drawn from the 3D model its picture was made from
+const PFP_FREE=[['slice-apple','Apple'],['slice-donut','Donut'],['slice-cupcake','Cupcake']];
+const hexc=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const PFPM={};
+function pfpMesh(src){if(PFPM[src])return PFPM[src];const [g,id]=[src.slice(0,src.indexOf('-')),src.slice(src.indexOf('-')+1)];let r=null;
+  try{if(g==='slice'&&window.SLICE_LIB){const L=SLICE_LIB,m=L.OBJECTS[id],M=typeof m==='function'?m():m,col=hexc(L.OBJ_COLOR[id]||'#cccccc');
+      r={m:M.F.map(f=>({p:f.idx.slice().reverse().map(i=>{const v=M.V[i];return [v[0]*.62,-v[1]*.62,v[2]*.62]}),c:f.col?hexc(f.col):col})),la:.4}}
+    else if(g==='dropface')r=DBALL()[id]||null;
+    else if(g==='frames'){if(!FBX)return {m:D.sphere(()=>[120,120,120],.55)};r=FB[id]||null}
+    else if(g==='dailycade'&&window.DCChest&&DCChest.mesh){const mm=DCChest.mesh(id==='chest'?0:-1.75);r={m:mm.map(f=>({...f,p:f.p.map(([x,y,z])=>[x*.5,(y+.3)*.5,z*.5])})),la:.2}}}catch(e){}
+  if(!r)return {m:D.sphere(()=>[120,120,120],.55)};
+  if(g==='slice'||g==='dailycade'){ // centre it and size it like the balls, so every picture fills its tile the same
+    let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const f of r.m)for(const v of f.p)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k])}
+    const c=lo.map((x,k)=>(x+hi[k])/2),e=Math.max(...hi.map((x,k)=>x-lo[k]))/2||1,k2=(g==='dailycade'?.62:.66)/e;
+    r={...r,m:r.m.map(f=>({...f,p:f.p.map(v=>v.map((x,k)=>(x-c[k])*k2))}))}}
+  return PFPM[src]=r}
 const itemsOf=g=>{
+  if(g==='pfp'){const real=((st&&st.items)||[]).filter(i=>i.game==='pfp');
+    return [...PFP_FREE.map(([id,name])=>({id:'pfp-'+id,game:'pfp',name,blurb:'A free picture. Always yours.',rarity:'common',price:0,free:true,mesh:pfpMesh(id),spin:'pfp',data:{avatar:'av:'+id}})),
+      ...real.map(it=>({...it,mesh:pfpMesh((it.data||{}).src||''),spin:'pfp',real:true}))]}
   if(g==='spiral'){const real=((st&&st.items)||[]).filter(i=>i.game==='spiral');
     const list=[{id:'spiral-ball-classic',game:'spiral',name:'Classic ball',blurb:'The Spiral ball. Always yours.',rarity:'common',price:0,free:true,mesh:BALL.classic,spin:'ball'}];
     if(real.length)for(const it of real)list.push({...it,mesh:BALL[(it.data||{}).ball]||BALL.classic,spin:'ball',real:true});
@@ -389,7 +409,7 @@ const itemsOf=g=>{
   if(g==='merch')return MERCH.map(i=>({...i,game:'merch',soon:true}));
   return (PH[g]||[]).map(i=>({...i,game:g,soon:true}))};
 const all=()=>ORDER.flatMap(itemsOf);
-const owned=id=>id==='spiral-ball-classic'||id==='frames-ball-mint'||id==='dropface-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
+const owned=id=>PFP_FREE.some(f=>id==='pfp-'+f[0])||id==='spiral-ball-classic'||id==='frames-ball-mint'||id==='dropface-ball-classic'||!!(st&&!st.guest&&(st.owned||[]).includes(id));
 const on=()=>!!(st&&st.on);
 // featured: the real items you don't own yet (priciest first), then the best examples
 const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x,y)=>y.price-x.price),soon=a.filter(i=>i.soon&&(i.rarity==='epic'||i.rarity==='legendary'));const rest=a.filter(i=>!real.includes(i)&&!soon.includes(i)),seen=new Set(),out=[];
@@ -399,7 +419,7 @@ const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x
 const shelf=()=>{const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
 /* ---- drawing ---- */
 const views=new Map();let yaw=0,drag=null;
-const pose=it=>({ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
+const pose=it=>({pfp:{tilt:0,pitch:.32,dist:3.4,scale:1.05},ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
 function paint(cv,it,t,k,spinYaw){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const cx=cv.getContext('2d');cx.clearRect(0,0,w,h);
   const M=it.mesh,mesh=M.frames?M.frames[Math.floor(t/70)%M.frames.length]:M.m,p=pose(it);
@@ -423,13 +443,13 @@ function paintFeat(){const F=featured();if(!F.length)return;fi=fi%F.length;const
   $('feat').onclick=()=>openItem(f);$('fDots').innerHTML=F.map((_,i)=>`<i class="${i===fi?'on':''}"></i>`).join('')}
 function paintCats(){const box=$('cats');box.innerHTML='';
   for(const g of ORDER){const b=document.createElement('button');b.type='button';b.className='cat';b.style.setProperty('--c',GCOL[g]);b.setAttribute('aria-pressed',String(cat===g));
-    const n=itemsOf(g).length;b.innerHTML=`<img src="/handheld-${g}.webp" alt=""><b>${GAMES[g]}</b><small>${n} item${n===1?'':'s'}</small>`;
+    const n=itemsOf(g).length;b.innerHTML=`<img src="${g==='pfp'?'/avatars/slice-crown.png':'/handheld-'+g+'.webp'}" alt=""${g==='pfp'?' class="pfpi"':''}><b>${GAMES[g]}</b><small>${n} item${n===1?'':'s'}</small>`;
     b.onclick=()=>openCat(g,true);box.append(b)}}
 function paintShelf(){[...views.keys()].forEach(cv=>{if(!cv.closest('#sheet')&&!cv.closest('#merch'))views.delete(cv)});
   const box=$('items');box.innerHTML='';for(const it of shelf())box.append(tile(it,true))}
 function paintCat(){if(!cat)return;const g=cat,n=itemsOf(g).length;[...views.keys()].forEach(cv=>{if(cv.closest('#cpage'))views.delete(cv)});
   $('cpage').style.setProperty('--c',GCOL[g]);$('cTitle').textContent=GAMES[g];$('cName').textContent=GAMES[g];$('cBlurb').textContent=TAG[g]||'';
-  $('cCount').textContent=n+' item'+(n===1?'':'s');$('cImg').src='/handheld-'+g+'.webp';
+  $('cCount').textContent=n+' item'+(n===1?'':'s');$('cImg').src=g==='pfp'?'/avatars/slice-crown.png':'/handheld-'+g+'.webp';
   const box=$('cItems');box.innerHTML='';for(const it of itemsOf(g))box.append(tile(it,false))}
 function openCat(g,push){cat=g;paintCat();paintCats();const c=$('cpage');c.hidden=false;$('cScroll').scrollTop=0;requestAnimationFrame(()=>c.classList.add('on'));
   if(push)history.pushState({cat:g},'','#'+g);setTimeout(()=>$('cBack').focus({preventScroll:true}),50)}
@@ -457,16 +477,16 @@ function paintItem(){const it=open;if(!it)return;paintTop();
   else if(confirmId===it.id){b.className='btn ask';b.textContent='Buy for '+fmt(it.price)+'?'}
   else b.textContent='Buy';
   $('sMsg').textContent=msg;$('sMsg').className='msg'+(err?' err':'');
-  $('sMoreT').textContent='More from '+GAMES[it.game];[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)});
+  $('sMoreT').textContent=it.game==='pfp'?'More pictures':'More from '+GAMES[it.game];[...views.keys()].forEach(cv=>{if(cv.closest('#sheet'))views.delete(cv)});
   const m=$('sMore');m.innerHTML='';for(const x of itemsOf(it.game))if(x.id!==it.id)m.append(tile(x,false))}
 
 /* ---- the wow moment after buying: the item bursts in, spins up, gets stamped UNLOCKED, and can be put to use right away ---- */
 const RCOL={common:'#9deba8',rare:'#7cc8ff',epic:'#c49bff',legendary:'#f2c14e'};
-const EQUIP={spiral:b=>localStorage.setItem('spiral1.ball',b),frames:b=>localStorage.setItem('frames1.ball',b),dropface:b=>localStorage.setItem('dropface.ball',b)};
+const EQUIP={pfp:v=>{localStorage.setItem('dc.emoji',v);try{window.DCAccount&&DCAccount.saveProfile&&DCAccount.saveProfile();DCAccount.repaint&&DCAccount.repaint()}catch(e){}},spiral:b=>localStorage.setItem('spiral1.ball',b),frames:b=>localStorage.setItem('frames1.ball',b),dropface:b=>localStorage.setItem('dropface.ball',b)};
 function chime(){try{const A=window.__dcAC||(window.__dcAC=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
   [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.5);o.connect(g);g.connect(A.destination);o.start(t+i*.09);o.stop(t+i*.09+.55)})}catch(e){}}
 function celebrate(it){const col=RCOL[it.rarity]||RCOL.common,el=document.createElement('div');el.className='unl';el.style.setProperty('--uc',col);el.setAttribute('role','dialog');el.setAttribute('aria-label',it.name+' unlocked');
-  const eq=EQUIP[it.game]&&it.data&&it.data.ball;
+  const eq=EQUIP[it.game]&&it.data&&(it.data.ball||it.data.avatar);
   el.innerHTML='<div class="rays"></div><canvas class="fx"></canvas><canvas class="ucv"></canvas><div class="ust">Unlocked</div><h3>'+esc(it.name)+'</h3><p>'+(it.rarity?it.rarity[0].toUpperCase()+it.rarity.slice(1)+' · ':'')+GAMES[it.game]+'</p>'
     +'<div class="ubt">'+(eq?'<button class="p" type="button" data-use>Use it now</button>':'')+'<button class="'+(eq?'s':'p')+'" type="button" data-done>Keep shopping</button></div>';
   document.querySelector('.app').appendChild(el);chime();try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
@@ -482,7 +502,7 @@ function celebrate(it){const col=RCOL[it.rarity]||RCOL.common,el=document.create
     paint(cv,it,now,1.15,spin)};requestAnimationFrame(frame);
   const close=()=>{el.classList.add('out');setTimeout(()=>{run=false;el.remove()},300)};
   el.querySelector('[data-done]').onclick=close;
-  const u=el.querySelector('[data-use]');if(u)u.onclick=()=>{try{EQUIP[it.game](it.data.ball)}catch(e){}msg='In use in '+GAMES[it.game]+'.';err=false;render();u.textContent='In use ✓';setTimeout(close,550)};
+  const u=el.querySelector('[data-use]');if(u)u.onclick=()=>{try{EQUIP[it.game](it.data.ball||it.data.avatar)}catch(e){}msg=it.game==='pfp'?'Your new picture.':'In use in '+GAMES[it.game]+'.';err=false;render();u.textContent='In use ✓';setTimeout(close,550)};
   setTimeout(()=>{const b=el.querySelector('[data-use],[data-done]');b&&b.focus({preventScroll:true})},1100)}
 $('sBack').onclick=closeItem;
 $('gJoinCoin').innerHTML=COIN;$('gJoinBtn').innerHTML=PERSON+'Sign in or create account';$('gJoinBtn').onclick=()=>{window.DCAccount&&DCAccount.open()};
@@ -493,7 +513,7 @@ $('sBtn').onclick=async()=>{const it=open;if(!it||it.soon||owned(it.id)||busy)re
   if(confirmId!==it.id){confirmId=it.id;msg='';paintItem();return}
   busy=true;$('sBtn').textContent='Buying…';
   try{const {data,error}=await DCSB.rpc('buy_item',{p_scope:window.DC_STAGING?'staging':'live',p_item:it.id});if(error)throw error;
-    st={...st,balance:data.balance,owned:[...(st.owned||[]),data.item]};msg="It's yours. Pick it in "+GAMES[it.game]+'.';err=false;window.DCTokens&&DCTokens.refresh();celebrate(it)}
+    st={...st,balance:data.balance,owned:[...(st.owned||[]),data.item]};msg=it.game==='pfp'?"It's yours. Pick it in Settings.":"It's yours. Pick it in "+GAMES[it.game]+'.';err=false;window.DCTokens&&DCTokens.refresh();celebrate(it)}
   catch(e){msg=(e&&e.message)||'Something went wrong. Try again.';err=true}
   busy=false;confirmId='';render()};
 const cv=$('sCv');cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw};cv.setPointerCapture(e.pointerId)});

@@ -206,13 +206,13 @@
   /* ---- settings ---- */
   function settings(el){
     const w=who(),A=window.DCAccount,dark=isDark();
-    const avs=(A&&A.avatars)||[],cur=A&&A.avOf&&A.avOf(w.emo);
+    const avs=(A&&(A.mine?A.mine():A.avatars))||[],more=A&&A.avatars&&avs.length<A.avatars.length,cur=A&&A.avOf&&A.avOf(w.emo);
     const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
     el.innerHTML=`<h1>Account</h1>
       <p class="lbl pl">Preferences</p>
       <div class="grp">
         <div class="row"><div class="rt"><b>Leaderboard initials</b><small>Your 3 letters on game leaderboards.</small></div><span class="saved" id="hIniOk"></span><input class="ini" id="hIni" maxlength="3" value="${esc(w.ini)}" aria-label="Leaderboard initials" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-        ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" aria-label="Your initials" aria-pressed="${!cur}">${w.ini?esc(w.ini):PERSON}</button>${avs.map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${w.emo===a.v}" aria-label="${a.name}" title="${a.name}"><img src="${a.src}" alt="" draggable="false"></button>`).join('')}</div>`:''}
+        ${w.u?`<div class="row"><div class="rt"><b>Picture</b><small>Shown in your menu.</small></div></div><div class="emos" role="group" aria-label="Your picture"><button type="button" data-e="-" class="${w.ini?'eini':''}" id="hEIni" aria-label="Your initials" aria-pressed="${!cur}">${w.ini?esc(w.ini):PERSON}</button>${avs.map(a=>`<button type="button" data-e="${a.v}" aria-pressed="${w.emo===a.v}" aria-label="${a.name}" title="${a.name}"><img src="${a.src}" alt="" draggable="false"></button>`).join('')}</div>${more?A.storeTile:''}`:''}
       </div>
       <p class="lbl pl">Account</p>
       <div class="grp">${w.u?`
