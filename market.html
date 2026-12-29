@@ -182,7 +182,7 @@ dialog .crt i{opacity:.04}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
 <script src="dc-crt.js"></script>
-<script src="dc-mini3d.js"></script>
+<script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=1"></script>
 <script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script>
 <div class="app">
   <div class="crt" aria-hidden="true"><i></i></div>
@@ -360,7 +360,7 @@ if(typeof ORDER==='undefined'||true)fetch('/frames-balls.json').then(r=>r.ok?r.j
   FB=F;FBX=true;try{render()}catch(e){}}).catch(()=>{});
 let FBX=false;
 // Dropface's balls (flat in the game; round here, in the same colours)
-let DB=null;const DBALL=()=>DB||(DB={
+let DB=null;const DBALL=()=>DB||(window.DCDFBalls&&(DB=DCDFBalls.meshes()))||(DB={ // the shared models (dc-dfballs.js); these are a fallback
   classic:{m:D.sphere(()=>[157,235,168],.55)},
   pinball:{m:D.sphere((i,j,n)=>{const t=i/n;return t<.25?[250,252,255]:t<.6?[200,208,216]:[110,118,128]},.55),la:.25},
   cookie:{m:D.sphere((i,j)=>hash(i,j,6)>.82?[74,42,20]:[217,163,95],.55),la:.3},

@@ -858,7 +858,7 @@ html,body{touch-action:manipulation}
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
-<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=5"></script>
+<script src="dc-more.js"></script><script src="dc-switch.js?v=3"></script><script src="dc-customize.js?v=5"></script><script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=1"></script>
 <script src="dc-react.js"></script>
 <script>
 /* play stats: count visits that came from a Challenge a friend link */
@@ -1022,17 +1022,14 @@ const BINCOLOR={bomb:['--red',.4],x10:['--violet',.35],split:['--sky',.35],porta
 /* ---- ball looks from the Store (Dec 28): picked in Customize; the split's second ball and the bonus gold stay as they are ---- */
 const DF_BALLS={
   classic:{name:'Classic',sub:'The Dropface ball',free:true,glow:null},
-  pinball:{name:'Pinball',sub:'Shiny steel',glow:'#c9d2dc',paint(c,x,y,r){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#d7dde4');g.addColorStop(1,'#6d7681');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}},
-  cookie:{name:'Cookie',sub:'Chocolate chips included',glow:'#d9a35f',paint(c,x,y,r){c.fillStyle='#d9a35f';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#4a2a14';
-    for(const [a,d,s] of [[.3,.45,.2],[2.1,.5,.18],[4,.4,.22],[5.2,.6,.15],[1.2,.1,.17]]){c.beginPath();c.arc(x+Math.cos(a)*d*r,y+Math.sin(a)*d*r,s*r,0,7);c.fill()}}},
-  eyeball:{name:'Eyeball',sub:'It\'s watching where it lands',glow:'#f4f4f2',paint(c,x,y,r,b){c.fillStyle='#f6f4ef';c.beginPath();c.arc(x,y,r,0,7);c.fill();
-    const t=b&&b.trail&&b.trail.length?b.trail[b.trail.length-1]:null;let dx=0,dy=.5;if(t){const vx=x-t.x,vy=y-t.y,l=Math.hypot(vx,vy);if(l>.01){dx=vx/l;dy=vy/l}} // it looks where it's going
-    c.fillStyle='#3d8bd6';c.beginPath();c.arc(x+dx*r*.38,y+dy*r*.38,r*.48,0,7);c.fill();c.fillStyle='#0b0b0b';c.beginPath();c.arc(x+dx*r*.45,y+dy*r*.45,r*.22,0,7);c.fill()}},
-  bubble:{name:'Bubble',sub:'Wobbly and see-through',glow:'#bfe6ff',paint(c,x,y,r){c.fillStyle='rgba(190,230,255,.18)';c.beginPath();c.arc(x,y,r,0,7);c.fill();
-    c.strokeStyle='rgba(220,240,255,.9)';c.lineWidth=Math.max(1,r*.14);c.beginPath();c.arc(x,y,r*.92,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(x-r*.35,y-r*.38,r*.22,r*.12,-.7,0,7);c.fill()}},
-  blackhole:{name:'Black hole',sub:'A swirl of light round a dark core',glow:'#b48cff',paint(c,x,y,r){const t=performance.now()/600;c.lineWidth=Math.max(1,r*.18);
-    for(let k=0;k<3;k++){c.strokeStyle=['#ffb347','#c49bff','#ff8ad8'][k];c.beginPath();c.arc(x,y,r*(.95-k*.08),t+k*2.1,t+k*2.1+2.4);c.stroke()}
-    c.fillStyle='#050308';c.beginPath();c.arc(x,y,r*.55,0,7);c.fill()}}};
+  pinball:{name:'Pinball',sub:'Shiny steel',glow:'#c9d2dc'},
+  cookie:{name:'Cookie',sub:'Chocolate chips included',glow:'#d9a35f'},
+  eyeball:{name:'Eyeball',sub:'It\'s watching where it lands',glow:'#f4f4f2'},
+  bubble:{name:'Bubble',sub:'Wobbly and see-through',glow:'#bfe6ff'},
+  blackhole:{name:'Black hole',sub:'A swirl of light round a dark core',glow:'#b48cff'}};
+// each look is the Store's 3D ball, pre-rendered as a few frames of rotation; it rolls as it falls
+for(const id in DF_BALLS)if(id!=='classic')DF_BALLS[id].paint=function(c,x,y,r,b){const fr=window.DCDFBalls&&DCDFBalls.sprites(id);if(!fr){c.beginPath();c.arc(x,y,r,0,7);c.fill();return}
+  const roll=b?(b.y+b.x*.6)/(r*1.6):performance.now()/260,f=fr[((Math.floor(roll)%fr.length)+fr.length)%fr.length],R=id==='blackhole'?r*2.1:r*1.45;c.drawImage(f,x-R,y-R,R*2,R*2)};
 let dfBall=(()=>{try{return localStorage.getItem('dropface.ball')||'classic'}catch(e){return 'classic'}})();
 const dfOwns=id=>id==='classic'||!(window.DCTokens&&DCTokens.on())||DCTokens.owns('dropface-ball-'+id);
 const dfSkin=()=>{const id=DF_BALLS[dfBall]&&dfOwns(dfBall)?dfBall:'classic';return id==='classic'?null:DF_BALLS[id]};
