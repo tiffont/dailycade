@@ -416,7 +416,7 @@ const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x
   for(const i of [...real,...soon,...rest]){if(out.length>=3)break;if(seen.has(i.game))continue;seen.add(i.game);out.push(i)}
   return out}; // one item from each of three different games
 // the shelf under the categories: recently added across games, newest first (or one game's items)
-const shelf=()=>{const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest]};
+const shelf=()=>{const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest].slice(0,12)}; // the newest 12
 /* ---- drawing ---- */
 const views=new Map();let yaw=0,drag=null;
 const pose=it=>({pfp:{tilt:0,pitch:.32,dist:3.4,scale:1.05},ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
