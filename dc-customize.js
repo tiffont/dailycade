@@ -28,7 +28,7 @@
   function sheet(){
     if(dlg)return dlg;
     dlg=document.createElement('dialog');dlg.className=(DF?'modal dfm':'modal sumv')+' dccu';dlg.setAttribute('aria-labelledby','dcCuT');
-    const body='<p class="culbl">'+COPY[0]+'</p><div class="cuempty"><i>'+BRUSH+'</i><b>Nothing to customize yet</b><p>'+COPY[1]+' Anything you get in the Store will show up here to pick from.</p></div>'
+    const body='<div class="cuempty"><i>'+BRUSH+'</i><b>Nothing to customize yet</b><p>'+COPY[1]+' Anything you get in the Store will show up here to pick from.</p></div>'
       +'<button class="'+(DF?'hbtn mint':'drop go2')+'" type="button" data-done>Done</button>';
     dlg.innerHTML=DF?'<div class="mhead"><h2 id="dcCuT" tabindex="-1" autofocus>Customize</h2><button class="x" type="button" aria-label="Close">'+X+'</button></div><div class="howbody">'+body+'</div>'
       :'<div class="shead"><h2 id="dcCuT" tabindex="-1" autofocus>Customize</h2><button class="sbtn x" type="button" aria-label="Close">'+X+'</button></div><div class="sbody">'+body+'</div>';
