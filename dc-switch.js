@@ -95,6 +95,7 @@
   #gamesm .gcr{font-size:12px;color:#b7811a;font-weight:700}
   #gamesm .gtok button.gro{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:rgba(0,0,0,.6);text-decoration:underline;text-underline-offset:2px;flex:none;padding:0!important;background:none!important;box-shadow:none!important}
   #gamesm .gcb{display:flex;align-items:center;gap:10px;margin-top:12px}
+.gct+.gcb{margin-top:3px}
   #gamesm .gcard .cbob{width:36px;height:42px}#gamesm .gcard .cbob svg{width:34px;height:34px}
   #gamesm .gcn{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:800;font-size:30px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#111}
   #gamesm .gtok button.gmk{flex:none;margin-left:auto;height:38px;padding:0 14px 0 16px!important;border-radius:999px;background:#161616;color:#f4f4f2;gap:6px}
