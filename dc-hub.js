@@ -198,7 +198,7 @@
         ${all==null?'<p class="lbl">Today\'s</p><div class="ro1 ph" aria-hidden="true"></div>':all.length?`<p class="lbl">Today's</p>${row(all[0],list.indexOf(all[0]))}${all.length>1?`<p class="lbl">Past chests</p><div class="chl">${all.slice(1).map(c=>row(c,list.indexOf(c))).join('')}</div>`:''}`:'<p class="lbl">Today\'s</p><div class="ro1 none"><span class="rot"><b>No chests yet</b><small>Play a daily challenge to get one tomorrow morning</small></span></div>'}`;
       el.querySelectorAll('[data-open-chest]').forEach(b=>b.onclick=()=>{dlg.close();T.openChest()});
       el.querySelectorAll('.ro1[data-i]').forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];T.loadChest().then(ok=>{if(ok){dlg.close();DCChest.history([c],{coin:T.coin(),onMarket:()=>T.openMarket()})}})});
-      T.loadChest&&T.loadChest().then(ok=>{if(!ok||!window.DCChest.icon)return;el.querySelectorAll('canvas[data-closed]').forEach(cv=>DCChest.icon(cv,true));el.querySelectorAll('canvas[data-open]').forEach(cv=>DCChest.icon(cv))})};
+      T.loadChest&&T.loadChest().then(ok=>{if(!ok||!window.DCChest.icon)return;el.querySelectorAll('canvas[data-closed]').forEach(cv=>DCChest.icon(cv,true));el.querySelectorAll('canvas[data-open]').forEach(cv=>DCChest.icon(cv,false,true))})};
     if(chCache)draw(chCache);else{draw(null);(chReq=chReq||T.readouts(60)).then(l=>{chCache=l;if(dlg.open&&tab==='chest')draw(l)})}
   }
 
