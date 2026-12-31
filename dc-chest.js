@@ -169,7 +169,7 @@
       grid([ix,iy,-iz],[ix,iy,iz],[ix,y1,-iz],5,3,()=>Vin,out);grid([-ix,iy,iz],[-ix,iy,-iz],[-ix,y1,iz],5,3,()=>Vin,out);
       if(empty){ // a pity chest (Dec 29): a bare floor with just a few tokens rattling around
         grid([-ix,iy,-iz],[ix,iy,-iz],[-ix,iy,iz],6,4,()=>Vd,out);
-        if(empty!=='bare')for(const [cx0,cz0,rx,ry,k] of [[-.2,.12,1.45,.3,.1],[.12,-.08,1.5,-.9,.5],[.26,.16,1.4,1.2,.85]])out.push(...token(cx0,iy+.04,cz0,rx,ry,k))}
+        for(const [cx0,cz0,rx,ry,k] of [[-.2,.12,1.45,.3,.1],[.12,-.08,1.5,-.9,.5],[.26,.16,1.4,1.2,.85]])out.push(...token(cx0,iy+.04,cz0,rx,ry,k))}
       else{
       // a heap of gold: highest in the middle, a little above the rim
       const NU=10,NV=7,hy=(u,v)=>-.2+.27*Math.pow(Math.sin(Math.PI*u),.8)*Math.pow(Math.sin(Math.PI*v),.8);
@@ -332,8 +332,7 @@
     return {close};
   }
   // a small open chest full of tokens, drawn in the games' 3D, for cards (canvas sized by CSS)
-  function icon(cv,closed,emptied){ // emptied: an opened chest whose tokens were taken out (Dec 31)
-  need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
-    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);cx.translate(0,r.height*(closed?-.11:.02));DC3D.draw(cx,chestMesh(closed?0:-1.75,!closed&&emptied?'bare':false),{w:r.width,h:r.height,yaw:-.55,pitch:closed?.42:.55,scale:closed?2.15:1.95,dist:4,la:.18,lw:.4})})}
+  function icon(cv,closed){need3d().then(()=>{if(!window.DC3D||!cv.isConnected)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;
+    const cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);cx.translate(0,r.height*(closed?-.11:.02));DC3D.draw(cx,chestMesh(closed?0:-1.75),{w:r.width,h:r.height,yaw:-.55,pitch:closed?.42:.55,scale:closed?2.15:1.95,dist:4,la:.18,lw:.4})})}
   window.DCChest={show,history,lines,reveal,tierOf,icon,mesh:chestMesh};
 })();
