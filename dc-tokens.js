@@ -152,7 +152,7 @@
       pity:{date,tokens:3,pity:3,none:true,gamesDone:0,gamesTotal:4,completeOffer:25,baseOffer:10,total:0,maxTotal:400,ranked:38,pityCount:6,players:44,rank:39}};
     needChest().then(ok=>ok&&DCChest.show({demo:true,coin:COIN,balance:400,gifts:[],onMarket:()=>openMarket(),chests:[C[kind]||C.full]}))}
   // past readouts (opened chests, newest first)
-  async function readouts(){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(14);
+  async function readouts(n){if(!st||st.guest)return [];try{const {data,error}=await sb.from('chests').select('play_date,tokens,contents').eq('scope',SCOPE).not('opened_at','is',null).order('play_date',{ascending:false}).limit(n||14);
     if(error)throw error;return (data||[]).map(r=>Object.assign({},r.contents||{},{date:r.play_date,tokens:r.tokens}))}catch(e){return []}}
   function openReadouts(){Promise.all([needChest(),readouts()]).then(([ok,list])=>{if(ok)DCChest.history(list,{coin:COIN,onMarket:()=>openMarket()})})}
   function chestSheet(){

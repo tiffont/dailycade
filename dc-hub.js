@@ -66,6 +66,12 @@
 .dchub .ro1 .rochest{width:48px;height:48px;flex:none} /* same box as the game cards' handhelds, so the text lines up with the game names */
 .dchub .ro1 .rot{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dchub .ro1 b{font-size:16px}.dchub .ro1 small{font-size:13px;color:var(--h-muted)}
 .dchub .ro1 .cta{flex:none}
+.dchub .ro1+.ro1,.dchub .chl .ro1+.ro1{margin-top:8px}
+.dchub .ro1.none,.dchub .ro1.wait{cursor:default}
+.dchub .ro1 .cta.vw{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid currentColor;opacity:.75}
+.dchub .ro1 .cta.go{all:unset;cursor:pointer;font-size:14px;font-weight:800;padding:8px 18px;border-radius:999px;background:#9deba8;color:#0d0d0d}
+.dchub .ro1.big{padding:20px 18px}.dchub .ro1.big b{font-size:19px}
+.dchub .sub{margin:-4px 0 0;color:var(--h-muted);font-size:14.5px;line-height:1.45}
 .dchub .rodays{display:flex;gap:8px;overflow-x:auto;margin:4px -2px 18px;padding:2px;scrollbar-width:none}
 .dchub .rodays::-webkit-scrollbar{display:none}
 .dchub .rodays button{all:unset;flex:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 13px;border-radius:10px;background:var(--h-card);color:var(--h-muted);font-size:13px;font-weight:700;line-height:1.1}
@@ -167,12 +173,33 @@
     dlg.className='dchub'+(isDark()?' dark':'');
     const T=window.DCTokens,tk=!!(T&&T.on&&T.on());
     dlg.innerHTML=`<div class="hw"><div class="hh"><h2>Settings</h2></div><aside class="hs">
-      <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Account</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button></aside>
+      <button type="button" data-t="settings" ${tab==='settings'?'aria-current="page"':''}>Account</button><button type="button" data-t="stats" ${tab==='stats'?'aria-current="page"':''}>Stats</button>${tk&&w.u?`<button type="button" data-t="chest" ${tab==='chest'?'aria-current="page"':''}>Daily chest</button>`:''}</aside>
       <section class="hm"><div id="hubBody"></div></section></div><button class="hx" type="button" aria-label="Close" data-x>${X}</button>`;
     dlg.querySelector('[data-x]').onclick=()=>dlg.close();
     dlg.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}); // fetch the stats when the tab is opened too, not only when the sheet opens on it
   }
-  function render(){shell();clearInterval(timer);(tab==='settings'?settings:statsView)(dlg.querySelector('#hubBody'))}
+  function render(){const T=window.DCTokens;if(tab==='chest'&&!(T&&T.on&&T.on()&&who().u))tab='stats';shell();clearInterval(timer);(tab==='settings'?settings:tab==='chest'?chestTab:statsView)(dlg.querySelector('#hubBody'))}
+
+  /* ---- daily chest (Dec 31): chests waiting to be opened, the latest one, and every past one ---- */
+  let chCache=null, chReq=null;
+  function chestTab(el){const T=window.DCTokens,st=(T&&T.state&&T.state())||{};
+    const TN={top1:'Top 1%',top10:'Top 10%',top25:'Top 25%',top50:'Top 50%'};
+    const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const what=c=>c.none?'Pity tokens':c.tier&&TN[c.tier]?TN[c.tier]:c.gamesTotal!=null?(c.gamesDone||0)+' of '+c.gamesTotal+' dailies':'Every daily done';
+    const waiting=(st.chests||[]).slice().sort((a,b)=>String(b.date||b.play_date).localeCompare(String(a.date||a.play_date)));
+    const gift=(st.welcome>0||st.claimed>0||st.honorary>0);
+    const row=(c,i,latest)=>`<button type="button" class="ro1${latest?' big':''}" data-i="${i}"><canvas class="rochest" data-open aria-hidden="true"></canvas><span class="rot"><b>${fmt(c.tokens)} tokens</b><small>${esc(day(c.date))} · ${esc(what(c))}</small></span><span class="cta vw">View</span></button>`;
+    const draw=list=>{
+      el.innerHTML=`<h1>Daily chest</h1><p class="sub">A chest arrives each morning with tokens for how you did in yesterday's dailies.</p>
+        <p class="lbl">Ready to open</p>${waiting.length||gift?waiting.map(c=>`<div class="ro1 wait"><canvas class="rochest" data-closed aria-hidden="true"></canvas><span class="rot"><b>Your daily chest is ready.</b><small>${esc(day(c.date||c.play_date))}</small></span><button type="button" class="cta go" data-open-chest>Open</button></div>`).join('')
+          +(gift&&!waiting.length?`<div class="ro1 wait"><canvas class="rochest" data-closed aria-hidden="true"></canvas><span class="rot"><b>A gift is waiting.</b><small>Tokens for you</small></span><button type="button" class="cta go" data-open-chest>Open</button></div>`:'')
+          :`<div class="ro1 none"><span class="rot"><b>Nothing to open right now</b><small>Your next chest arrives tomorrow morning</small></span></div>`}
+        ${list==null?'<p class="lbl">Latest</p><div class="ro1 ph" aria-hidden="true"></div>':list.length?`<p class="lbl">Latest</p>${row(list[0],0,true)}${list.length>1?`<p class="lbl">Past chests</p><div class="chl">${list.slice(1).map((c,i)=>row(c,i+1)).join('')}</div>`:''}`:'<p class="lbl">Opened chests</p><div class="ro1 none"><span class="rot"><b>No opened chests yet</b><small>Play a daily challenge to get one tomorrow morning</small></span></div>'}`;
+      el.querySelectorAll('[data-open-chest]').forEach(b=>b.onclick=()=>{dlg.close();T.openChest()});
+      el.querySelectorAll('.ro1[data-i]').forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];T.loadChest().then(ok=>{if(ok){dlg.close();DCChest.history([c],{coin:T.coin(),onMarket:()=>T.openMarket()})}})});
+      T.loadChest&&T.loadChest().then(ok=>{if(!ok||!window.DCChest.icon)return;el.querySelectorAll('canvas[data-closed]').forEach(cv=>DCChest.icon(cv,true));el.querySelectorAll('canvas[data-open]').forEach(cv=>DCChest.icon(cv))})};
+    if(chCache)draw(chCache);else{draw(null);(chReq=chReq||T.readouts(60)).then(l=>{chCache=l;if(dlg.open&&tab==='chest')draw(l)})}
+  }
 
   /* ---- stats ---- */
   async function loadStats(){try{const r=await sb.rpc('my_stats',{p_scope:SCOPE});if(!r.error)stats=r.data||{}}catch(e){}}
@@ -189,7 +216,6 @@
     el.innerHTML=`<h1>Stats</h1>
       <div class="kpis"><div class="kpi"><b>${fmt(played)}</b><span>Dailies played</span></div><div class="kpi"><b>${act}</b><span>Active streaks</span></div><div class="kpi"><b>${bestSt}</b><span>Best streak</span></div>
       ${toks!=null?`<div class="kpi"><b>${fmt(toks)}</b><span>Tokens</span></div>`:`<div class="kpi"><b>${done}/${info.length}</b><span>Played today</span></div>`}</div>
-      ${toks!=null&&who().u?'<div id="hRo"><p class="lbl">Daily Chest</p><div class="ro1 ph" aria-hidden="true"></div></div>':''}
       <p class="lbl">Your games</p><div class="hgrid">${info.map(card).join('')}</div>
       ${!stats||!who().u?`<p class="note">${stats?'':'Loading your stats… '}${who().u?'':'Sign in to keep your stats on every device.'}</p>`:''}`;
     // the latest chest's readout: tap to open the Daily Chest
@@ -240,7 +266,7 @@
     el.querySelector('#hPriv').onclick=()=>dlg.close();
   }
 
-  function open(t){ensure();tab=t==='settings'?'settings':'stats';roCache=null;roReq=null;render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  function open(t){ensure();tab=t==='settings'?'settings':t==='chest'?'chest':'stats';roCache=null;roReq=null;chCache=null;chReq=null;render();try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
     if(tab==='stats')loadStats().then(()=>{if(dlg.open&&tab==='stats')render()})}
   window.DCHub={open};
 })();
