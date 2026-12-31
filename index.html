@@ -581,7 +581,10 @@ html[data-theme="dark"] .memenu .mtcard .mcb .mmk{background:#161616;color:#f4f4
 html[data-theme="dark"] .memenu .mchest{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#f2f2f0}
 .memenu .mchest canvas{width:36px;height:36px;flex:none}
 .memenu .mchest.on{gap:9px}.memenu .mchest.on .mcht b{white-space:nowrap;font-weight:600}
-.memenu .mchest.on canvas{width:43px;height:43px;margin:-4px 0 -3px -4px} /* the closed chest, 20% bigger, without growing the card */
+.memenu .mchest.on canvas{width:43px;height:43px;margin:-4px 0 -3px -4px}
+.memenu .mchest .mchic{position:relative;flex:none;display:block;line-height:0}
+.chdot{position:absolute;top:-1px;right:-3px;width:10px;height:10px;border-radius:50%;background:#9deba8;box-shadow:0 0 0 2px var(--chdot-ring,#fff)}
+html[data-theme="dark"] .chdot{--chdot-ring:#1a1a1a} /* the closed chest, 20% bigger, without growing the card */
 .memenu .mchest .mcht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.memenu .mchest .mcht b{font-size:14px;line-height:1.2;color:inherit!important}.memenu .mchest .mcht small{font-size:12.5px;opacity:.65}
 .memenu .mchest .mchb{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;font:700 13.5px/1 inherit;font-family:inherit;cursor:pointer;background:#141414;color:#f4f4f2}
 html[data-theme="dark"] .memenu .mchest .mchb{background:#f4f4f2;color:#141414}
@@ -791,7 +794,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
       if(chest){window.dcLastChest=undefined;window.dcLastChestP=null} // fetch the latest again once this one is opened
       const last=window.dcLastChest,DAY=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
       if(!chest&&last===undefined&&T.readouts&&!window.dcLastChestP)window.dcLastChestP=T.readouts().then(l=>{window.dcLastChest=(l&&l[0])||null;paint()},()=>{window.dcLastChest=null});
-      const cc=chest?`<div class="mchest on"><canvas aria-hidden="true"></canvas><span class="mcht"><b>Your daily chest is ready.</b></span><button type="button" class="mchb go" data-a="chest">Open</button></div>`
+      const cc=chest?`<div class="mchest on"><span class="mchic"><canvas aria-hidden="true"></canvas><i class="chdot" aria-hidden="true"></i></span><span class="mcht"><b>Your daily chest is ready.</b></span><button type="button" class="mchb go" data-a="chest">Open</button></div>`
         :last?`<div class="mchest"><canvas aria-hidden="true"></canvas><span class="mcht"><b>Daily chest</b><small>${DAY(last.date)} · ${Number(last.tokens||0).toLocaleString('en-US')} tokens</small></span><button type="button" class="mchb" data-a="readout">View</button></div>`:'';
       tok.innerHTML=`<div class="mtcard"><div class="mct"><span class="mcl">Dailycade tokens</span></div><div class="mcb"><span class="cbob" aria-hidden="true">${COIN}<i></i></span><span class="mcn">${Number(st.balance||0).toLocaleString('en-US')}</span><button type="button" class="mmk" data-a="market">Store${ARROW}</button></div></div>`+cc;tok.hidden=false;
       {const cv=tok.querySelector('.mchest canvas');if(cv&&T.loadChest)T.loadChest().then(ok=>{if(ok&&window.DCChest&&DCChest.icon)DCChest.icon(cv,chest)})}}
@@ -1129,7 +1132,7 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
-<script src="dc-hub.js?v=37" defer></script>
+<script src="dc-hub.js?v=38" defer></script>
 <script src="dc-feedback.js"></script>
 <script>
 (()=>{
