@@ -115,6 +115,8 @@ body.bkmode main>section:not(#bkCard){display:none!important}
 body.sumode main>section:not(#suCard){display:none!important}
 body.nwmode main>section:not(#nwListCard){display:none!important}
 body.tkmode main>section:not(#tkCard){display:none!important}
+body.bomode main>section:not(#boCard){display:none!important}
+body.bomode .dock{display:none!important}
 body.tkmode .dock{display:none!important}
 .tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
 .tkgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -201,6 +203,19 @@ html[data-theme="dark"] .bkrow .bkk{background:rgba(255,255,255,.08)}
 .lbrow button{border:0;background:none;color:#c0392b;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
 .lbrow button.un{color:var(--ink)}
 .fbsum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.bogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0 4px;align-items:stretch}
+.bocd{display:flex;flex-direction:column}.bocd svg.sp{margin-top:auto;padding-top:6px}
+.bocd{border-radius:12px;padding:12px 14px;background:var(--soft);cursor:pointer;border:2px solid transparent;text-align:left;font:inherit;color:inherit}
+.bocd[aria-pressed="true"]{border-color:currentColor}
+.bocd .bt{display:flex;align-items:baseline;gap:8px}.bocd .bt b{font-size:18px;letter-spacing:.04em}.bocd .bt small{opacity:.6;font-size:12px}
+.bocd .bb{font-size:24px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums}.bocd .bm{font-size:12.5px;opacity:.7;line-height:1.45}
+.bocd svg.sp{display:block;width:100%;height:30px;margin-top:6px}
+.bochips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}.bochips button{border:0;border-radius:999px;padding:5px 11px;background:var(--soft);font:600 13px/1 inherit;color:inherit;cursor:pointer}.bochips button[aria-pressed="true"]{background:#111;color:#fff}
+html[data-theme="dark"] .bochips button[aria-pressed="true"]{background:#f2f2f0;color:#111}
+.boday{margin:14px 0 0}.boday h4{margin:0 0 6px;font-size:13px;opacity:.6;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.borow{display:grid;grid-template-columns:66px 44px 1fr auto;gap:10px;align-items:baseline;padding:7px 10px;border-radius:9px;background:var(--soft);margin-bottom:5px;font-size:14px}
+.borow b{letter-spacing:.04em}.borow time{opacity:.55;font-size:12px;font-variant-numeric:tabular-nums}.borow .amt{font-weight:700;font-variant-numeric:tabular-nums}.borow .amt.pos{color:#1f9d4d}.borow .amt.neg{color:#c2410c}
+.borow .k{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(127,127,127,.18);margin-right:6px}
 .fbsum div{background:#fff;border-radius:10px;padding:10px 14px;min-width:90px}
 .fbsum span{display:block;font-size:12px;color:var(--muted)}.fbsum b{font-size:18px}
 .fbitem{background:#fff;border-radius:10px;padding:14px 16px;margin-top:10px}
@@ -496,13 +511,22 @@ html[data-theme="dark"] .shp{background:#161616}
     <div class="chips" id="stGames"></div>
     <div class="stwrap"><table class="sttable"><thead><tr><th>Day</th><th>Players</th><th>Daily started</th><th>Daily finished</th><th>Single player</th><th>Challenges sent</th><th>Challenge links opened</th><th>Challenges played</th><th>Challenges beaten</th></tr></thead><tbody id="stRows"></tbody></table></div>
   </section>
+  <section class="card" id="boCard" aria-labelledby="boH" hidden>
+    <h2 id="boH">Bots <span class="note" id="boNote"></span></h2>
+    <p class="hint" style="margin:0 0 12px">Each bot plays every daily at its own time (9 AM–9 PM Eastern) with its own skill, is paid each night by where it would have placed among real players (real players' tiers never move because of bots), then shops by its own habit. Bots are tagged BOT on game leaderboards. Switch them on or off in Leaderboards.</p>
+    <div class="row"><span class="pill" id="boPill"></span><span id="boOnTxt"></span><button class="btn ghost small" type="button" data-go="leaderboards" style="margin-left:auto">Bot switch</button></div>
+    <div class="bogrid" id="boGrid"></div>
+    <h3 class="tkh">Activity</h3>
+    <div class="bochips" id="boChips"></div>
+    <div id="boLog"><p class="empty">Loading…</p></div>
+  </section>
   <section class="card" id="tkCard" aria-labelledby="tkH" hidden>
     <h2 id="tkH">Tokens <span class="note" id="tkNote"></span></h2>
     <p class="hint" style="margin:0 0 12px" id="tkHint"></p>
     <div class="row"><span class="pill" id="tkPill"></span><span id="tkOnTxt"></span><button class="btn ghost small" id="tkOnBtn" type="button" style="margin-left:auto"></button></div>
     <div class="fbsum" id="tkSum" style="margin-top:14px"></div>
     <h3 class="tkh">Payouts</h3>
-    <p class="hint" style="margin:0">Players who finish every daily below get the base amount, plus their tier's bonus. Tiers are by daily total (each game's score as a percentile, added up). Every change applies from the next nightly run.</p>
+    <p class="hint" style="margin:0">Everyone who plays at least one daily below gets the Played today amount plus their tier's bonus; playing all of them adds the All dailies bonus, and players who played none get the pity amount. Tiers are by daily total (each game's score as a percentile, added up; a game not played counts 0). Every change applies from the next nightly run.</p>
     <div class="tkgames" id="tkGames"></div>
     <div class="tkgrid" id="tkForm"></div>
     <div class="row"><button class="btn small" id="tkSave" type="button">Save payouts</button><span class="hint" style="margin:0" id="tkSaveMsg"></span></div>
@@ -677,11 +701,12 @@ const IC={
   mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>',
   bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4.5 1.8 6.3 2.5 7H3.5C4.2 15.3 6 13.5 6 9z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
   gauge:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.2"/></svg>',
-  coin:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>'};
+  coin:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>',
+  bot:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="7.5" width="15" height="11" rx="3"/><path d="M12 7.5V4.5"/><circle cx="12" cy="4" r=".9"/><circle cx="9.2" cy="12.5" r="1.1"/><circle cx="14.8" cy="12.5" r="1.1"/><path d="M9.5 15.8h5"/></svg>'};
 const PAGES=[['overview','Overview',IC.grid,'How Dailycade is doing today.'],['feedback','Feedback',IC.chat,'Notes and reactions from players.'],
   ['leaderboards','Leaderboards',IC.trophy,'Review scores and remove anything that looks wrong.'],['stats','Activity',IC.chart,'Plays counted by Dailycade, by day (New York time).'],
-  ['tokens','Tokens',IC.coin,'The daily chest and the market: payouts, nightly runs and prices.'],['usage','Usage',IC.gauge,'How close each service is to its free plan limits.'],['news','Updates',IC.bell,'Draft, schedule and publish posts for the Updates page and the homepage bell.'],['signups','Email signups',IC.mail,'People who joined the email list on the homepage.'],['backups','Backups',IC.safe,'Copies of your scores, feedback and settings, and how to put one back.']];
-const curPage=()=>ovOn?'overview':fbOn?'feedback':lbOn?'leaderboards':stOn?'stats':tkOn?'tokens':usOn?'usage':bkOn?'backups':suOn?'signups':nwOn?'news':game;
+  ['tokens','Tokens',IC.coin,'The daily chest and the market: payouts, nightly runs and prices.'],['bots','Bots',IC.bot,'The 8 house bots: what they score, earn and buy, day by day.'],['usage','Usage',IC.gauge,'How close each service is to its free plan limits.'],['news','Updates',IC.bell,'Draft, schedule and publish posts for the Updates page and the homepage bell.'],['signups','Email signups',IC.mail,'People who joined the email list on the homepage.'],['backups','Backups',IC.safe,'Copies of your scores, feedback and settings, and how to put one back.']];
+const curPage=()=>boOn?'bots':ovOn?'overview':fbOn?'feedback':lbOn?'leaderboards':stOn?'stats':tkOn?'tokens':usOn?'usage':bkOn?'backups':suOn?'signups':nwOn?'news':game;
 function paintTabs(){const nav=$('nav');if(!nav)return;nav.replaceChildren();const cur=curPage();
   const item=(k,label,icon,extra)=>{const b=document.createElement('button');b.type='button';b.className='nv';b.setAttribute('aria-current',String(k===cur));b.innerHTML=icon+'<span>'+label+'</span>'+(extra||'');b.onclick=()=>goPage(k);return b};
   for(const [k,l,ic] of PAGES){let ex='';if(k==='feedback'&&fbNew)ex='<em class="badge">'+fbNew+'</em>';if(k==='usage'&&usLevel)ex='<em class="dot'+(usLevel>=2?' bad':'')+'"></em>';nav.append(item(k,l,ic,ex))}
@@ -691,11 +716,11 @@ function paintTabs(){const nav=$('nav');if(!nav)return;nav.replaceChildren();con
   $('pageS').textContent=pg?pg[3]:'Change how '+GAMES[cur].name+' plays. Publish right away or schedule it for a day. Only you can publish.';
   document.title=(pg?pg[1]:GAMES[cur].name)+' · Admin · Dailycade';
   const on=nav.querySelector('[aria-current="true"]');if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,on.offsetLeft-20),behavior:'smooth'})}
-function goPage(k){tkOn=k==='tokens';ovOn=k==='overview';fbOn=k==='feedback';lbOn=k==='leaderboards';stOn=k==='stats';usOn=k==='usage';bkOn=k==='backups';suOn=k==='signups';nwOn=k==='news';
+function goPage(k){boOn=k==='bots';tkOn=k==='tokens';ovOn=k==='overview';fbOn=k==='feedback';lbOn=k==='leaderboards';stOn=k==='stats';usOn=k==='usage';bkOn=k==='backups';suOn=k==='signups';nwOn=k==='news';
   try{localStorage.setItem('dc.admin.tab',k)}catch(e){}
   setFb();
   if(GAMES[k]&&k!==game){game=k;load()}else paintTabs();
-  if(ovOn)openOv();if(fbOn){watchFb();markFbSeen()}if(lbOn)watchLb();if(stOn)loadSt();if(tkOn)loadTk();if(usOn)loadUsage();if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw();
+  if(ovOn)openOv();if(fbOn){watchFb();markFbSeen()}if(lbOn)watchLb();if(stOn)loadSt();if(tkOn)loadTk();if(boOn)loadBo();if(usOn)loadUsage();if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw();
   scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)goPage(t.dataset.go)});
 
@@ -930,10 +955,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidd
 /* ---------- beta feedback ---------- */
 let fbOn=false, fbRows=[], fbFilter='all', fbUnsub=null;
 let lbOn=false, lbGame='gambit', lbData={gambit:[],dropface:[],slice:[],trace:[],spiral:[],frames:[],rings:[]}, lbBlocked=[], lbSubs=null;
-function setFb(){document.body.classList.toggle('ovmode',ovOn);$('ovCard').hidden=!ovOn;document.body.classList.toggle('fbmode',fbOn);$('fbCard').hidden=!fbOn;document.body.classList.toggle('lbmode',lbOn);$('lbCard').hidden=!lbOn;document.body.classList.toggle('stmode',stOn);$('stCard').hidden=!stOn;document.body.classList.toggle('tkmode',tkOn);$('tkCard').hidden=!tkOn;document.body.classList.toggle('usmode',usOn);$('usCard').hidden=!usOn;document.body.classList.toggle('bkmode',bkOn);$('bkCard').hidden=!bkOn;document.body.classList.toggle('sumode',suOn);$('suCard').hidden=!suOn;document.body.classList.toggle('nwmode',nwOn);$('nwListCard').hidden=!nwOn;if(!nwOn)nwClose()}
+function setFb(){document.body.classList.toggle('ovmode',ovOn);$('ovCard').hidden=!ovOn;document.body.classList.toggle('fbmode',fbOn);$('fbCard').hidden=!fbOn;document.body.classList.toggle('lbmode',lbOn);$('lbCard').hidden=!lbOn;document.body.classList.toggle('stmode',stOn);$('stCard').hidden=!stOn;document.body.classList.toggle('tkmode',tkOn);$('tkCard').hidden=!tkOn;document.body.classList.toggle('bomode',boOn);$('boCard').hidden=!boOn;document.body.classList.toggle('usmode',usOn);$('usCard').hidden=!usOn;document.body.classList.toggle('bkmode',bkOn);$('bkCard').hidden=!bkOn;document.body.classList.toggle('sumode',suOn);$('suCard').hidden=!suOn;document.body.classList.toggle('nwmode',nwOn);$('nwListCard').hidden=!nwOn;if(!nwOn)nwClose()}
 /* ---------- tokens: payouts, nightly runs and the market (tables token_settings, token_runs, daily_totals, chests, market_items) ---------- */
 let tkOn=false, tkS=null, tkDaySel='';
 const TK_SCOPE=()=>window.DC_STAGING?'staging':'live';
+const boEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---- Bots (Dec 31): the 8 house bots, what they score, earn and buy
+let boOn=false, boSel='';
+const BO_SHOP={spender:'Spender: buys the cheapest thing it can afford',saver:'Saver: holds out for epic and legendary',collector:'Collector',steady:'Steady: buys when it has tokens to spare'};
+const BO_G={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings',pfp:'PFPs'};
+async function loadBo(){if(!window.DCSB)return;const sb=DCSB,sc=TK_SCOPE();$('boNote').textContent=sc==='staging'?'staging':'live';
+  const [cf,wl,ow,lg]=await Promise.all([sb.from('bot_config').select('data').eq('scope',sc).maybeSingle(),sb.from('bot_wallets').select('*').eq('scope',sc),
+    sb.from('bot_owned').select('key,item_id').eq('scope',sc),sb.from('bot_log').select('*').eq('scope',sc).order('at',{ascending:false}).limit(1500)]);
+  if(cf.error||lg.error){$('boLog').innerHTML='<p class="empty">Couldn\'t load the bots.</p>';return}
+  const c=(cf.data&&cf.data.data)||{},bots=c.bots||[],on=!!c.on,logs=lg.data||[];
+  $('boPill').textContent=on?'On':'Off';$('boPill').style.background=on?'#9deba8':'';$('boPill').style.color=on?'#0d0d0d':'';$('boOnTxt').textContent=on?'Bots are playing on '+sc+'.':'Bots are switched off on '+sc+'.';
+  const bal=Object.fromEntries((wl.data||[]).map(w=>[w.key,w.balance])),own={};(ow.data||[]).forEach(o=>own[o.key]=(own[o.key]||0)+1);
+  const n=v=>Number(v||0).toLocaleString('en-US');
+  const spark=k=>{const pts=logs.filter(l=>l.key===k&&l.balance!=null).slice().reverse().map(l=>l.balance);if(pts.length<2)return'';
+    const mx=Math.max(...pts,1),w=200,h=30,d=pts.map((v,i)=>(i?'L':'M')+(i/(pts.length-1)*w).toFixed(1)+' '+(h-2-(v/mx)*(h-4)).toFixed(1)).join(' ');
+    return '<svg class="sp" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".7"/></svg>'};
+  $('boGrid').innerHTML=bots.map(b=>{const k=b.key,last=logs.find(l=>l.key===k);const days=new Set(logs.filter(l=>l.key===k&&l.kind==='played').map(l=>l.day)).size;
+    return '<button type="button" class="bocd" data-k="'+k+'" aria-pressed="'+(boSel===k)+'"><div class="bt"><b>'+boEsc(b.ini||k.toUpperCase())+'</b><small>skill '+b.pct+' · skips '+(b.skip||0)+'%</small></div>'
+      +'<div class="bb">'+n(bal[k])+' <small style="font-size:13px;font-weight:600;opacity:.6">tokens</small></div>'
+      +'<div class="bm">'+boEsc(BO_SHOP[b.shop]||b.shop||'')+(b.shop==='collector'&&b.fav?' ('+boEsc(BO_G[b.fav]||b.fav)+')':'')+'<br>'+n(own[k])+' items owned · '+days+' days played'+(last?'<br>Last: '+boEsc(boWhat(last,true)):'')+'</div>'+spark(k)+'</button>'}).join('');
+  $('boGrid').querySelectorAll('.bocd').forEach(x=>x.onclick=()=>{boSel=boSel===x.dataset.k?'':x.dataset.k;loadBo()});
+  $('boChips').innerHTML=['', ...bots.map(b=>b.key)].map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(boSel===k)+'">'+(k?boEsc((bots.find(b=>b.key===k)||{}).ini||k):'All bots')+'</button>').join('');
+  $('boChips').querySelectorAll('button').forEach(x=>x.onclick=()=>{boSel=x.dataset.k;loadBo()});
+  const rows=logs.filter(l=>!boSel||l.key===boSel);if(!rows.length){$('boLog').innerHTML='<p class="empty">Nothing yet. Bots post scores through the day and are paid at 3:10 AM Eastern.</p>';return}
+  const byDay={};rows.forEach(l=>(byDay[l.day]=byDay[l.day]||[]).push(l));
+  $('boLog').innerHTML=Object.keys(byDay).sort().reverse().slice(0,30).map(d=>{const dt=new Date(d+'T12:00:00');
+    return '<div class="boday"><h4>'+dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'</h4>'+byDay[d].map(l=>{
+      const t=new Date(l.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+      const amt=l.kind==='played'?n(l.score):l.tokens!=null?(l.tokens>=0?'+':'−')+n(Math.abs(l.tokens)):'';
+      return '<div class="borow"><time>'+t+'</time><b>'+boEsc(l.ini||l.key)+'</b><span>'+boWhat(l)+'</span><span class="amt '+(l.kind==='chest'?'pos':l.kind==='bought'?'neg':'')+'">'+amt+(l.balance!=null?' <small style="opacity:.55;font-weight:600">→ '+n(l.balance)+'</small>':'')+'</span></div>'}).join('')+'</div>'}).join('')}
+function boWhat(l,plain){const d=l.detail||{};const tag=s=>plain?s+' ':'<span class="k">'+s+'</span>';
+  if(l.kind==='played')return tag('Played')+boEsc(BO_G[l.game]||l.game)+(plain?' '+Number(l.score).toLocaleString('en-US'):'');
+  if(l.kind==='chest')return tag('Chest')+(d.gamesDone?(d.tier?d.tier.replace('top','Top ')+'%':'Top '+(d.topPct||'?')+'%')+' · '+d.gamesDone+'/'+d.gamesTotal+' dailies'+(d.completeBonus?' · all dailies bonus':'')+(d.streakBonus?' · '+d.streak+'-day streak':''):'played none (pity)')+(plain?' +'+l.tokens:'');
+  if(l.kind==='bought')return tag('Bought')+boEsc(d.name||l.item)+(d.rarity?' · '+boEsc(d.rarity):'')+(d.game?' · '+boEsc(BO_G[d.game]||d.game):'');
+  return boEsc(l.kind)}
 const TK_GAMES=['gambit','dropface','slice','trace','spiral','frames','rings'];
 const tkEsc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tkN=n=>Number(n||0).toLocaleString('en-US');
@@ -1451,7 +1511,7 @@ async function toggleGame(g){if(!db){msg("Not connected to the database. Reload 
   if(!await ask(off?'Put '+n+' back?':'Hide '+n+'?',off?n+' comes back on the homepage and is playable again.':n+' comes off the homepage and its page shows a "taking a break" notice. Scores, settings and the daily count are kept.',off?'Put it back':'Hide it'))return;
   try{await saveHome(g,off,boardsOn);msg(n+(off?' is back on the site.':' is hidden from the site.'),'ok')}
   catch(e){msg("Couldn't save. Only the site owner can do this.",'err')}}
-try{const t=localStorage.getItem('dc.admin.tab')||'overview';if(t==='overview')ovOn=true;if(t==='feedback')fbOn=true;if(t==='leaderboards')lbOn=true;if(t==='stats')stOn=true;if(t==='tokens')tkOn=true;if(t==='usage')usOn=true;if(t==='backups')bkOn=true;if(t==='signups')suOn=true;if(t==='news')nwOn=true}catch(e){ovOn=true}
+try{const t=localStorage.getItem('dc.admin.tab')||'overview';if(t==='overview')ovOn=true;if(t==='feedback')fbOn=true;if(t==='leaderboards')lbOn=true;if(t==='stats')stOn=true;if(t==='tokens')tkOn=true;if(t==='bots')boOn=true;if(t==='usage')usOn=true;if(t==='backups')bkOn=true;if(t==='signups')suOn=true;if(t==='news')nwOn=true}catch(e){ovOn=true}
 setFb();
 try{const t=localStorage.getItem('dc.admin.tab');if(GAMES[t])game=t}catch(e){}
 load();
@@ -1483,7 +1543,7 @@ load();
     ready=true;
     watchFb(); // always: it powers the new-feedback badge
     if(lbOn)watchLb();
-    if(stOn)loadSt();if(tkOn)loadTk();
+    if(stOn)loadSt();if(tkOn)loadTk();if(boOn)loadBo();
     if(ovOn)openOv();
     if(bkOn)loadBk();if(suOn)loadSu();if(nwOn)loadNw(); // the page you reloaded on fills in once sign-in is confirmed
     loadUsage(); // also powers the warning banner on every tab
