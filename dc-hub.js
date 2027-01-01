@@ -194,7 +194,7 @@
     const draw=list=>{
       // unopened chests sit in the same list, newest first, marked with a green dot and an Open button
       const all=list==null?null:[...waiting.map(c=>({date:c.date||c.play_date,waiting:true})),...(gift&&!waiting.length?[{date:'9999-12-31',waiting:true,gift:true}]:[]),...list].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      el.innerHTML=`<h1>Daily chest</h1><p class="sub">A chest arrives each morning with tokens for how you did in yesterday's dailies.</p>
+      el.innerHTML=`<h1>Daily chests</h1><p class="sub">A chest arrives each morning with tokens for how you did in yesterday's dailies.</p>
         ${all==null?'<p class="lbl">Today\'s</p><div class="ro1 ph" aria-hidden="true"></div>':all.length?`<p class="lbl">Today's</p>${row(all[0],list.indexOf(all[0]))}${all.length>1?`<p class="lbl">Past chests</p><div class="chl">${all.slice(1).map(c=>row(c,list.indexOf(c))).join('')}</div>`:''}`:'<p class="lbl">Today\'s</p><div class="ro1 none"><span class="rot"><b>No chests yet</b><small>Play a daily challenge to get one tomorrow morning</small></span></div>'}`;
       el.querySelectorAll('[data-open-chest]').forEach(b=>b.onclick=()=>{dlg.close();T.openChest()});
       el.querySelectorAll('.ro1[data-i]').forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];T.loadChest().then(ok=>{if(ok){dlg.close();DCChest.history([c],{coin:T.coin(),onMarket:()=>T.openMarket()})}})});
