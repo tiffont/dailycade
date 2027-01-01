@@ -549,6 +549,13 @@ html[data-theme="dark"] .memenu{color:#f2f2f0;--mf-bg:rgba(24,26,26,.96)}
   .memenu .mscroll .mgico{width:50px;height:50px}.memenu .mscroll .mgico img{height:50px}
   .memenu .mscroll .mgn b{font-size:16.5px}
 }
+.memenu{position:relative}
+/* "More" pill (Jan 1): same look as the pages' More pill, floating just above the menu's footer while the list runs below */
+.memenu .mmore{position:absolute;left:50%;bottom:calc(var(--mfh,56px) + 12px);z-index:3;transform:translate(-50%,0);display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 20px;border:0;border-radius:999px;cursor:pointer;
+  font:700 14px/1 "Inter",system-ui,-apple-system,sans-serif;color:#fff;background:rgba(44,44,44,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;-webkit-tap-highlight-color:transparent}
+.memenu .mmore svg{width:15px;height:15px}
+.memenu .mmore.off{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.memenu .mmore{transition:none}}
 @media (max-width:760px) and (max-height:720px){.memenu .mscroll .mg{padding:8px}.memenu .mscroll .mgico{width:42px;height:42px}.memenu .mscroll .mgico img{height:42px}}
 .memenu .mfoot{flex:none}
 .memenu .mtop{display:flex;align-items:center;gap:12px;padding:18px 18px 12px}
@@ -759,6 +766,7 @@ html[data-theme="dark"] .floor{background:radial-gradient(closest-side,rgba(0,0,
       <div class="mprog"><p><span id="meProgT">0 of 4 dailies played</span><span id="meProgN">0/4</span></p><div class="mbar" id="meBar"></div></div>
       <nav class="mgames" id="meGames" aria-label="Today's dailies"></nav>
       </div>
+      <button type="button" class="mmore off" id="meMore" aria-label="Scroll for more" tabindex="-1">More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="mfoot"><span class="mrst" id="meReset">Resets in –</span><button type="button" data-a="settings" id="meSet">Settings</button><button type="button" class="mth" data-a="theme" id="meTheme" aria-label="Dark mode" aria-pressed="false"></button></div>
     </div>
     <div class="hhmenu" id="hhMenu" hidden role="region" aria-labelledby="hhH"><div class="hhhead"><h2 id="hhH">Games</h2></div><nav class="games hhrow" id="hhRow" aria-label="All games"></nav></div></div>
@@ -817,7 +825,13 @@ window.DCMeMenu=(()=>{const $m=id=>document.getElementById(id);let menu=null,tic
     card.innerHTML=h;card.hidden=!h;$m('meCardSep').hidden=!h;
     $m('meReset').textContent=resetTxt();
 }
-  function open(on){menu=menu||$m('meMenu');if(!menu)return;if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.()}
+  function meMore(){const m=$m('meMenu'),sc=m&&m.querySelector('.mscroll'),p=$m('meMore'),f=m&&m.querySelector('.mfoot');if(!sc||!p)return;
+    if(f)m.style.setProperty('--mfh',f.offsetHeight+'px');
+    p.classList.toggle('off',m.hidden||sc.scrollHeight-sc.clientHeight-sc.scrollTop<=24)}
+  {const m=$m('meMenu'),sc=m&&m.querySelector('.mscroll'),p=$m('meMore');
+    if(sc&&p){sc.addEventListener('scroll',()=>requestAnimationFrame(meMore),{passive:true});new ResizeObserver(meMore).observe(sc);new MutationObserver(()=>requestAnimationFrame(meMore)).observe(sc,{childList:true,subtree:true});
+      p.addEventListener('click',e=>{e.stopPropagation();sc.scrollBy({top:Math.round(sc.clientHeight*.6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}}
+  function open(on){menu=menu||$m('meMenu');if(!menu)return;setTimeout(meMore,60);if(on){window.dcCloseNews?.();window.dcCloseStreak?.();window.dcCloseGames?.()}
     menu.hidden=!on;if(on)paint();const b=btn();if(b)b.setAttribute('aria-expanded',String(on));
     clearInterval(tick);if(on)tick=setInterval(()=>{$m('meReset').textContent=resetTxt()},30000)}
   function toggle(){menu=menu||$m('meMenu');open(menu.hidden)}
