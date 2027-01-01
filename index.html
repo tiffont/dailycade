@@ -540,6 +540,16 @@ html[data-theme="dark"] .memenu{color:#f2f2f0;--mf-bg:rgba(24,26,26,.96)}
 .memenu button{all:unset;box-sizing:border-box;cursor:pointer}
 .memenu:not([hidden]){display:flex}
 .memenu .mscroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* phones (Jan 1): the menu runs down to just above the bottom of the screen, with roomier rows and the footer at the bottom */
+@media (max-width:760px){
+  .hhmenu.nmenu.memenu{height:calc(100dvh - 82px);max-height:calc(100dvh - 82px)} /* beats the notifications menu cap (min(70vh,560px)) it shares classes with */
+  .memenu .mscroll{display:flex;flex-direction:column}
+  .memenu .mscroll .mgames{flex:1 0 auto;padding:4px 10px 14px;justify-content:space-evenly}
+  .memenu .mscroll .mg{padding:14px 8px;gap:14px}
+  .memenu .mscroll .mgico{width:50px;height:50px}.memenu .mscroll .mgico img{height:50px}
+  .memenu .mscroll .mgn b{font-size:16.5px}
+}
+@media (max-width:760px) and (max-height:720px){.memenu .mscroll .mg{padding:8px}.memenu .mscroll .mgico{width:42px;height:42px}.memenu .mscroll .mgico img{height:42px}}
 .memenu .mfoot{flex:none}
 .memenu .mtop{display:flex;align-items:center;gap:12px;padding:18px 18px 12px}
 .memenu .msep{height:1px;background:rgba(127,127,127,.3);margin:0}
