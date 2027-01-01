@@ -1840,7 +1840,7 @@ function renderLB(){
     note.textContent=lbState==='loading'?'Loading scores…':lbState==='error'?'Scores could not load. Close this and open it again to retry.'
       :'The leaderboard can\'t be reached right now. Your best on this device: '+(best?fmtN(best):'none yet')+'.';return}
   const rows=(lbTab==='today'
-    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,score:r.dayBest,meta:lbMeta(r.dayHundreds,r.dayFifties)}))
+    ?lbRows.filter(r=>r.day===DAY_NO&&r.dayBest>0).map(r=>({id:r.id,ini:r.ini,bot:r.bot,score:r.dayBest,meta:lbMeta(r.dayHundreds,r.dayFifties)}))
     :lbRows.filter(r=>r.best>0).map(r=>({id:r.id,ini:r.ini,score:r.best,meta:lbMeta(r.bestHundreds,r.bestFifties)}))
   ).sort((a,b)=>b.score-a.score).slice(0,50);
   const mi=rows.findIndex(r=>r.id===myId);
@@ -1849,7 +1849,7 @@ function renderLB(){
     const li=document.createElement('li');const me=r.id===myId;if(me)li.className='me';
     const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;li.style.setProperty('--c',i===0?'var(--amber)':i===1?'var(--steel)':i===2?'var(--orange)':'#3a3a3a');
     const nm=document.createElement('div');nm.className='nm';const nmTxt=r.ini||(me?'You':'Someone');
-    const n=document.createElement('span');n.textContent=nmTxt;const sm=document.createElement('small');sm.textContent=(me&&nmTxt!=='You'?'You · ':'')+r.meta;
+    const n=document.createElement('span');n.textContent=nmTxt;if(r.bot&&window.DCBot)DCBot.label(n,r.bot);const sm=document.createElement('small');sm.textContent=(me&&nmTxt!=='You'?'You · ':'')+r.meta;
     nm.append(n,sm);const sc=document.createElement('span');sc.className='sc';sc.textContent=fmtN(r.score);li.append(rk,nm,sc);return li}));
   note.hidden=false;note.textContent=postBlocked?'Your scores are not posted from this device right now.'
     :rows.length?'Each player\'s best daily score. Single player games are not posted.'
