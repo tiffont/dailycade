@@ -1170,9 +1170,10 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
     <ol class="slist hsteps">
       <li><span class="sic2">1</span><span class="sl">Pick your side<small>Press the left or right side of the screen first. That thumb is your top hand. The other goes lower down the stick</small></span></li>
       <li><span class="sic2">2</span><span class="sl">Swing to shoot<small>Draw back a little and push forward fast for a wrist shot. Pull back further and the puck stays on the ice for a slap shot</small></span></li>
-      <li><span class="sic2">3</span><span class="sl">Aim with your top hand<small>Slide that thumb up or down to steer the shot side to side.</small></span></li>
+      <li><span class="sic2">3</span><span class="sl">Aim with your top hand<small>Slide that thumb up or down to steer the shot side to side</small></span></li>
       <li><span class="sic2">4</span><span class="sl">Harder goes higher<small>Ease off for the bottom targets, snap it for the top ones. Swing too hard and it sails over the bar</small></span></li>
-      <li><span class="sic2">5</span><span class="sl">Beat the clock<small>When the white rim runs out, so does your puck. Each target is a little quicker than the last</small></span></li>
+      <li><span class="sic2">5</span><span class="sl">Go backhand<small>Switch thumbs without lifting them and the stick turns over. A backhand is a little weaker, but any target it hits scores half as much again</small></span></li>
+      <li><span class="sic2">6</span><span class="sl">Beat the clock<small>When the white rim runs out, so does your puck. Each target is a little quicker than the last</small></span></li>
     </ol>
     <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
     <div class="hscore"><h3 id="hsT">Scoring</h3>
@@ -1504,7 +1505,7 @@ const R3 = (() => {
     const butt = add([s.T.x, s.T.y], u, -44), L = sl + 44;
     const meet = (p, d, q, e) => { const c = d[0] * e[1] - d[1] * e[0]; if (Math.abs(c) < .12) return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / c; return add(p, d, t); };
     // the blade's curve: straight out of the heel, then bending a little toward the net by the toe
-    const CV = HB * .27, sweep = x => -CV * Math.pow(Math.max(0, Math.min(1.05, (x - HB * .45) / (HB * 1.55))), 1.8), bl = (x, o) => add(add(heel, bd, x), bn, o + sweep(x));
+    const CV = HB * .27 * (s.back ? -1 : 1), sweep = x => -CV * Math.pow(Math.max(0, Math.min(1.05, (x - HB * .45) / (HB * 1.55))), 1.8), bl = (x, o) => add(add(heel, bd, x), bn, o + sweep(x));
     const top0 = bl(30 * k, -h0), sole0 = bl(20 * k, h0), run = (x0, x1, o) => { for (let i = 1; i <= 10; i++) { const t = i / 10; cx2.lineTo(...bl(x0 + (x1 - x0) * t, o(x0 + (x1 - x0) * t))); } };
     const topAt = x => -(h0 + (h1 - h0) * Math.min(1, x / (HB * 2))), soleAt = x => h0 + (h1 - h0) * Math.min(1, x / (HB * 2)), X1 = HB * 2;
     const in0 = add(add(heel, u, -30 * k), n, -he), out0 = add(add(heel, u, -20 * k), n, he), bt = add(butt, n, -hw), bo = add(butt, n, hw);
@@ -1639,7 +1640,7 @@ const playing=()=>['aim','roll','result','reset','ending','pause'].includes(mode
 const PAUSABLE=['aim','roll','result','reset'];
 const total=g=>g.pts.reduce((a,b)=>a+b,0);
 function freshGame(){R3.clearPile();return{pts:[],streak:0,bestStreak:0,hats:0,over:false,practice,mph:0,seq:makeSeq(practice?Math.random:rng(DAY_NO*7919+31))}}
-function rest(){W=Rink.world(Rink.puckAt(PX()));W.puck.y=HY;trail=[]}
+function rest(){if(S&&S.back){S.back=false;hand=S.backFrom}W=Rink.world(Rink.puckAt(PX()));W.puck.y=HY;trail=[]}
 
 /* ---------- flashes, callouts, banners ---------- */
 const countEl=$('#count');
@@ -1890,14 +1891,21 @@ function readHands(){ // -1 shoots left, 1 shoots right, 0 can't tell (a swing o
   if(S.id.T===null||S.id.L===null)return 0;const a=S.T.x<S.L.x?S.T:S.L,b=a===S.T?S.L:S.T;if(b.x-a.x<Wd*.15)return 0;
   return b.x>Wd*.63&&a.y-b.y>H*.03?-1:a.x<Wd*.37&&b.y-a.y>H*.03?1:0}
 function settle(){const B=restStick().B;S.B.x=B.x;S.B.y=B.y;regrip()} // line the blade up behind the puck for wherever the thumbs are now
-function changeSides(h,one){
-  const v=stickView();S.free=null;S.turn={t0:performance.now(),T:{x:v.T.x,y:v.T.y},B:{x:v.B.x,y:v.B.y},ba:v.ba,hand:v.hand};hand=h;lsSet('hand',String(h));S.sure=0;
+function changeSides(h,one,keep){
+  const v=stickView();S.free=null;S.turn={t0:performance.now(),T:{x:v.T.x,y:v.T.y},B:{x:v.B.x,y:v.B.y},ba:v.ba,hand:v.hand};hand=h;if(!keep)lsSet('hand',String(h));S.sure=0;
   if(one){const r=restStick();Object.assign(S.T,one);Object.assign(S.L,r.L)}
   else if((S.T.x-S.L.x)*h>0){const id=S.id.T,p={x:S.T.x,y:S.T.y};S.id.T=S.id.L;Object.assign(S.T,S.L);S.id.L=id;Object.assign(S.L,p)}
   settle();if(live()){whoosh(AC.currentTime,.8);blip(AC.currentTime+.16,.14,300,'triangle',.05,.2)}buzz(10)}
 function turnStep(dt){
   if(S.turn){if(S.id.T!==null)settle();if(performance.now()-S.turn.t0>=(reduced?1:TURN)){S.turn=null;S.hist=[]}return}
-  const h=S.strike||mode==='roll'?0:readHands();if(h&&h!==hand){S.sure+=dt;if(S.sure>.07)changeSides(h)}else S.sure=0}
+  if(S.id.T===null||S.id.L===null){S.sure=0;if(S.back&&!S.strike&&mode!=='roll')setBack(false);return}
+  const h=S.strike||mode==='roll'?0:readHands();
+  if(!S.back&&h&&h!==hand){S.sure+=dt;if(S.sure>.07)setBack(true)}else if(S.back&&h===S.backFrom){S.sure+=dt;if(S.sure>.07)setBack(false)}else S.sure=0}
+/* backhand (Jan 2): switch thumbs while both are still on the screen and the stick turns over, so the puck comes off the back,
+   curved side of the blade. It's harder to get on it (a little less power), so any target it hits scores half as much again */
+const BACK_X=1.5;
+function setBack(on){if(on===!!S.back)return;if(on){S.backFrom=hand;S.back=true;changeSides(-hand,null,true)}else{S.back=false;changeSides(S.backFrom,null,true)}S.sure=0;if(on&&live())blip(AC.currentTime+.12,.3,520,'triangle',.06,.3);
+  if(on&&mode==='aim')stageBanner({t:'Backhand',s:'×'+BACK_X+' points on a hit',c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.up,ms:1300})}
 function stickView(){ // what's drawn: the stick itself, or part-way across while it changes sides
   const t=S.turn;if(!t)return{T:S.T,B:S.B,ba:bladeAng(),hand,len:HB()};
   const k=clamp((performance.now()-t.t0)/TURN,0,1),e=k<.5?2*k*k:1-2*(1-k)*(1-k),q=1-2*e,vh=q>0?t.hand:hand,flat=vh>0?0:Math.PI,mix=(a,b)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e}),B=mix(t.B,S.B),T=mix(t.T,S.T);B.y=Math.max(B.y,T.y+Math.sin(Math.PI*e)*Wd*.5); // it stays a full-length stick all the way round
@@ -1937,9 +1945,9 @@ function stickMoved(t){
 function fire(t){
   const s=S.strike;S.strike=null;s.th=handAim();s.slap=!!S.free||s.low>H*.035&&Math.max(...S.hist.filter(h=>t-h.t<700).map(h=>h.ly))-S.L.y>H*.065;carry();S.free=null;const q=S.hist[S.hist.length-1],p=since(t,34);
   let dev=0;if(p){const dx=q.lx-p.lx,dy=p.ly-q.ly;if(dy>6){const f=Math.atan2(dx,dy),z=.22;dev=clamp(Math.sign(f)*Math.max(0,Math.abs(f)-z),-.6,.6)}} // a straight push goes where the dots say; a real sideways sweep drags it over
-  const th=s.th+.6*dev,pw=clamp((s.slap?(s.peak-1.1)/6.8:(s.peak-1)/3.5)*TF.power,0,1);
+  const bk=!!S.back,th=s.th+.6*dev,pw=clamp((s.slap?(s.peak-1.1)/6.8:(s.peak-1)/3.5)*TF.power*(bk?.85:1),0,1);
   const mph=Math.round(s.slap?62+pw*43:32+pw*40),T=s.slap?(.34-.1*pw)*SPOT[spot].ts:(.5-.15*pw)*SPOT[spot].tw;
-  Rink.shoot(W,shotX(th),Rink.lift(s.slap?pw:pw*SPOT[spot].wrist),T,mph);W.type=s.slap?'Slap shot':'Wrist shot';G.mph=Math.max(G.mph||0,mph);acc=0;trail=[];
+  Rink.shoot(W,shotX(th),Rink.lift(s.slap?pw:pw*SPOT[spot].wrist),T,mph);W.back=bk;W.type=bk?(s.slap?'Backhand slap shot':'Backhand'):s.slap?'Slap shot':'Wrist shot';G.mph=Math.max(G.mph||0,mph);acc=0;trail=[];
   buzz(s.slap?25:12);if(live())sfxShot(s.slap,pw);mode='roll';$('#sban').classList.remove('show');setBar();
 }
 function sfxShot(slap,p){const t=AC.currentTime;thump(t,slap?1.6:.5);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=crunch;f.type='bandpass';f.frequency.value=slap?1900:900;f.Q.value=.8;
@@ -1974,17 +1982,17 @@ function rinkEvents(ev){const on=live(),t=on?AC.currentTime:0;
     else if(e.t==='boards'){thump(t,1);blip(t,.5,150,'triangle',.08)}
   }}
 function finishRoll(){
-  const res=W.res,p=res.score;G.pts.push(p);W.done=true;S.strike=null;
+  const res=W.res,raw=res.score,p=W.back&&raw>10?Math.round(raw*BACK_X):raw;G.pts.push(p);G.dc=(G.dc||[]);G.dc.push(raw===100);W.done=true;S.strike=null;
   if(p>=50){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak)}else G.streak=0;
-  const perfect=!G.free&&G.pts.length===BALLS&&G.pts.every(v=>v===100),hat=G.streak===3&&!G.tut;
+  const perfect=!G.free&&G.pts.length===BALLS&&G.dc.length===BALLS&&G.dc.every(Boolean),hat=G.streak===3&&!G.tut;
   if(perfect)celebrate('perfect');
   else if(hat){G.hats++;celebrate('hat')}
   else{
-    if(p===100){flash('100','go goldc');buzz(30)}else if(p===0){flash(res.why,'go','#ff7a6b');if(res.why==='Too slow'&&live())blip(AC.currentTime,.5,196,'triangle',.25)}else flash(String(p),'',PCOL[p]);
+    if(raw===100){flash(String(p),'go goldc');buzz(30)}else if(p===0){flash(res.why,'go','#ff7a6b');if(res.why==='Too slow'&&live())blip(AC.currentTime,.5,196,'triangle',.25)}else flash(String(p),'',PCOL[p]);
     sfxScore(p);
     const shot=W.type?W.type+' · '+W.puck.mph+' mph':'';
     if(G.streak>3)stageBanner({t:G.streak+' in a row',s:shot,c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.up,ms:1700});
-    else if(shot)stageBanner({t:W.type,s:W.puck.mph+' mph'+(p===10?' · in the net, off the target':''),c:'var(--mint)',tint:'#1b2a1e',i:BAN_ICON.up,ms:1700});
+    else if(shot)stageBanner({t:W.type,s:W.puck.mph+' mph'+(W.back&&raw>10?' · ×'+BACK_X+' backhand bonus':'')+(p===10?' · in the net, off the target':''),c:'var(--mint)',tint:'#1b2a1e',i:BAN_ICON.up,ms:1700});
   }
   const big=perfect||hat;resT=0;
   if(!G.free&&G.pts.length>=BALLS){G.over=true;mode='ending';setTimeout(gameOver,perfect?4300:big?2600:1700)}
@@ -2057,7 +2065,7 @@ function frame(now){
   R3.drawShards();R3.drawTarget(tgt);R3.drawGoal();
   if(pk&&!far)R3.drawPuck(pk,trail);
   if(!home&&stickA>.3){const v=stickView(),B=v.B;
-    cx.globalAlpha=1;R3.drawStick({T:v.T,rT:S.T,L:S.L,B,ba:v.ba,blade:v.len,hand:v.hand,k:bladeSize(B.y),grip:{T:S.id.T!==null,L:S.id.L!==null},hintA:aiming||mode==='reset'?1:0})}
+    cx.globalAlpha=1;R3.drawStick({back:!!S.back,T:v.T,rT:S.T,L:S.L,B,ba:v.ba,blade:v.len,hand:v.hand,k:bladeSize(B.y),grip:{T:S.id.T!==null,L:S.id.L!==null},hintA:aiming||mode==='reset'?1:0})}
   if(playing())updateHUD();
 }
 
@@ -2105,7 +2113,7 @@ function gameOver(){
   if(!PREVIEW&&window.DCTrack)DCTrack('snipe',G.practice?'finish_practice':'finish_daily');
   const score=total(G),pb=G.practice?abest:best,nb=score>pb&&score>0;
   if(nb){if(G.practice){abest=score;lsSet('abest',String(abest))}else{best=score;lsSet('best',String(best))}showToast(score)}
-  const sum={day:DAY_NO,practice:G.practice,score,pts:G.pts.slice(),hundreds:G.pts.filter(v=>v===100).length,fifties:G.pts.filter(v=>v>=50&&v<100).length,mph:G.mph||0,streak:G.bestStreak,hats:G.hats||0,pb,nb,best:G.practice?abest:best};
+  const sum={day:DAY_NO,practice:G.practice,score,pts:G.pts.slice(),hundreds:(G.dc||[]).filter(Boolean).length,fifties:G.pts.filter((v,i)=>v>=50&&!(G.dc||[])[i]).length,mph:G.mph||0,streak:G.bestStreak,hats:G.hats||0,pb,nb,best:G.practice?abest:best};
   if(!G.practice){playedDay=DAY_NO;lsSet('played',String(DAY_NO));lsDel('prog');daily=sum;lsSet('daily',JSON.stringify(sum));postScore(sum)}
   lastSum=sum;
   fillOver(sum);setBar();updateHUD();
@@ -2139,7 +2147,7 @@ function fillOver(m){
   $('#oMore').open=false; // More info starts closed
   $('#oFacts').innerHTML=m.partial?row('var(--fg)','star','Personal best',fmtN(bestNow)):[
     row(PCOL[100],'h','Bullseyes',m.hundreds),row(PCOL[50],'ring','50 or more',m.fifties),row('var(--mint)','streak','Hardest shot',(m.mph||0)+' mph'),row('var(--fg)','avg','Average per puck',fmtN(m.score/BALLS)),
-    m.score===BALLS*100?row(PCOL[100],'crown','Perfect game',fmtN(BALLS*100)):'',
+    m.hundreds===BALLS?row(PCOL[100],'crown','Perfect game',fmtN(m.score)):'',
     m.hats?row('var(--mint)','hat','Hat tricks',m.hats):'',
     m.streak>1?row('var(--amber)','streak','50+ in a row',m.streak):'',
     m.nb?row('var(--mint)','ok','New personal best',m.pb?'+'+fmtN(m.score-m.pb):fmtN(m.score)):row('var(--fg)','star','Personal best',fmtN(bestNow))].join('');
