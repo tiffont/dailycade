@@ -1858,14 +1858,15 @@ const S={T:{x:0,y:0},L:{x:0,y:0},B:{x:0,y:0},a:0,len:200,del:0,raw:0,id:{T:null,
 const held=()=>S.id.T!==null||S.id.L!==null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 function withAim(fn){const keep=Object.assign({},R3.cam);Object.assign(R3.cam,POSE.aim());const v=fn();Object.assign(R3.cam,keep);return v}
-function puckScreen(){return withAim(()=>{const p=R3.proj(PX(),PH/2,HY),r=PR*R3.cam.F/p[2];return{x:p[0],y:p[1],r,line:p[1]+r*1.05}})} // line: where the blade sits when it's touching the puck
+function puckScreen(){const pk=W&&W.puck&&W.puck.ph==='rest'?W.puck:null;return withAim(()=>{const p=R3.proj(pk?pk.x:PX(),PH/2,pk?pk.y:HY),r=PR*R3.cam.F/p[2];return{x:p[0],y:p[1],r,line:p[1]+r*1.05}})} // line: where the blade sits when it's touching the puck
 /* where the puck sits: against the front of the blade, whichever way the blade is turned */
 const bladeAng=()=>S.a-(hand>0?baseAngle():-baseAngle());
 function bladeSize(y){const l=puckScreen().line;return clamp(.5+.5*(y-H*.4)/(l-H*.4),.55,1.2)}
 function onBlade(){const P=puckScreen(),v=stickView(),off=(P.line-P.y)*bladeSize(v.B.y),nx=-Math.sin(v.ba)*v.hand,ny=Math.cos(v.ba)*v.hand;
   const g=withAim(()=>R3.unproj(v.B.x-nx*off,clamp(v.B.y-ny*off,H*.49,H*1.06),PH/2));return g?[g[0],clamp(g[1],HY-.5,HY+1.5)]:[PX(),HY]}
 function carry(){const b=W.puck;if(b.ph!=='rest')return;
-  if(!held()&&S.free)pickUp();
+  if(!held()){if(S.free)pickUp();return} // let go: the puck stays put and the stick comes back to it
+  if(!S.mouse&&(S.id.T===null||S.id.L===null))return; // one thumb only moves the stick, not the puck (Jan 2)
   if(S.free)return; // left on the ice behind a wind-up
   const g=onBlade(),k=clamp((performance.now()-S.join)/130,.12,1);b.spin+=Math.hypot(b.x-g[0],b.y-g[1])*5*k;b.x+=(g[0]-b.x)*k;b.y+=(g[1]-b.y)*k}
 function pickUp(){S.free=null;S.join=performance.now();S.ly0=S.L.y} // back on the blade
@@ -2196,7 +2197,7 @@ board.addEventListener('pointerdown',e=>{
   if(S.id.T===null&&S.id.L===null)k=e.pointerType==='mouse'?'L':Math.hypot(p.x-S.T.x,p.y-S.T.y)<Math.hypot(p.x-S.L.x,p.y-S.L.y)?'T':'L';
   else{k=S.id.T===null?'T':'L'; // second thumb: whichever is on the top-hand side is the top hand
     const o=k==='T'?'L':'T',wrong=(k==='T'?p.x-S[o].x:S[o].x-p.x)*hand>0;if(wrong){S.id[k]=S.id[o];Object.assign(S[k],S[o]);k=o}}
-  S.id[k]=e.pointerId;Object.assign(S[k],p);const h=readHands();if(h&&h!==hand)changeSides(h);else if(!S.turn)regrip();
+  S.id[k]=e.pointerId;Object.assign(S[k],p);if(S.id.T!==null&&S.id.L!==null)S.join=performance.now(); /* both on: the puck eases onto the blade */const h=readHands();if(h&&h!==hand)changeSides(h);else if(!S.turn)regrip();
 });
 board.addEventListener('pointermove',e=>{const k=S.id.T===e.pointerId?'T':S.id.L===e.pointerId?'L':null;if(!k)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const c of(evs.length?evs:[e])){Object.assign(S[k],ptXY(c));stickMoved(c.timeStamp||performance.now())}});
