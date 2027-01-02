@@ -1863,7 +1863,7 @@ function puckScreen(){const pk=mode==='aim'&&W&&W.puck&&W.puck.ph==='rest'?W.puc
 const bladeAng=()=>S.a-(hand>0?baseAngle():-baseAngle());
 function bladeSize(y){const l=puckScreen().line;return clamp(.5+.5*(y-H*.4)/(l-H*.4),.55,1.2)}
 function onBlade(){const P=puckScreen(),v=stickView(),off=(P.line-P.y)*bladeSize(v.B.y),nx=-Math.sin(v.ba)*v.hand,ny=Math.cos(v.ba)*v.hand;
-  const g=withAim(()=>R3.unproj(v.B.x-nx*off,clamp(v.B.y-ny*off,H*.49,H*1.06),PH/2));return g?[g[0],clamp(g[1],HY-.5,HY+1.5)]:[PX(),HY]}
+  const g=withAim(()=>R3.unproj(v.B.x-nx*off,v.B.y-ny*off,PH/2));return g?[clamp(g[0],-3.5,3.5),clamp(g[1],HY-1.5,Rink.D-.5)]:[PX(),HY]}
 function carry(){const b=W.puck;if(b.ph!=='rest')return;
   if(S.slide){const k=clamp((performance.now()-S.slide.t0)/(reduced?1:TURN),0,1),e=k<.5?2*k*k:1-2*(1-k)*(1-k);b.x=S.slide.x0+(PX()-S.slide.x0)*e;b.y=S.slide.y0+(HY-S.slide.y0)*e;b.spin+=.3;if(k>=1)S.slide=null;return} // changing sides: it goes across with the stick
   if(!held()){if(S.free)pickUp();return} // let go: the puck stays put and the stick comes back to it
@@ -1873,14 +1873,14 @@ function carry(){const b=W.puck;if(b.ph!=='rest')return;
 function pickUp(){S.free=null;S.join=performance.now();S.ly0=S.L.y} // back on the blade
 /* the wind-up (Jan 2): a quick pull back with the low hand leaves the puck sitting on the ice for a slap shot; a slow pull
    just brings it along, the way you'd stickhandle. Only the speed of that pull decides it */
-const PULL_V=1.3,PULL_MIN=.015; // screen heights a second, and the least distance that counts
+const PULL_V=.5,PULL_MIN=.012; // screen heights a second down the screen, and the least distance that counts
 function leavePuck(){
   S.ly0=Math.min(S.ly0,S.L.y);
   if(S.free||S.strike||S.id.L===null||S.id.T===null||S.turn)return;
-  const q=S.hist[S.hist.length-1],p=q&&since(q.t,60);if(!p||p===q)return;
+  const q=S.hist[S.hist.length-1],p=q&&since(q.t,50);if(!p||p===q)return;
   const dt=Math.max(12,q.t-p.t)/1000,back=q.ly-p.ly,v=back/dt/H;
-  if(v<PULL_V||back<H*PULL_MIN||Math.abs(q.lx-p.lx)>back*1.2)return; // mostly straight back, and fast
-  S.free={line:puckScreen().line};buzz(6);/* the puck stays where it was when the pull began */if(live())blip(AC.currentTime,.1,420,'triangle',.035,.2)}
+  if(v<PULL_V||back<H*PULL_MIN)return; // fast enough, and far enough, down the screen
+  {const b=W.puck;if(b&&b.ph==='rest'&&p.px!=null){b.x=p.px;b.y=p.py}}S.free={line:puckScreen().line};buzz(6);/* the puck stays where it was when the pull began */if(live())blip(AC.currentTime,.1,420,'triangle',.035,.2)}
 const topHand=()=>({x:hand>0?Wd*.15:Wd*.85,y:H*.6}),HB=()=>Wd*.13; // HB: half the blade's length
 function restStick(){const P=puckScreen(),T=topHand(),B={x:P.x,y:P.line},e={x:B.x-HB()*hand,y:B.y}; // e: the heel, where the shaft ends and the blade turns
   return{T,B,L:{x:T.x+(e.x-T.x)*.55,y:T.y+(e.y-T.y)*.55},len:Math.hypot(B.x-T.x,B.y-T.y),a:Math.atan2(B.y-T.y,B.x-T.x)}}
@@ -1936,14 +1936,15 @@ function thumbs(){const q=S.hist[S.hist.length-1],p=q&&since(q.t,26);if(!p||p===
   return 1.95*(Math.hypot(q.lx-p.lx,q.ly-p.ly)+.7*Math.max(0,q.ty-p.ty))/dt/H}
 function stickMoved(t){
   if(S.turn)return;
-  const prev=S.hist[S.hist.length-1];place();S.hist.push({t,x:S.B.x,y:S.B.y,lx:S.L.x,ly:S.L.y,tx:S.T.x,ty:S.T.y});
+  const prev=S.hist[S.hist.length-1];place();S.hist.push({t,x:S.B.x,y:S.B.y,lx:S.L.x,ly:S.L.y,tx:S.T.x,ty:S.T.y,px:W&&W.puck?W.puck.x:0,py:W&&W.puck?W.puck.y:0});
   while(S.hist.length>2&&t-S.hist[0].t>800)S.hist.shift();
+  if(mode==='aim'&&prev)leavePuck(); // the quick pull: anywhere, whether or not the target is up yet
   if(mode!=='aim'||!tgt||!tgt.up||tgt.gone||!prev)return;
   const line=puckScreen().line,{up}=speedAt(t),v=thumbs();
   if(S.strike){const k=S.strike;if(v>k.peak){if(v>k.peak*1.03&&k.low<H*.035)k.wait=Math.min(115,t-k.t+32);k.peak=v} // it counts for as long as it's still speeding up
     if(S.free){if(S.B.y<=S.free.line)fire(t);else if(v<k.peak*.3)S.strike=null;return} // a slap shot goes the moment the blade gets there
     if((S.B.y<=line&&t-k.t>=k.wait)||v<k.peak*.55||t-k.t>380)fire(t);return} // it leaves where a real one does: as the blade comes through, or when the snap is over
-  leavePuck();if(S.free&&S.B.y>S.free.line+H*.02)S.free.away=true;if(S.free&&S.free.away&&S.B.y<=S.free.line&&(up<1.2||v<1.15)){pickUp();return} // eased back up to it (after really going back): on the blade again
+  if(S.free&&S.B.y>S.free.line+H*.02)S.free.away=true;if(S.free&&S.free.away&&S.B.y<=S.free.line&&(up<1.2||v<1.15)){pickUp();return} // eased back up to it (after really going back): on the blade again
   let hi=1e9,low=0;for(const h of S.hist)if(t-h.t<650){hi=Math.min(hi,h.ly);low=Math.max(low,h.ly-hi)} // low: how far the low hand was pulled back first
   if(up<1.2||v<1.15)return; // not a shooting motion: the puck just goes along with the stick
   if(!S.mouse&&(S.id.T===null||S.id.L===null))return; // both thumbs have to be on the stick to shoot (Jan 2)
