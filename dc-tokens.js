@@ -34,7 +34,7 @@
     <g class="lid"><path d="M14 48V34c0-12 10-20 22-20h48c12 0 22 8 22 20v14z" fill="#bf7634"/>
       <rect x="22" y="16" width="8" height="32" fill="#f2b632"/><rect x="90" y="16" width="8" height="32" fill="#f2b632"/><rect x="14" y="42" width="92" height="6" fill="#8a4f1e"/></g></svg>`;
   const RAR={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary'};
-  const GAME={spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
+  const GAME={spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings',snipe:'Snipe'};
   // little previews for items (Spiral balls drawn as footballs in their colors)
   const BALLCOL={nfl:['#8a4a26','#f4f0e8'],water:['#4696f0','#aadeff'],glass:['#cfe9ff','#ffffff'],fire:['#ff6a1c','#ffd45e'],classic:['#9deba8','#08220e']};
   const ballSvg=k=>{const [a,b]=BALLCOL[k]||BALLCOL.classic;return `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><ellipse cx="32" cy="32" rx="26" ry="15" fill="${a}" ${k==='glass'?'fill-opacity=".55" stroke="#9fc6e6" stroke-width="1.5"':''}/>

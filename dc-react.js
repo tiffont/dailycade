@@ -9,7 +9,7 @@
   const LABEL=Object.assign({snail:'Too slow'},Object.fromEntries(LIST)); // snail: links sent before it was swapped for the lollipop
   const src=id=>'/react/'+id+'.svg';
   const GAME=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
-  const NAMES={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
+  const NAMES={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings',snipe:'Snipe'};
   let cur=null, pass=false;
 
   const css=`

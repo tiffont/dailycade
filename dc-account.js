@@ -16,7 +16,7 @@
   const SCOPE=window.DC_STAGING?'staging':'live';
   const LS=window.localStorage;
   // keys that follow the account: the site's own (dc.) and each game's; not admin/tracking/session bits or Supabase's own
-  const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct|tk)/.test(k);
+  const SYNC=k=>/^(dc\.|gambit|dropface|slice|trace|spiral|frames|rings|snipe)/.test(k)&&!/^dc\.(admin|trk|live|boards|hidden|acct|tk)/.test(k);
   const KEEP_ON_SIGNOUT=/(\.sfx|\.music|\.musicVol|\.muted|-muted|\.theme)$/; // sound and theme stay on the device after signing out
   // pictures (Dec 29): 3D objects from the games, pre-rendered to /avatars/<id>.png; stored as 'av:<id>' (old emoji picks fall back to the default)
   const AVATARS=[['slice-apple','Apple'],['slice-donut','Donut'],['slice-cupcake','Cupcake'],['slice-duck','Duck'],['slice-rocket','Rocket'],['slice-crown','Crown'],

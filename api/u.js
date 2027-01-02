@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const SB_URL = 'https://qtcxlnchxztinnzbuwmd.supabase.co';
 const SB_KEY = 'sb_publishable_Mh7eThLTfeBTyY_8lRWv3w_OLI7KriP'; // public (read-only) key, same as the site uses
-const GAMES = ['gambit', 'dropface', 'slice', 'trace', 'spiral', 'frames', 'rings'];
+const GAMES = ['gambit', 'dropface', 'slice', 'trace', 'spiral', 'frames', 'rings', 'snipe'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let page = null;
 const app = () => page || (page = readFileSync(join(process.cwd(), 'index.html'), 'utf8'));

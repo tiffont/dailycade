@@ -17,7 +17,7 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
   /* staging only: open a game with ?firsttime to play it like a brand-new player on this device.
      Clears that game's saved progress (daily played, bests, hand, achievements, guided round) but keeps sound settings. */
   if(STG&&/[?&#]firsttime\b/.test(location.search+location.hash)){try{
-    const g=(location.pathname.match(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/)||[])[1];
+    const g=(location.pathname.match(/\/(gambit|dropface|slice|trace|spiral|frames|rings|snipe)(\.html)?$/)||[])[1];
     if(g){const keep=/(\.sfx|\.music|\.musicVol|\.muted|\.epoch|\.resetAt)$/;
       for(const k of Object.keys(localStorage))if((k.startsWith(g+'.')||k.startsWith(g+'-')||k.startsWith(g+'1.'))&&!keep.test(k))localStorage.removeItem(k);
       localStorage.removeItem('dc.coach.'+g);
@@ -148,7 +148,7 @@ try{const st=document.createElement('style');st.textContent='[tabindex="-1"]:foc
       const box=sub.closest('dialog'),big=box&&box.querySelector('.sbig strong');if(!big)return;
       const v=parseInt((big.textContent||'').replace(/[^\d-]/g,''),10);if(isFinite(v))DCStreak.score(g,v)})}
   let pillQ=0;const pillSoon=()=>{if(!pillQ)pillQ=requestAnimationFrame(()=>{pillQ=0;pill()})};
-  const streakWatch=()=>{if(/\/(gambit|dropface|slice|trace|spiral|frames|rings)(\.html)?$/.test(location.pathname)||document.getElementById('oSub'))
+  const streakWatch=()=>{if(/\/(gambit|dropface|slice|trace|spiral|frames|rings|snipe)(\.html)?$/.test(location.pathname)||document.getElementById('oSub'))
     new MutationObserver(pillSoon).observe(document.body,{subtree:true,childList:true,characterData:true})};
   if(document.body)streakWatch();else addEventListener('DOMContentLoaded',streakWatch);
   /* challenge funnel: someone who arrived from a challenge link and then plays (and beats it) that same day */
@@ -186,7 +186,7 @@ document.addEventListener('click',function(e){
   if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;
   let u;try{u=new URL(a.getAttribute('href'),location.href)}catch(err){return}
-  if(u.origin!==location.origin||!/^\/(gambit|dropface|slice|trace|spiral|frames|rings|market)(\.html)?\/?$/.test(u.pathname))return;
+  if(u.origin!==location.origin||!/^\/(gambit|dropface|slice|trace|spiral|frames|rings|snipe|market)(\.html)?\/?$/.test(u.pathname))return;
   if(u.pathname.replace(/\.html$|\/$/,'')===location.pathname.replace(/\.html$|\/$/,''))return; // same game: no switch-on
   try{sessionStorage.setItem('dc.crton','1')}catch(err){}
 },true);

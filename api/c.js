@@ -10,6 +10,7 @@ const GAMES = {
   spiral:   { name: 'Spiral',   page: '/spiral',   tag: 'Ten throws, one target. Throw the perfect spiral.' },
   frames:   { name: 'Frames',   page: '/frames',   tag: 'One lane, ten pins. Knock them all down.' },
   rings:    { name: 'Rings',    page: '/rings',    tag: 'Ten balls, six rings. Make them count.' },
+  snipe:    { name: 'Snipe',    page: '/snipe',    tag: 'Ten pucks, two thumbs. Pick your corner.' },
 };
 // reactions a challenger can send (see dc-react.js); kept off the preview card so it's a surprise when the friend opens the link
 const REACT = { fire: 'Too hot', crown: 'Bow down', mic: 'Mic drop', gg: 'GG', eyes: 'Your move', trophy: 'Beat that', zap: 'Zing!', snail: 'Too slow', lolly: 'Suck it!', luck: 'Good luck', sweat: 'Sweating?', bullseye: 'Bullseye', rocket: 'Catch me' };

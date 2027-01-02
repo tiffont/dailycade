@@ -184,7 +184,7 @@ dialog .crt i{opacity:.04}
 <script src="dc-db.js"></script>
 <script src="dc-crt.js"></script>
 <script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=2"></script><script src="slice-objects.js"></script><script src="dc-chest.js?v=40"></script>
-<script src="dc-more.js"></script><script src="dc-switch.js?v=6"></script>
+<script src="dc-more.js"></script><script src="dc-switch.js?v=7"></script>
 <div class="app">
   <div class="crt" aria-hidden="true"><i></i></div>
   <header class="top">
@@ -258,6 +258,8 @@ const BALL={
   chrome:{m:D.football((i,j,n,m)=>{const t=(Math.sin(j/m*6.283*2+i*.35)+1)/2,b=Math.round(110+t*140);return [b,b+4,Math.min(255,b+12)]}),la:.3},
   comet:{m:D.football((i,j,n)=>{const k=hash(i,j,9),hot=i>n*.65;return hot&&k>.45?FIRE_C[Math.floor(k*3.9)%4]:k>.8?[104,92,86]:[66,58,54]},.25),la:.3}
 };
+// Snipe: a hockey puck, ridged round the edge
+const puck=col=>D.lathe([[0,.2],[.34,.2],[.62,.2],[.66,.15],[.66,-.15],[.62,-.2],[.34,-.2],[0,-.2]],32,col);
 const cardBack=(a,b,pat)=>{const f=(i,j,gx,gy)=>i===0||j===0||i===gx-1||j===gy-1?[242,242,240]:pat(i,j,gx,gy)?a:b;return D.card(f,f)}; // the same back on both faces, with a white border like a real card
 const PH={ // examples for games without items yet (not for sale)
   gambit:[
@@ -283,7 +285,11 @@ const PH={ // examples for games without items yet (not for sale)
   rings:[
     {id:'rings-gold',name:'Gold rings',blurb:'Heavy, shiny, satisfying',rarity:'common',price:100,mesh:{m:D.torus(()=>[242,193,78])},spin:'ring'},
     {id:'rings-neon',name:'Neon rings',blurb:'Bright pink tubes of light',rarity:'rare',price:250,mesh:{m:D.torus((i)=>i%6<3?[255,138,216]:[255,190,236])},spin:'ring'},
-    {id:'rings-candy',name:'Candy rings',blurb:'Striped like a candy cane',rarity:'epic',price:600,mesh:{m:D.torus((i,j)=>(i+j)%6<3?[229,72,77]:[245,245,240])},spin:'ring'}]
+    {id:'rings-candy',name:'Candy rings',blurb:'Striped like a candy cane',rarity:'epic',price:600,mesh:{m:D.torus((i,j)=>(i+j)%6<3?[229,72,77]:[245,245,240])},spin:'ring'}],
+  snipe:[
+    {id:'snipe-puck-classic',name:'Classic puck',blurb:'Black rubber, straight from the rink',rarity:'common',price:100,mesh:{m:puck((i)=>i===2||i===4?[104,109,116]:[84,88,95]),la:.7},spin:'puck'},
+    {id:'snipe-puck-glow',name:'Glow puck',blurb:'Leaves the goalie seeing pink',rarity:'rare',price:250,mesh:{m:puck((i,j)=>i===1||j%4===0?[255,190,236]:[255,110,200])},spin:'puck'},
+    {id:'snipe-puck-gold',name:'Gold puck',blurb:'For the overtime winner',rarity:'epic',price:600,mesh:{m:puck((i,j)=>(i+j)%5===0?[255,236,170]:[242,193,78])},spin:'puck'}]
 };
 /* ---- merch: Dailycade apparel with the multicolour globe ---- */
 const GRAD=[[157,235,168],[242,193,78],[255,138,216],[196,155,255],[124,200,255]];
@@ -345,13 +351,13 @@ const MERCH=[
   {id:'merch-tee-black',name:'Black tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-cap-black',name:'Black cap',blurb:'Six panels, a curved brim, the globe up front',rarity:'legendary',price:4000,mesh:{m:cap([40,40,46]),la:.95},spin:'merch'},
   {id:'merch-tee-white',name:'White tee',blurb:'Heavyweight cotton, the multicolour globe on the chest',rarity:'legendary',price:5000,mesh:{m:tee([236,236,232]),la:.6},spin:'merch'}];
-const GAMES={pfp:'PFPs',merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings'};
-const GCOL={pfp:'#ffd36e',merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8'};
-const TAG={pfp:'Profile pictures made from the games. Shown in your menu.',spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.'};
-const NEW_GAMES=['trace','spiral','frames','rings'];
+const GAMES={pfp:'PFPs',merch:'Merch',spiral:'Spiral',gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',frames:'Frames',rings:'Rings',snipe:'Snipe'};
+const GCOL={pfp:'#ffd36e',merch:'#c49bff',spiral:'#ff9f5a',gambit:'#c49bff',dropface:'#9aa3a0',slice:'#f2c14e',trace:'#7cc8ff',frames:'#9deba8',rings:'#ff8ad8',snipe:'#ff6b6b'};
+const TAG={pfp:'Profile pictures made from the games. Shown in your menu.',spiral:'Aim the ball down the spiral. Land it in the bullseye.',gambit:'Throw cards. Combine powers. Survive the fall.',dropface:'Drop the ball. Hit the slots. Chase the big score.',slice:'Things fly at you. Cut them in half, perfectly.',trace:'Trace the shape as fast and close as you can.',frames:'Bowl ten frames. Chase the perfect game.',rings:'Toss the rings. Land them on the pegs.',snipe:'Ten pucks, two thumbs. Pick your corner.'};
+const NEW_GAMES=['trace','spiral','frames','rings','snipe'];
 let hidden=[];try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'[]'),l=JSON.parse(localStorage.getItem('dc.live')||'[]');hidden=h.concat(NEW_GAMES.filter(g=>!l.includes(g)&&!h.includes(g)))}catch(e){hidden=NEW_GAMES}
 if(window.DC_STAGING)hidden=[];
-const ORDER=['spiral','slice','dropface','trace','frames','rings','gambit','pfp'].filter(g=>!hidden.includes(g));
+const ORDER=['spiral','slice','dropface','trace','frames','rings','snipe','gambit','pfp'].filter(g=>!hidden.includes(g));
 let st=null,cat=(location.hash.slice(1)||'').toLowerCase(),open=null,confirmId='',busy=false,msg='',err=false,fi=0;
 if(cat&&!ORDER.includes(cat))cat='';
 // Frames' bowling balls (the game draws the real ones; these are the Store's likenesses)
@@ -419,7 +425,7 @@ const featured=()=>{const a=all(),real=a.filter(i=>i.real&&!owned(i.id)).sort((x
 const shelf=()=>{const a=all(),real=a.filter(i=>!i.free&&i.real).reverse(),rest=[];for(const g of ORDER)if(g!=='spiral'){const x=itemsOf(g)[0];if(x)rest.push(x)}return [...real,...rest].slice(0,12)}; // the newest 12
 /* ---- drawing ---- */
 const views=new Map();let yaw=0,drag=null;
-const pose=it=>({pfp:{tilt:0,pitch:.32,dist:3.4,scale:1.05},ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
+const pose=it=>({pfp:{tilt:0,pitch:.32,dist:3.4,scale:1.05},ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},puck:{tilt:.35,pitch:.5,dist:3,scale:1.15},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
 function paint(cv,it,t,k,spinYaw){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const cx=cv.getContext('2d');cx.clearRect(0,0,w,h);
   const M=it.mesh,mesh=M.frames?M.frames[Math.floor(t/70)%M.frames.length]:M.m,p=pose(it);

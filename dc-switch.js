@@ -11,12 +11,13 @@
     ['trace','Trace','Ten shapes. Stay on the line. Build your pile.','#f2c14e'],
     ['spiral','Spiral','Ten throws, one target. Throw the perfect spiral.','#5fc9f3'],
     ['frames','Frames','One lane, ten pins. Knock them all down.','#ff9f5a'],
-    ['rings','Rings','Ten balls, six rings. Make them count.','#3fd4c0']];
-  const NEW=['trace','spiral','frames','rings']; // the newest games: tagged "New" for each player until they've played it
+    ['rings','Rings','Ten balls, six rings. Make them count.','#3fd4c0'],
+    ['snipe','Snipe','Ten pucks, two thumbs. Pick your corner.','#ff6b6b']];
+  const NEW=['trace','spiral','frames','rings','snipe']; // the newest games: tagged "New" for each player until they've played it
   const tried=id=>{const s=st(id);if((s.best||0)>0||s.today)return true;try{return localStorage.getItem('dc.coach.'+id)==='1'}catch(e){return false}}; // finished a daily, or started a game (the guided round is seen on the first play)
   const HERE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
   const DF=HERE==='dropface',MK=HERE==='market'; // Dropface's pages use their own modal markup
-  const hidden=()=>{try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'null');if(Array.isArray(h))return h}catch(e){}return['spiral','frames','rings']};
+  const hidden=()=>{try{const h=JSON.parse(localStorage.getItem('dc.hidden')||'null');if(Array.isArray(h))return h}catch(e){}return['spiral','frames','rings','snipe']};
   const live=()=>{const h=hidden();return ALL.filter(([id])=>id===HERE||!h.includes(id))};
   const st=id=>{try{return window.DCStreak?DCStreak.get(id):{}}catch(e){return{}}};
   const track=n=>{try{window.DCTrack&&DCTrack(HERE,n)}catch(e){}};

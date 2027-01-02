@@ -201,7 +201,7 @@
 
   const tierOf=c=>TIERS.find(t=>t[0]===(c&&c.tier));
   const day=c=>new Date((c.date||c.play_date)+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
-  const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings'};
+  const GN={gambit:'Gambit',dropface:'Dropface',slice:'Slice',trace:'Trace',spiral:'Spiral',frames:'Frames',rings:'Rings',snipe:'Snipe'};
   // one day's readout lines: daily total, rank, where you landed among everyone, each game, and how the tokens add up
   // Dec 29: a chest for a day with no dailies played holds only a pity amount
   function noneLines(c,gifts,sum,COIN){
