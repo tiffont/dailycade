@@ -5,6 +5,7 @@
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])){margin-top:4px!important} /* Challenge a friend first, then Play again under it */
 #over .dcrow:has(~#practiceBtn:not([hidden]),~#dailyBtn:not([hidden])) #challengeBtn{margin-bottom:2px!important} /* 16px of space between them, same as before */
 #over .dcrow~.drop:not([hidden]){margin-bottom:28px} /* the extra room under the last button moves to Play again */
+.freebtn{all:unset;cursor:pointer;margin-top:4px;padding:8px 14px;border-radius:999px;border:1.5px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.75);font:600 13px/1 inherit;text-align:center;align-self:center}.freebtn:hover{color:#fff;border-color:#fff}
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script><script src="dc-coach.js"></script>
 <script src="dc-crt.js"></script>
@@ -1139,6 +1140,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
       <p class="coin">Solo or Global?</p>
       <button class="drop go2 white daily" id="go">Daily challenge</button>
       <button class="drop go2" id="arcadeBtn">Single player</button>
+      <button class="freebtn" id="freeBtn" type="button" hidden>Free play · testing</button>
     </div>
     <section class="daybar" aria-label="Game mode"><div class="dayhead"><b id="modeTitle">Daily Game <span>No. 1</span></b></div></section>
   </div>
@@ -1152,10 +1154,8 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 <dialog class="dccu" id="cust" aria-labelledby="cuT">
   <div class="cuh"><h2 id="cuT" tabindex="-1" autofocus>Customize</h2></div>
   <div class="cub">
-    <p class="culbl" id="cuSL">Shoot from</p><div class="cupick two" id="cuSpot" role="radiogroup" aria-labelledby="cuSL"></div>
+    <p class="culbl" id="cuSL">Distance</p><div class="cupick two" id="cuSpot" role="radiogroup" aria-labelledby="cuSL"></div>
     <p class="culbl" id="cuPL">Puck</p><div class="cupick" id="cuPuck" role="radiogroup" aria-labelledby="cuPL"></div>
-    <p class="cunote">New pucks are on the way.</p>
-    <button class="curow" id="cuGuide" type="button" role="switch" aria-checked="false"><span>Aim guide<small>Dots on the ice show where you're aiming</small></span><i></i></button>
     <button class="cudone" id="cuDone" type="button">Done</button>
   </div>
 </dialog>
@@ -1170,7 +1170,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
     <ol class="slist hsteps">
       <li><span class="sic2">1</span><span class="sl">Pick your side<small>Press the left or right side of the screen first. That thumb is your top hand. The other goes lower down the stick</small></span></li>
       <li><span class="sic2">2</span><span class="sl">Swing to shoot<small>Draw back a little and push forward fast for a wrist shot. Pull back further and the puck stays on the ice for a slap shot</small></span></li>
-      <li><span class="sic2">3</span><span class="sl">Aim with your top hand<small>Slide that thumb up or down to steer the shot side to side. The aim guide in Customize shows where it's headed</small></span></li>
+      <li><span class="sic2">3</span><span class="sl">Aim with your top hand<small>Slide that thumb up or down to steer the shot side to side.</small></span></li>
       <li><span class="sic2">4</span><span class="sl">Harder goes higher<small>Ease off for the bottom targets, snap it for the top ones. Swing too hard and it sails over the bar</small></span></li>
       <li><span class="sic2">5</span><span class="sl">Beat the clock<small>When the white rim runs out, so does your puck. Each target is a little quicker than the last</small></span></li>
     </ol>
@@ -1754,16 +1754,16 @@ function setText(id,v){if(hud[id]!==v){hud[id]=v;document.getElementById(id).tex
 const PCOLS={100:'var(--gold-solid)',50:'#e4e9e5',11:'var(--mint)',10:'#8b908e',0:'#ff7a6b'};const pcol=p=>p>=100?PCOLS[100]:p>=50?PCOLS[50]:p>10?PCOLS[11]:p>0?PCOLS[10]:PCOLS[0];const PCOL=new Proxy(PCOLS,{get:(o,k)=>pcol(+k)});
 function updateHUD(){
   const pr=mode==='idle'?practice:(G?G.practice:practice);
-  const ttl=pr?'Practice Mode':'Daily Game <span>No. '+DAY_NO+'</span>';
+  const ttl=G&&G.free?'Free play <span>'+G.pts.length+' shots</span>':pr?'Practice Mode':'Daily Game <span>No. '+DAY_NO+'</span>';
   if(hud.ttl!==ttl){hud.ttl=ttl;$('#modeTitle').innerHTML=ttl}
   if(!G)return;
   const sc=total(G);
   setText('mScore',fmtN(sc));
-  setText('mBest',fmtN(G.tut?abest:Math.max(G.practice?abest:best,sc))); // the guided round never counts toward the high score
-  const n=G.pts.length,cur=(mode==='result'||mode==='ending'||G.over)?n:n+1;
+  setText('mBest',fmtN(G.tut||G.free?abest:Math.max(G.practice?abest:best,sc))); // the guided round never counts toward the high score
+  const PT=G.free?G.pts.slice(Math.floor(Math.max(0,G.pts.length-1)/BALLS)*BALLS):G.pts,n=PT.length,cur=(mode==='result'||mode==='ending'||G.over)?n:n+1; // free play: the dots start over every ten
   const key=G.pts.join(',')+'|'+mode;
   if(hud.cells!==key){hud.cells=key;const box=$('#mHp');if(box.children.length!==BALLS)box.innerHTML='<span></span>'.repeat(BALLS);
-    [...box.children].forEach((e,i)=>{const p=G.pts[i];e.className=p!==undefined?'p p'+p:(i===n&&!G.over&&mode!=='result'?'now':'');if(p!==undefined)e.style.setProperty('--k',PCOL[p]);else e.style.removeProperty('--k')})}
+    [...box.children].forEach((e,i)=>{const p=PT[i];e.className=p!==undefined?'p p'+p:(i===n&&!G.over&&mode!=='result'?'now':'');if(p!==undefined)e.style.setProperty('--k',PCOL[p]);else e.style.removeProperty('--k')})}
 }
 
 /* ---------- daily number + shared leaderboard ---------- */
@@ -1845,7 +1845,7 @@ function renderLB(){
    thumbs sideways drags it that way. A big wind-up is a slap shot, a quick push is a wrist shot.
    The puck rides on the blade while the stick is moved around or drawn back a little, and a quick push from there is a wrist shot.
    Pull the low hand back far enough and the puck is left on the ice (S.free), waiting for the blade to come through: a slap shot. */
-let guide=lsGet('guide','0')==='1'; // the aiming dots: off unless turned on in Customize
+const guide=false; // the aim guide was removed (Jan 2)
 let hand=lsGet('hand','1')==='-1'?-1:1; // 1: shoots right (left thumb on top), -1: shoots left
 const PX=()=>.2*hand; // where the puck waits for you, across and (HY) up the ice
 /* where you shoot from: up close, or back at the blue line (Customize). From back there a wrist shot floats in slower and lower, so the
@@ -1950,15 +1950,15 @@ let tgt=null;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function makeSeq(r){const bag=[];const out=[];while(out.length<BALLS){if(!bag.length){bag.push(0,1,2,3,4,5);for(let i=5;i>0;i--){const j=Math.floor(r()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[bag.length-1]===out[out.length-1])bag.reverse()}out.push(bag.pop())}return out}
 const clockFor=n=>(5.6-.24*n+SPOT[spot].clock)*TF.clock; // seconds each target stays up: 5.6 for the first puck, 3.4 for the last
-function popTarget(){const i=G.pts.length,s=G.seq[i],[x,z]=Rink.SPOTS[s];tgt={s,x,z,k:0,v:0,up:false,wait:.35+.45*((G.seq[(i+3)%BALLS]+i)%4)/3,T:clockFor(i),t:0,left:1,gone:false}}
+function popTarget(){const i=G.pts.length,s=G.free?Math.floor(Math.random()*6):G.seq[i],[x,z]=Rink.SPOTS[s];tgt={s,x,z,k:0,v:0,up:false,wait:.35+.45*((G.seq[(i+3)%BALLS]+i)%4)/3,T:clockFor(Math.min(i,BALLS-1)),t:0,left:1,gone:false}}
 function targetStep(dt){
   if(!tgt)return;
   if(!tgt.up&&!tgt.gone){if(mode!=='aim')return;tgt.wait-=dt;if(tgt.wait<=0){tgt.up=true;if(live()){const t=AC.currentTime;blip(t,.5,440+tgt.z*260,'square',.07);blip(t+.06,.5,660+tgt.z*260,'square',.09)}}return}
   const goal=tgt.gone?0:1;if(reduced)tgt.k=goal;else{tgt.v+=((goal-tgt.k)*190-tgt.v*(tgt.gone?26:13))*dt;tgt.k=Math.max(0,tgt.k+tgt.v*dt)}
-  if(mode==='aim'&&tgt.up&&!tgt.gone&&!G.tut&&!S.strike){const was=Math.ceil(tgt.T-tgt.t);tgt.t+=dt;tgt.left=Math.max(0,1-tgt.t/tgt.T);
+  if(mode==='aim'&&tgt.up&&!tgt.gone&&!G.tut&&!G.free&&!S.strike){const was=Math.ceil(tgt.T-tgt.t);tgt.t+=dt;tgt.left=Math.max(0,1-tgt.t/tgt.T);
     if(Math.ceil(tgt.T-tgt.t)<was&&tgt.T-tgt.t<2&&live())blip(AC.currentTime,.3,880,'sine',.05,.2);
     if(tgt.t>=tgt.T){tgt.gone=true;W.res={score:0,why:'Too slow'};finishRoll()}}
-  else if(G&&G.tut)tgt.left=null;
+  else if(G&&(G.tut||G.free))tgt.left=null;
 }
 
 /* ---------- a shot ---------- */
@@ -1976,7 +1976,7 @@ function rinkEvents(ev){const on=live(),t=on?AC.currentTime:0;
 function finishRoll(){
   const res=W.res,p=res.score;G.pts.push(p);W.done=true;S.strike=null;
   if(p>=50){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak)}else G.streak=0;
-  const perfect=G.pts.length===BALLS&&G.pts.every(v=>v===100),hat=G.streak===3&&!G.tut;
+  const perfect=!G.free&&G.pts.length===BALLS&&G.pts.every(v=>v===100),hat=G.streak===3&&!G.tut;
   if(perfect)celebrate('perfect');
   else if(hat){G.hats++;celebrate('hat')}
   else{
@@ -1987,8 +1987,8 @@ function finishRoll(){
     else if(shot)stageBanner({t:W.type,s:W.puck.mph+' mph'+(p===10?' · in the net, off the target':''),c:'var(--mint)',tint:'#1b2a1e',i:BAN_ICON.up,ms:1700});
   }
   const big=perfect||hat;resT=0;
-  if(G.pts.length>=BALLS){G.over=true;mode='ending';setTimeout(gameOver,perfect?4300:big?2600:1700)}
-  else{mode='result';clearTimeout(autoT);autoT=setTimeout(act,big?2500:1250);saveProg()}
+  if(!G.free&&G.pts.length>=BALLS){G.over=true;mode='ending';setTimeout(gameOver,perfect?4300:big?2600:1700)}
+  else{mode='result';clearTimeout(autoT);autoT=setTimeout(act,big?2500:1250);if(!G.free)saveProg()}
   hud={};setBar();updateHUD();
 }
 let resT=0;
@@ -2055,7 +2055,6 @@ function frame(now){
   R3.drawRink();
   if(far&&pk.ph==='wide')R3.drawPuck(pk);else if(far)R3.drawPuck(pk,trail);
   R3.drawShards();R3.drawTarget(tgt);R3.drawGoal();
-  if(guide&&!home&&W&&W.puck.ph==='rest')R3.drawAim(W.puck.x,W.puck.y,restAim(),aimA);
   if(pk&&!far)R3.drawPuck(pk,trail);
   if(!home&&stickA>.3){const v=stickView(),B=v.B;
     cx.globalAlpha=1;R3.drawStick({T:v.T,rT:S.T,L:S.L,B,ba:v.ba,blade:v.len,hand:v.hand,k:bladeSize(B.y),grip:{T:S.id.T!==null,L:S.id.L!==null},hintA:aiming||mode==='reset'?1:0})}
@@ -2092,7 +2091,7 @@ function start(){
   if(TF_PENDING)applyTF(TF_PENDING);
   if(!PREVIEW&&window.DCTrack)DCTrack('snipe',practice?'start_practice':'start_daily');
   const prog=!practice&&loadProg();
-  G=prog?prog.G:freshGame();G.practice=practice;
+  G=prog?prog.G:freshGame();G.practice=practice;if(FREE&&practice)G.free=true;
   rest();snapStick();popTarget();pose=Object.assign({},pose);mode='aim';hud={};countEl.replaceChildren();
   if(prog)stageBanner({t:'Puck '+(G.pts.length+1)+' of '+BALLS,s:'Picking up where you left off',ms:2400});
   setBar();updateHUD();
@@ -2188,7 +2187,7 @@ board.addEventListener('pointermove',e=>{const k=S.id.T===e.pointerId?'T':S.id.L
 function letGo(e){const k=S.id.T===e.pointerId?'T':S.id.L===e.pointerId?'L':null;if(!k)return;if(S.strike&&S.free&&S.B.y>S.free.line)S.strike=null;if(S.strike&&S.hist.length)fire(S.hist[S.hist.length-1].t);S.id[k]=null;if(held())S.hist=[]}
 board.addEventListener('pointerup',letGo);
 board.addEventListener('pointercancel',letGo);
-/* ---------- Customize: the puck, and the aim guide ----------
+/* ---------- Customize: distance and the puck ----------
    To sell a puck: add it to PUCKS (top colour, side colour) and give the Store item the id 'snipe-puck-'+its key.
    Anything not free shows as locked until it's owned; while tokens are off everything is open, as in the other games. */
 const PUCKS={mint:{name:'Mint',sub:'The original',top:'#9deba8',side:'#6cc47b',free:true}};
@@ -2208,11 +2207,9 @@ function paintCards(box,list,cur,draw,pick){box.replaceChildren(...list.map(o=>{
   const cv=document.createElement('canvas'),n=document.createElement('b'),sm=document.createElement('small');n.textContent=o.name;sm.textContent=o.sub;b.append(cv,n,sm);b.onclick=()=>{SFX.click();pick(o)};
   requestAnimationFrame(()=>{const w=cv.clientWidth||92,d=Math.min(3,devicePixelRatio||1),c=cv.getContext('2d');cv.width=cv.height=Math.round(w*d);c.scale(d,d);draw(c,w,o)});return b}))}
 function paintCust(){
-  $('#cuGuide').setAttribute('aria-checked',String(guide));
   paintCards($('#cuSpot'),[{id:'close',name:'Up close',sub:'Best for wrist shots'},{id:'far',name:'Blue line',sub:'Best for slap shots'}],spot,spotArt,o=>{setSpot(o.id);if(W)W.puck.y=HY;paintCust()});
   paintCards($('#cuPuck'),Object.keys(PUCKS).map(id=>({id,name:PUCKS[id].name,locked:!puckOwned(id),sub:puckOwned(id)?PUCKS[id].sub:'In the store'})),puckId,(c,w,o)=>drum(c,w,PUCKS[o.id]),o=>{if(o.locked){DCTokens.openMarket&&DCTokens.openMarket('snipe');return}usePuck(o.id);lsSet('puck',o.id);paintCust()})}
 function openCustomize(){paintCust();try{$('#cust').showModal()}catch(e){}paintCust()}
-$('#cuGuide').addEventListener('click',()=>{SFX.click();guide=!guide;lsSet('guide',guide?'1':'0');$('#cuGuide').setAttribute('aria-checked',String(guide))});
 $('#wardBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openCustomize()});
 $('#cuDone').addEventListener('click',()=>{unlockAudio();SFX.click();$('#cust').close()});
 addEventListener('dc-tokens',()=>{usePuck(lsGet('puck','mint'));if($('#cust').open)paintCust()});
@@ -2265,7 +2262,12 @@ function runTutorial(next){ // next: 'daily' | 'practice' | 'replay'
 }
 $('#helpTut').addEventListener('click',()=>{unlockAudio();SFX.click();if(!(mode==='idle'||mode==='over')){try{$('#help').close()}catch(e){}return}runTutorial('replay')}); // replay the guided round from How to play
 goBtn.addEventListener('click',()=>playMode(false));
-$('#arcadeBtn').addEventListener('click',()=>playMode(true));
+$('#arcadeBtn').addEventListener('click',()=>{FREE=false;playMode(true)});
+/* free play (staging only, Jan 2): endless pucks at the targets with no clock and nothing saved, for testing the physics */
+let FREE=false;
+if(window.DC_STAGING||/[?&]free\b/.test(location.search)){$('#freeBtn').hidden=false}
+$('#freeBtn').addEventListener('click',()=>{if(!(mode==='idle'||mode==='over'))return;if(window.DCCoach)try{DCCoach.mark&&DCCoach.mark('snipe')}catch(e){}
+  unlockAudio();SFX.click();try{$('#over').close()}catch(e){}FREE=true;practice=true;if(mode!=='idle')endRun();start()});
 $('#practiceBtn').addEventListener('click',()=>{unlockAudio();SFX.click();try{$('#over').close()}catch(e){}mode='over';practice=true;endRun();start()});
 $('#lbBtn').addEventListener('click',()=>{unlockAudio();SFX.click();try{$('#lbm').showModal()}catch(e){}renderLB()});
 document.querySelectorAll('#lbm [data-tab]').forEach(b=>b.addEventListener('click',()=>{lbTab=b.dataset.tab;renderLB()}));
