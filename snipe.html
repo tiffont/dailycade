@@ -1235,7 +1235,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
    Metres; y runs up the ice (0 at the puck's spot), x across, z up. The puck flies a true arc to the goal
    line; what it meets there (target, mesh, pipe, or nothing) is worked out from where it crosses. */
 const Rink = (() => {
-  const g = 9.8, D = 3.3, GW = .915, GH = 1.22, PR = .055, PH = .036, PIPE = .032, BACK = D + 2.1;
+  const g = 9.8, D = 3.3, GW = .915, GH = 1.22, PR = .036, PH = .024, PIPE = .032, BACK = D + 2.1;
   const R = .22, RM = .146, RB = .078;                       // target: outer edge 30, middle 50, bullseye 100
   const SPOTS = [[-.66, .96], [0, .96], [.66, .96], [-.66, .24], [0, .24], [.66, .24]];
   const NAMES = ['Top left', 'Top middle', 'Top right', 'Bottom left', 'Bottom middle', 'Bottom right'];
@@ -1498,6 +1498,22 @@ const R3 = (() => {
   /* the stick, drawn as one outline like the real thing: a straight shaft coming down from the hands, one smooth bend at
      the heel, and a blade along the ice with a slight curve toward the toe. s = {T, L, B (screen points: top hand, low hand, middle of the
      blade), ba (the way the blade points), blade (half its length), hand, k (size: smaller up the ice), grip, hintA} */
+  /* hockey gloves (Jan 2): one where each thumb holds the stick, fading in when the thumb goes down and out when it lifts */
+  const gA = { T: 0, L: 0 }; let gT = 0;
+  function glove(p, u, n, a, k, top) {
+    if (a < .02) return; const c = cx2, s = k * (top ? 1.4 : 1.32), flip = (n[0] * -u[1] + n[1] * u[0]) < 0 ? -1 : 1;
+    const R = (x, y, w, h, r, fill, stroke) => { c.beginPath(); c.roundRect(x * s, y * s, w * s, h * s, r * s); c.fillStyle = fill; c.fill(); if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.2; c.stroke(); } };
+    c.save(); c.globalAlpha = a; c.translate(p[0], p[1]); c.rotate(Math.atan2(u[1], u[0])); c.scale(1, flip); // x: along the shaft, y: away from it toward the wrist
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 10 * s; c.shadowOffsetY = 4 * s;
+    R(-15, 6, 30, 34, 8, '#3d4247', 'rgba(255,255,255,.2)');          // the cuff, down toward the wrist
+    c.shadowColor = 'transparent';
+    R(-15, 27, 30, 6, 2, '#9deba8');                                   // a mint stripe round it
+    R(-17, -19, 34, 31, 11, '#565c62', 'rgba(255,255,255,.22)');       // the fist, wrapped round the shaft
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.6; c.beginPath(); for (const x of [-7, 1, 9]) { c.moveTo(x * s, -17 * s); c.lineTo(x * s, 9 * s); } c.stroke(); // padded finger rolls
+    R(-15, -19, 30, 6, 3, 'rgba(255,255,255,.16)');                    // light along the knuckles
+    c.beginPath(); c.ellipse(-18 * s, 0, 7 * s, 11 * s, 0, 0, 6.283); c.fillStyle = '#4b5056'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1.2; c.stroke(); // the thumb
+    c.restore();
+  }
   function drawStick(s) {
     const add = (p, q, k) => [p[0] + q[0] * k, p[1] + q[1] * k], k = s.k, HB = s.blade * k, hw = 9.5, he = 9.5 * (.5 + .5 * k), h0 = 17 * k, h1 = 15 * k;
     const bd = [Math.cos(s.ba), Math.sin(s.ba)], bn = [-bd[1] * s.hand, bd[0] * s.hand];      // along the blade, and toward its sole
@@ -1525,8 +1541,11 @@ const R3 = (() => {
     edge(h0 * .55, h0 * 2, 'rgba(0,0,0,.28)'); edge(-h0 * 2, -h1 * .8, 'rgba(255,255,255,.28)');
     c.restore(); outline(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.2; c.stroke();
     quad(butt, u, n, -hw * 1.35, hw * 1.35, -3, 7, '#f7faf8');
+    { const tn = now(), dt = Math.min(.1, gT ? tn - gT : 0); gT = tn; for (const k of ['T', 'L']) gA[k] += ((s.grip[k] ? 1 : 0) - gA[k]) * Math.min(1, dt * (s.grip[k] ? 14 : 7));
+      const onShaft = q => { const d = (q.x - s.T.x) * u[0] + (q.y - s.T.y) * u[1]; return [s.T.x + u[0] * d, s.T.y + u[1] * d]; }, wn = [n[0], n[1]]; // cuffs toward the player, down the screen
+      glove(onShaft(s.L), u, wn, gA.L, Math.max(.75, k), false); glove([s.T.x, s.T.y], u, wn, gA.T, Math.max(.75, k), true); }
     for (const [k, p] of [['T', s.rT || s.T], ['L', s.L]]) { const on = s.grip[k], pu = .5 + .5 * Math.sin(now() * 4);
-      const r = on ? 36 : 30 + 4 * pu, a = on ? .95 : s.hintA * (.55 + .4 * pu); if (a < .02) continue;
+      const r = on ? 36 : 30 + 4 * pu, a = on ? .95 * (1 - gA[k]) : s.hintA * (.55 + .4 * pu) * (1 - gA[k]); if (a < .02) continue;
       cx2.beginPath(); cx2.arc(p.x, p.y, r, 0, 6.283); cx2.fillStyle = 'rgba(14,15,15,' + .12 * a + ')'; cx2.fill(); cx2.strokeStyle = on ? 'rgba(157,235,168,' + a + ')' : 'rgba(255,255,255,' + a + ')'; cx2.lineWidth = on ? 3.5 : 2.5; cx2.stroke();
       if (!on) { cx2.fillStyle = 'rgba(255,255,255,' + a + ')'; cx2.font = '600 13px Inter,system-ui,sans-serif'; cx2.textAlign = 'center'; cx2.fillText(k === 'T' ? 'Top hand' : 'Low hand', p.x - 14 * s.hand, p.y + 54); } }
   }
