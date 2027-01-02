@@ -1403,6 +1403,7 @@ const R3 = (() => {
     for (let u = 0; u < U; u++) for (let v = 0; v < V; v++) out.push({ p: [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)], c: MINT });
     const mz = f => f.p.reduce((a, q) => a + q[2], 0) / f.p.length; return { back: out.filter(f => mz(f) < 0), front: out.filter(f => mz(f) >= 0) }; })();
   function drawTarget(t) { // t: {x, z, k: 0 down .. 1 up (can overshoot), left: share of the clock left}
+    if (!t && falling) { const e = now() - falling.t0; if (e > .55) falling = null; else { const f = falling.t; return drawTarget({ x: f.x, z: f.z, broken: f.broken, k: f.k * (1 - (e / .55) ** 1.6) }); } }
     if (!t || t.k <= .02) return; const at = swing(t, (1 - t.k) * 1.75), d = (r, ...a) => disc(at, t.x, t.z, r, ...a);
     // the hinge: two brackets from the pipe to the rim
     const side = Math.abs(t.x) > .1 ? Math.sign(t.x) : 0, top = t.z > GH / 2;
@@ -1415,33 +1416,46 @@ const R3 = (() => {
       if (!P.some(q => q[2] < NEAR)) { cx2.save(); cx2.beginPath(); P.forEach((q, i) => i ? cx2.lineTo(q[0], q[1]) : cx2.moveTo(q[0], q[1])); cx2.closePath(); cx2.clip();
         cx2.beginPath(); for (let k = -6; k <= 6; k++) { const o = k * R / 6; for (const [a, b] of [[[t.x + o, t.z - R], [t.x + o, t.z + R]], [[t.x - R, t.z + o], [t.x + R, t.z + o]]]) { const A = proj(...at(...a)), B = proj(...at(...b)); cx2.moveTo(A[0], A[1]); cx2.lineTo(B[0], B[1]); } }
         cx2.strokeStyle = 'rgba(157,235,168,.16)'; cx2.lineWidth = .8; cx2.stroke(); cx2.restore(); } }
-    d(RM, '#e4e9e5', 'rgba(0,0,0,.35)', 1); d(RB, '#ff9f5a', 'rgba(0,0,0,.4)', 1);
+    d(RM, '#e4e9e5', 'rgba(0,0,0,.35)', 1); if (t.broken) d(RB, '#12281a', 'rgba(255,159,90,.85)', 2.2); else d(RB, '#ff9f5a', 'rgba(0,0,0,.4)', 1);
     drawList(front);
     if (t.left != null && t.k > .9) { // the shot clock runs around the rim
       const n = Math.ceil(56 * t.left), low = t.left < .3, c = low ? '#ff5a4d' : '#ffffff', r = R + .004; let a = null;
       for (let i = 0; i <= n; i++) { const q = Math.PI / 2 - Math.min(i / 56, t.left) * 2 * Math.PI, b = at(t.x + r * Math.cos(q), t.z + r * Math.sin(q), .002); if (a) line(a, b, c, low ? 5 : 4); a = b; } }
   }
-  /* a hit breaks the target into its pieces: they fly back into the net, drop and stay piled on the ice inside it for the rest of the game */
-  let lastT = 0; const PILE_MAX = 320;
-  function smash(t) {
-    const B = [[0, RB, '#ff9f5a', 6], [RB, RM, '#e4e9e5', 10], [RM, R - .012, '#2e6b40', 14], [R - .012, R + .012, '#9deba8', 12]];
-    for (const [r0, r1, c, n] of B) for (let i = 0; i < n; i++) { const a0 = i / n * 6.283, a1 = (i + 1) / n * 6.283, am = (a0 + a1) / 2, rm = (r0 + r1) / 2, sp = .5 + Math.random() * 1.4;
-      const q = (r0 ? [[r0, a0], [r1, a0], [r1, a1], [r0, a1]] : [[0, 0], [r1, a0], [r1, a1]]).map(([r, a]) => [r * Math.cos(a) - rm * Math.cos(am), r * Math.sin(a) - rm * Math.sin(am)]);
-      shards.push({ q, c: hexRGB(c), p: [t.x + rm * Math.cos(am), t.z + rm * Math.sin(am), D + .02], v: [Math.cos(am) * sp * .6, Math.sin(am) * sp + .5, .9 + Math.random() * 1.6],
-        a: 0, b: Math.random() * 6.283, wa: (Math.random() - .5) * 18, wb: (Math.random() - .5) * 14, fl: .004 + Math.random() * .022, rest: false }); }
+  /* like Spiral: a bullseye shatters the orange centre into little cubes that tumble into the net and stay piled on the ice there
+     for the rest of the game; any hit folds the target away (a bullseye leaves a hole edged with what's left of the orange) */
+  let lastT = 0, falling = null; const GOLD = [255, 159, 90], PILE_MAX = 340;
+  const CUBE = (() => { const v = (x, y, z) => [x, y, z];
+    return [[v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), v(1, -1, 1)], [v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), v(-1, -1, -1)],
+      [v(-1, 1, -1), v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1)], [v(-1, -1, 1), v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1)],
+      [v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], [v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1)]].map(p => ({ p, c: GOLD })); })();
+  function smash(t, v) {
+    falling = { t: { x: t.x, z: t.z, k: Math.min(1, t.k == null ? 1 : t.k), broken: v === 100 }, t0: now() };
+    if (v !== 100) return;
+    for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, rr = RB * Math.sqrt(Math.random()), px = Math.cos(a) * rr, py = Math.sin(a) * rr, k = .5 + Math.random() * 1.1;
+      shards.push({ c: [t.x + px, t.z + py, D + .01], s: .008 + Math.random() * .008,
+        v: [px / RB * k + (Math.random() - .5) * .4, py / RB * k + .4 + Math.random() * .8, .8 + Math.random() * 1.4],
+        r: [Math.random() * 6, Math.random() * 6, Math.random() * 6], w: [(Math.random() - .5) * 24, (Math.random() - .5) * 24, (Math.random() - .5) * 24], rest: false }); }
     if (shards.length > PILE_MAX) shards.splice(0, shards.length - PILE_MAX);
   }
   const netBack = x => D + .04 + (BD - .08) * Math.pow(Math.max(0, 1 - (x / (GW + .12)) ** 2), .7); // how deep the net goes at the ice, across it
   function drawShards() {
     const tn = now(), dt = Math.min(.05, lastT ? tn - lastT : 0); lastT = tn; const XM = GW - PIPE - .03;
-    for (const s of shards) { if (!s.rest) { const v = s.v, p = s.p; v[1] -= 9.8 * dt; for (let k = 0; k < 3; k++) p[k] += v[k] * dt; s.a += s.wa * dt; s.b += s.wb * dt;
-        if (Math.abs(p[0]) > XM) { p[0] = Math.sign(p[0]) * XM; v[0] *= -.3; }
-        const bk = netBack(p[0]); if (p[2] > bk) { p[2] = bk; v[2] = -Math.abs(v[2]) * .2; v[0] *= .5; } if (p[2] < D + .03) { p[2] = D + .03; v[2] = Math.abs(v[2]) * .3; }
-        if (p[1] < s.fl) { p[1] = s.fl; if (v[1] < -1) { v[1] = -v[1] * .25; v[0] *= .5; v[2] *= .5; s.wa *= .5; } else { s.rest = true; s.a = Math.PI / 2 + (Math.random() - .5) * .25; } } }
-      const ca = Math.cos(s.a), sa = Math.sin(s.a), cb = Math.cos(s.b), sb = Math.sin(s.b), [x, y, z] = s.p, k = s.rest ? .55 + .2 * (s.fl / .026) : .65 + .45 * Math.abs(ca);
-      poly(s.q.map(([u, w]) => { const u1 = u * cb - w * sb, v1 = u * sb + w * cb; return [x + u1, y + v1 * ca, z + v1 * sa]; }), shade(s.c, k, 1), 'rgba(0,0,0,.45)', 1); }
+    for (const q of shards) { if (q.rest) continue; const c = q.c, v = q.v;
+      v[1] -= 9.81 * dt; for (let k = 0; k < 3; k++) { c[k] += v[k] * dt; q.r[k] += q.w[k] * dt; }
+      if (Math.abs(c[0]) > XM) { c[0] = Math.sign(c[0]) * XM; v[0] *= -.3; }
+      const bk = netBack(c[0]); if (c[2] > bk) { c[2] = bk; v[2] = -Math.abs(v[2]) * .2; v[0] *= .5; } if (c[2] < D + .03) { c[2] = D + .03; v[2] = Math.abs(v[2]) * .3; }
+      if (c[1] < q.s) { c[1] = q.s;
+        if (-v[1] > .6) { v[1] = -v[1] * .3; v[0] *= .55; v[2] *= .55; q.w = q.w.map(x => x * .5); }
+        else { v[1] = 0; const sp = Math.hypot(v[0], v[2]), f = Math.max(0, sp - 4 * dt) / (sp || 1); v[0] *= f; v[2] *= f; q.w = q.w.map(x => x * .9);
+          if (sp < .04) { q.rest = true; q.r = [0, q.r[1], 0]; } } } } // settles flat on the ice
+    const list = [];
+    for (const q of shards) { const [rx, ry, rz] = q.r, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz), s = q.s;
+      queue(list, CUBE, ([x, y, z]) => { const y1 = y * cx - z * sx, z1 = y * sx + z * cx, x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy, x3 = x2 * cz - y1 * sz, y3 = x2 * sz + y1 * cz;
+        return [q.c[0] + x3 * s, q.c[1] + y3 * s, q.c[2] + z2 * s]; }, 1); }
+    drawList(list);
   }
-  const clearPile = () => { shards = []; };
+  const clearPile = () => { shards = []; falling = null; };
   function drawRink() {
     const g = cx2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050607'); g.addColorStop(1, '#000'); cx2.fillStyle = g; cx2.fillRect(0, 0, W, H);
     // glass, boards
@@ -1937,7 +1951,7 @@ let trail=[];
 function rinkEvents(ev){const on=live(),t=on?AC.currentTime:0;
   for(const e of ev){
     if(e.t==='net')R3.ripple(e.x,e.z);
-    if(e.t==='break'&&tgt){R3.smash(tgt);tgt=null}
+    if(e.t==='break'&&tgt){R3.smash(tgt,e.v);tgt=null}
     if(!on)continue;
     if(e.t==='break'){[1318,988,1568,1175].forEach((f,i)=>blip(t+i*.03,.6,f,'square',.05))}
     else if(e.t==='post'){[1244.5,1661.2,2489].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+.9-i*.2);o.connect(g);out(g,1,.6);o.start(t);o.stop(t+1)})}
@@ -1982,7 +1996,7 @@ function homeStep(dt){
   if(tgt){tgt.v+=((1-tgt.k)*190-tgt.v*13)*dt;tgt.k=Math.max(0,tgt.k+tgt.v*dt)}
   if(homeW.puck.ph==='rest'){homeT-=dt;if(homeT<=0)Rink.shoot(homeW,tgt.x+(Math.random()-.5)*.18,tgt.z+(Math.random()-.5)*.18,.45,0);return}
   for(let s=dt,n=0;s>0&&n<20;s-=STEP,n++)Rink.step(homeW,STEP);
-  for(const e of homeW.events){if(e.t==='net')R3.ripple(e.x,e.z);if(e.t==='break'&&tgt){R3.smash(tgt);tgt=null}}homeW.events=[];
+  for(const e of homeW.events){if(e.t==='net')R3.ripple(e.x,e.z);if(e.t==='break'&&tgt){R3.smash(tgt,e.v);tgt=null}}homeW.events=[];
   if(homeW.t>2.2){homeW=null;tgt=null;homeT=.5}
 }
 
@@ -2025,7 +2039,7 @@ function frame(now){
   const w=home?homeW:W,pk=w&&w.puck,far=pk&&pk.y>Rink.D;
   R3.drawRink();
   if(far&&pk.ph==='wide')R3.drawPuck(pk);else if(far)R3.drawPuck(pk,trail);
-  R3.drawTarget(tgt);R3.drawShards();R3.drawGoal();
+  R3.drawShards();R3.drawTarget(tgt);R3.drawGoal();
   if(guide&&!home&&W&&W.puck.ph==='rest')R3.drawAim(W.puck.x,W.puck.y,restAim(),aimA);
   if(pk&&!far)R3.drawPuck(pk,trail);
   if(!home&&stickA>.3){const v=stickView(),B=v.B;
