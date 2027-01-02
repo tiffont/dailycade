@@ -1498,45 +1498,6 @@ const R3 = (() => {
   /* the stick, drawn as one outline like the real thing: a straight shaft coming down from the hands, one smooth bend at
      the heel, and a blade along the ice with a slight curve toward the toe. s = {T, L, B (screen points: top hand, low hand, middle of the
      blade), ba (the way the blade points), blade (half its length), hand, k (size: smaller up the ice), grip, hintA} */
-  /* hockey gloves (Jan 2): one where each thumb holds the stick, fading in when the thumb goes down and out when it lifts */
-  const gA = { T: 0, L: 0 }; let gT = 0;
-  /* the gloves are a small 3D model (Jan 2), lit and depth-sorted like everything else: a padded cuff toward the wrist, the back of
-     the hand, three padded finger rolls wrapped round the shaft, and the thumb. Model units are screen pixels at k = 1:
-     x along the shaft, y away from it toward the wrist, z up out of the screen */
-  const GLOVE = (() => { const F = [], K = hexRGB('#3a3f45'), K2 = hexRGB('#555c64'), IN = hexRGB('#1a1c1e'), RD = hexRGB('#e0313a'), WH = hexRGB('#efe9de');
-    // a rounded cross-section (half-widths w across the shaft, h up out of the screen, centred at zc) swept along y from y0 to y1,
-    // growing by grow on the way; capped at both ends
-    const sect = (w, h, zc, m = 18) => { const o = []; for (let i = 0; i < m; i++) { const a = i / m * 6.283, c = Math.cos(a), sn = Math.sin(a);
-      o.push([w * Math.sign(c) * Math.pow(Math.abs(c), .55), zc + h * Math.sign(sn) * Math.pow(Math.abs(sn), .55)]); } return o; };
-    const sweep = (S, y0, y1, c, grow = 1, capc) => { const m = S.length, A = S.map(([x, z]) => [x, y0, z]), B = S.map(([x, z]) => [x * grow, y1, z * (1 + (grow - 1) * .5)]);
-      for (let i = 0; i < m; i++) { const i2 = (i + 1) % m; F.push({ p: [A[i], A[i2], B[i2], B[i]], c }); }
-      F.push({ p: A.slice().reverse(), c: capc || c }, { p: B.slice(), c: capc || c }); };
-    const roll = (x0, x1, y, z, r, c, cap) => { const n = 14, P = (x, i) => { const a = i / n * 6.283; return [x, y + r * Math.cos(a), z + r * Math.sin(a)]; }; // a padded finger roll along the shaft
-      for (let i = 0; i < n; i++) F.push({ p: [P(x0, i + 1), P(x0, i), P(x1, i), P(x1, i + 1)], c });
-      for (const [x, d] of [[x0, -1], [x1, 1]]) { const q = []; for (let i = 0; i < n; i++) q.push(P(x, d > 0 ? n - i : i)); F.push({ p: q, c: cap || c }); } };
-    sweep(sect(15, 11, -1), 12, 40, K, 1.12, IN);        // the cuff, flaring a little toward the wrist
-    sweep(sect(17.2, 12.3, -1), 37, 43, RD, 1.02, IN);   // red trim round its opening, dark inside
-    sweep(sect(15.8, 11.8, -1), 9, 13, RD, 1, RD);       // and where it meets the hand
-    sweep(sect(17, 12.5, 0), -8, 10, K, 1, K);           // the back of the hand
-    roll(-17, 17, -12, 5, 7.6, K2, K); roll(-16.5, 16.5, -21, 2, 7.2, K2, K); roll(-15, 15, -28.5, -1.5, 6.2, K2, K); // the finger rolls, wrapped round the shaft
-    sweep(sect(2.6, 1.6, 12.6, 10), -20, -6, RD, 1, RD); // a red insert down the rolls
-    roll(-25, -12, 3, 7, 6.6, K, WH);                    // the thumb, along the shaft
-    return F; })();
-  const GL = (() => { const v = [.35, -.55, .76], l = Math.hypot(...v); return v.map(x => x / l); })();
-  function glove(p, u, n, a, k, top) {
-    if (a < .02) return; const c = cx2, s = k * (top ? 1.05 : 1), tilt = .32, ct = Math.cos(tilt), st = Math.sin(tilt);
-    const X = v => [v[0] * s, (v[1] * ct - v[2] * st) * s, (v[1] * st + v[2] * ct) * s]; // lean it back so its top and side both show
-    const list = [];
-    for (const f of GLOVE) { const W3 = f.p.map(X), N = newell(W3); if (N[2] <= 0) continue;
-      let mz = 0; for (const q of W3) mz += q[2]; mz /= W3.length;
-      const l = Math.max(0, N[0] * GL[0] + N[1] * GL[1] + N[2] * GL[2]), kk = .45 + 1.05 * l;
-      list.push({ z: mz, P: W3.map(q => [p[0] + u[0] * q[0] + n[0] * q[1], p[1] + u[1] * q[0] + n[1] * q[1]]), fill: shade(f.c, kk, 1), line: shade(f.c, kk + .35, .55) }); }
-    list.sort((A, B) => A.z - B.z);
-    c.save(); c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 12 * s; c.shadowOffsetY = 6 * s;
-    c.lineJoin = 'round'; c.lineWidth = .6;
-    let first = true; for (const f of list) { c.beginPath(); f.P.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = f.fill; c.fill(); if (first) { c.shadowColor = 'transparent'; first = false; } c.strokeStyle = f.fill; c.stroke(); }
-    c.restore();
-  }
   function drawStick(s) {
     const add = (p, q, k) => [p[0] + q[0] * k, p[1] + q[1] * k], k = s.k, HB = s.blade * k, hw = 9.5, he = 9.5 * (.5 + .5 * k), h0 = 17 * k, h1 = 15 * k;
     const bd = [Math.cos(s.ba), Math.sin(s.ba)], bn = [-bd[1] * s.hand, bd[0] * s.hand];      // along the blade, and toward its sole
@@ -1564,11 +1525,8 @@ const R3 = (() => {
     edge(h0 * .55, h0 * 2, 'rgba(0,0,0,.28)'); edge(-h0 * 2, -h1 * .8, 'rgba(255,255,255,.28)');
     c.restore(); outline(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.2; c.stroke();
     quad(butt, u, n, -hw * 1.35, hw * 1.35, -3, 7, '#f7faf8');
-    { const tn = now(), dt = Math.min(.1, gT ? tn - gT : 0); gT = tn; for (const k of ['T', 'L']) gA[k] += ((s.grip[k] ? 1 : 0) - gA[k]) * Math.min(1, dt * (s.grip[k] ? 14 : 7));
-      const onShaft = q => { const d = (q.x - s.T.x) * u[0] + (q.y - s.T.y) * u[1]; return [s.T.x + u[0] * d, s.T.y + u[1] * d]; }, wn = [n[0], n[1]]; // cuffs toward the player, down the screen
-      glove(onShaft(s.L), u, wn, gA.L, Math.max(.8, k) * 1.25, false); glove([s.T.x, s.T.y], u, wn, gA.T, Math.max(.8, k) * 1.25, true); }
     for (const [k, p] of [['T', s.rT || s.T], ['L', s.L]]) { const on = s.grip[k], pu = .5 + .5 * Math.sin(now() * 4);
-      const r = on ? 36 : 30 + 4 * pu, a = on ? .95 * (1 - gA[k]) : s.hintA * (.55 + .4 * pu) * (1 - gA[k]); if (a < .02) continue;
+      const r = on ? 36 : 30 + 4 * pu, a = on ? .95 : s.hintA * (.55 + .4 * pu); if (a < .02) continue;
       cx2.beginPath(); cx2.arc(p.x, p.y, r, 0, 6.283); cx2.fillStyle = 'rgba(14,15,15,' + .12 * a + ')'; cx2.fill(); cx2.strokeStyle = on ? 'rgba(157,235,168,' + a + ')' : 'rgba(255,255,255,' + a + ')'; cx2.lineWidth = on ? 3.5 : 2.5; cx2.stroke();
       if (!on) { cx2.fillStyle = 'rgba(255,255,255,' + a + ')'; cx2.font = '600 13px Inter,system-ui,sans-serif'; cx2.textAlign = 'center'; cx2.fillText(k === 'T' ? 'Top hand' : 'Low hand', p.x - 14 * s.hand, p.y + 54); } }
   }
@@ -1986,6 +1944,7 @@ function stickMoved(t){
   leavePuck();if(S.free&&S.B.y>S.free.line+H*.02)S.free.away=true;if(S.free&&S.free.away&&S.B.y<=S.free.line&&(up<1.2||v<1.15)){pickUp();return} // eased back up to it (after really going back): on the blade again
   let hi=1e9,low=0;for(const h of S.hist)if(t-h.t<650){hi=Math.min(hi,h.ly);low=Math.max(low,h.ly-hi)} // low: how far the low hand was pulled back first
   if(up<1.2||v<1.15)return; // not a shooting motion: the puck just goes along with the stick
+  if(!S.mouse&&(S.id.T===null||S.id.L===null))return; // both thumbs have to be on the stick to shoot (Jan 2)
   const q=S.hist[S.hist.length-1],p=since(t,40),far=since(t,300),fwd=p.ly-q.ly; // a shot is the low hand going forward; thumbs crossing over to change sides isn't one
   if(fwd<=H*.004||Math.abs(q.lx-p.lx)>1.4*fwd||Math.abs(q.tx-far.tx)>Wd*.13)return;
   S.strike={t,peak:v,th:0,low,wait:low>H*.035?14:46};
@@ -2233,6 +2192,7 @@ board.addEventListener('pointerdown',e=>{
   try{board.setPointerCapture(e.pointerId)}catch(_){}
   const p=ptXY(e);let k;
   if(!held()&&!S.turn&&(hand>0?p.x>Wd*.68:p.x<Wd*.32)&&p.y<H*.73){S.id.T=e.pointerId;changeSides(-hand,p);return} // reaching for the top hand on the other side
+  S.mouse=e.pointerType==='mouse';
   if(S.id.T===null&&S.id.L===null)k=e.pointerType==='mouse'?'L':Math.hypot(p.x-S.T.x,p.y-S.T.y)<Math.hypot(p.x-S.L.x,p.y-S.L.y)?'T':'L';
   else{k=S.id.T===null?'T':'L'; // second thumb: whichever is on the top-hand side is the top hand
     const o=k==='T'?'L':'T',wrong=(k==='T'?p.x-S[o].x:S[o].x-p.x)*hand>0;if(wrong){S.id[k]=S.id[o];Object.assign(S[k],S[o]);k=o}}
