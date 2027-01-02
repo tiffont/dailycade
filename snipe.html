@@ -1640,7 +1640,7 @@ const playing=()=>['aim','roll','result','reset','ending','pause'].includes(mode
 const PAUSABLE=['aim','roll','result','reset'];
 const total=g=>g.pts.reduce((a,b)=>a+b,0);
 function freshGame(){R3.clearPile();return{pts:[],streak:0,bestStreak:0,hats:0,over:false,practice,mph:0,seq:makeSeq(practice?Math.random:rng(DAY_NO*7919+31))}}
-function rest(){if(S&&S.back){S.back=false;hand=S.backFrom}W=Rink.world(Rink.puckAt(PX()));W.puck.y=HY;trail=[]}
+function rest(){if(S){S.slide=null;if(S.back){S.back=false;hand=S.backFrom}}W=Rink.world(Rink.puckAt(PX()));W.puck.y=HY;trail=[]}
 
 /* ---------- flashes, callouts, banners ---------- */
 const countEl=$('#count');
@@ -1865,6 +1865,7 @@ function bladeSize(y){const l=puckScreen().line;return clamp(.5+.5*(y-H*.4)/(l-H
 function onBlade(){const P=puckScreen(),v=stickView(),off=(P.line-P.y)*bladeSize(v.B.y),nx=-Math.sin(v.ba)*v.hand,ny=Math.cos(v.ba)*v.hand;
   const g=withAim(()=>R3.unproj(v.B.x-nx*off,clamp(v.B.y-ny*off,H*.49,H*1.06),PH/2));return g?[g[0],clamp(g[1],HY-.5,HY+1.5)]:[PX(),HY]}
 function carry(){const b=W.puck;if(b.ph!=='rest')return;
+  if(S.slide){const k=clamp((performance.now()-S.slide.t0)/(reduced?1:TURN),0,1),e=k<.5?2*k*k:1-2*(1-k)*(1-k);b.x=S.slide.x0+(PX()-S.slide.x0)*e;b.y=S.slide.y0+(HY-S.slide.y0)*e;b.spin+=.3;if(k>=1)S.slide=null;return} // changing sides: it goes across with the stick
   if(!held()){if(S.free)pickUp();return} // let go: the puck stays put and the stick comes back to it
   if(!S.mouse&&(S.id.T===null||S.id.L===null))return; // one thumb only moves the stick, not the puck (Jan 2)
   if(S.free)return; // left on the ice behind a wind-up
@@ -1899,12 +1900,12 @@ function readHands(){ // -1 shoots left, 1 shoots right, 0 can't tell (a swing o
   return b.x>Wd*.63&&a.y-b.y>H*.03?-1:a.x<Wd*.37&&b.y-a.y>H*.03?1:0}
 function settle(){const B=restStick().B;S.B.x=B.x;S.B.y=B.y;regrip()} // line the blade up behind the puck for wherever the thumbs are now
 function changeSides(h,one,keep){
-  const v=stickView();S.free=null;S.turn={t0:performance.now(),T:{x:v.T.x,y:v.T.y},B:{x:v.B.x,y:v.B.y},ba:v.ba,hand:v.hand};hand=h;if(!keep)lsSet('hand',String(h));S.sure=0;
+  const v=stickView();S.free=null;S.turn={t0:performance.now(),T:{x:v.T.x,y:v.T.y},B:{x:v.B.x,y:v.B.y},ba:v.ba,hand:v.hand};hand=h;if(!keep){lsSet('hand',String(h));const b=W&&W.puck;if(b&&b.ph==='rest'){b.x=PX();b.y=HY;S.free=null}}S.sure=0; /* changing sides: the puck moves to the new side's spot first, so the hands and blade are set up around it */
   if(one){const r=restStick();Object.assign(S.T,one);Object.assign(S.L,r.L)}
   else if((S.T.x-S.L.x)*h>0){const id=S.id.T,p={x:S.T.x,y:S.T.y};S.id.T=S.id.L;Object.assign(S.T,S.L);S.id.L=id;Object.assign(S.L,p)}
   settle();if(live()){whoosh(AC.currentTime,.8);blip(AC.currentTime+.16,.14,300,'triangle',.05,.2)}buzz(10)}
 function turnStep(dt){
-  if(S.turn){if(S.id.T!==null)settle();if(performance.now()-S.turn.t0>=(reduced?1:TURN)){S.turn=null;S.hist=[]}return}
+  if(S.turn){if(S.id.T!==null)settle();if(performance.now()-S.turn.t0>=(reduced?1:TURN)){S.turn=null;S.hist=[];if(S.slide){const b=W.puck;if(b&&b.ph==='rest'){b.x=PX();b.y=HY}S.slide=null}if(S.id.T!==null)settle()}return} // the swing is over: the puck is on its new spot and the blade behind it
   if(S.id.T===null||S.id.L===null){S.sure=0;if(S.back&&!S.strike&&mode!=='roll')setBack(false);return}
   const h=S.strike||mode==='roll'?0:readHands();
   if(!S.back&&h&&h!==hand){S.sure+=dt;if(S.sure>.07)setBack(true)}else if(S.back&&h===S.backFrom){S.sure+=dt;if(S.sure>.07)setBack(false)}else S.sure=0}
