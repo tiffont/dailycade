@@ -1497,8 +1497,41 @@ const R3 = (() => {
     drawList(list);
   }
   const clearPile = () => { shards = []; falling = null; };
+  /* the stands: tiers of seats rising behind the glass. Everything they look like comes from one theme object, so the
+     Store can sell arenas: ARENAS[key] = {sky, riser, tread, aisle, seat(row, block, n) -> colour, rail}. Cached, and
+     redrawn only when the camera, the size or the theme changes */
+  const ARENAS = {
+    classic: { sky: '#050607', riser: '#0b0e10', tread: '#101417', aisle: '#171b1e', rail: 'rgba(157,235,168,.35)', seat: (r, b) => (r + b) % 2 ? '#192a20' : '#1d3326', dim: .9 }
+  };
+  let arena = 'classic', standsC = null, standsKey = '';
+  function setArena(k) { if (ARENAS[k]) { arena = k; standsKey = ''; } }
+  function drawStands() {
+    const T = ARENAS[arena] || ARENAS.classic, tr = cx2.getTransform(), key = [W, H, cam.x, cam.y, cam.z, cam.pitch, cam.yaw, cam.F, arena, tr.a].join();
+    if (key !== standsKey) {
+      standsKey = key; standsC = standsC || document.createElement('canvas');
+      standsC.width = Math.max(1, Math.round(W * tr.a)); standsC.height = Math.max(1, Math.round(H * tr.d));
+      const main = cx2, oc = standsC.getContext('2d'); oc.setTransform(tr); oc.clearRect(0, 0, W, H); cx2 = oc;
+      const ROWS = 9, X0 = -7.5, X1 = 7.5, BW = 2.5, SW = .3, GAP = .06, AIS = .34; // rows, seat blocks between aisles, seat width
+      for (let r = ROWS - 1; r >= 0; r--) { // back rows first
+        const z = BACK + .5 + r * .5, y = 1.25 + r * .36, yN = y + .36;
+        poly([[X0, y, z], [X1, y, z], [X1, yN, z], [X0, yN, z]], T.riser);             // the step's face
+        poly([[X0, yN, z], [X1, yN, z], [X1, yN, z + .5], [X0, yN, z + .5]], T.tread);   // and its top
+        for (let b = 0, x = X0; x < X1; b++, x += BW + AIS) {
+          poly([[x + BW, y, z - .01], [x + BW + AIS, y, z - .01], [x + BW + AIS, yN, z - .01], [x + BW, yN, z - .01]], T.aisle); // the aisle stairs
+          const n = Math.floor(BW / (SW + GAP));
+          for (let i = 0; i < n; i++) { const sx = x + i * (SW + GAP) + GAP / 2, c = T.seat(r, b, i);
+            poly([[sx, yN + .02, z + .06], [sx + SW, yN + .02, z + .06], [sx + SW, yN + .3, z + .1], [sx, yN + .3, z + .1]], c); } // a seat back
+        }
+        if (r === 0) line([X0, yN, z], [X1, yN, z], T.rail, 1.5); // the rail along the front row
+      }
+      cx2 = main;
+    }
+    cx2.save(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalAlpha = T.dim ?? .75; cx2.drawImage(standsC, 0, 0); cx2.restore();
+    const f = cx2.createLinearGradient(0, 0, 0, H * .3); f.addColorStop(0, T.sky); f.addColorStop(1, 'rgba(0,0,0,0)'); cx2.fillStyle = f; cx2.fillRect(0, 0, W, H * .3); // the top rows fade into the dark
+  }
   function drawRink() {
-    const g = cx2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050607'); g.addColorStop(1, '#000'); cx2.fillStyle = g; cx2.fillRect(0, 0, W, H);
+    const SKY = (ARENAS[arena] || ARENAS.classic).sky, g = cx2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, SKY); g.addColorStop(1, '#000'); cx2.fillStyle = g; cx2.fillRect(0, 0, W, H);
+    drawStands();
     // glass, boards
     for (let x = -4.5; x <= 4.6; x += 1.5) line([x, 1.05, BACK], [x, 2.9, BACK], 'rgba(200,220,230,.1)', 1.5);
     poly([[-6, 0, BACK], [6, 0, BACK], [6, 1.05, BACK], [-6, 1.05, BACK]], '#15181a');
@@ -1541,7 +1574,7 @@ const R3 = (() => {
       cx2.beginPath(); cx2.arc(p.x, p.y, r, 0, 6.283); cx2.fillStyle = 'rgba(14,15,15,' + .12 * a + ')'; cx2.fill(); cx2.strokeStyle = on ? 'rgba(157,235,168,' + a + ')' : 'rgba(255,255,255,' + a + ')'; cx2.lineWidth = on ? 3.5 : 2.5; cx2.stroke();
       if (!on) { cx2.fillStyle = 'rgba(255,255,255,' + a + ')'; cx2.font = '600 13px Inter,system-ui,sans-serif'; cx2.textAlign = 'center'; cx2.fillText(k === 'T' ? 'Top hand' : 'Low hand', p.x - 14 * s.hand, p.y + 54); } }
   }
-  return { setPuck: (a, b) => { PUCK = buildPuck(hexRGB(a), hexRGB(b)); }, cam, size, proj, unproj, drawRink, drawGoal, drawTarget, drawShards, clearPile, drawPuck, drawAim, drawStick, smash, ripple: (x, z) => { ripple = { x, z, t: now() }; } };
+  return { setArena, ARENAS, setPuck: (a, b) => { PUCK = buildPuck(hexRGB(a), hexRGB(b)); }, cam, size, proj, unproj, drawRink, drawGoal, drawTarget, drawShards, clearPile, drawPuck, drawAim, drawStick, smash, ripple: (x, z) => { ripple = { x, z, t: now() }; } };
 })();
 </script>
 <script>
