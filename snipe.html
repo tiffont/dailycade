@@ -1255,7 +1255,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
   </div>
 </dialog>
 
-<script src="dc-stick.js?v=1"></script>
+<script src="dc-mini3d.js"></script><script src="dc-stick.js?v=1"></script>
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
@@ -2242,8 +2242,17 @@ function paintCust(){
     b.onclick=()=>{if(o.id===cur)return;SFX.click();pick(o.id);paintCust()};return b})); // settings are plain switches, not Store-style cards
   seg($('#cuMode'),[{id:'daily',name:'Daily challenge'},{id:'free',name:'Free play'}],PLAYMODE,id=>{PLAYMODE=id;lsSet('mode',id);paintModeBtns()});
   seg($('#cuSpot'),[{id:'close',name:'Close up'},{id:'far',name:'Far back'}],spot,id=>{setSpot(id);if(W)W.puck.y=HY});
-  paintCards($('#cuPuck'),Object.keys(PUCKS).map(id=>({id,name:PUCKS[id].name,locked:!puckOwned(id),sub:puckOwned(id)?PUCKS[id].sub:'In the store'})),puckId,(c,w,o)=>drum(c,w,PUCKS[o.id]),o=>{if(o.locked){DCTokens.openMarket&&DCTokens.openMarket('snipe');return}usePuck(o.id);lsSet('puck',o.id);paintCust()})}
-function openCustomize(){paintCust();try{$('#cust').showModal()}catch(e){}paintCust()}
+  paintCards($('#cuPuck'),Object.keys(PUCKS).map(id=>({id,name:PUCKS[id].name,locked:!puckOwned(id),sub:puckOwned(id)?PUCKS[id].sub:'In the store'})),puckId,(c,w,o)=>{c.canvas.dataset.puck=o.id;if(!window.DC3D)drum(c,w,PUCKS[o.id])},o=>{if(o.locked){DCTokens.openMarket&&DCTokens.openMarket('snipe');return}usePuck(o.id);lsSet('puck',o.id);paintCust()})}
+/* the pucks in Customize turn like the balls in Spiral's picker (faster when picked), in the Store's 3D style */
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dk=(c,k)=>c.map(v=>Math.round(v*k)),CUM={};
+function cuPuckMesh(id){if(CUM[id])return CUM[id];const P=PUCKS[id],t=hx(P.top),sd=hx(P.side);
+  return CUM[id]=DC3D.lathe([[0,.2],[.34,.2],[.62,.2],[.66,.15],[.66,-.15],[.62,-.2],[.34,-.2],[0,-.2]],32,(i,j)=>i<2?(i===1&&j%8===0?dk(t,.92):t):i===2?dk(t,.9):i===3?(j%2?sd:dk(sd,.8)):i===4?dk(sd,.85):dk(sd,.7))}
+function cuLoop(now){if(!$('#cust').open||!window.DC3D)return;requestAnimationFrame(cuLoop);
+  document.querySelectorAll('#cuPuck canvas[data-puck]').forEach(cv=>{const id=cv.dataset.puck,d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth||92,W2=Math.round(w*d);if(cv.width!==W2){cv.width=cv.height=W2}
+    const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W2,W2);
+    const bob=Math.sin(now/600+id.length)*W2*.015;c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(W2/2,W2*.8,W2*.3,W2*.07,0,0,6.283);c.fill();
+    c.save();c.translate(0,-bob);DC3D.draw(c,cuPuckMesh(id),{w:W2,h:W2,yaw:now/1000*(id===puckId?2.2:.8)+id.length,pitch:.55,tilt:.3,dist:3,scale:1.15,la:.55,lw:d*.6});c.restore()})}
+function openCustomize(){paintCust();try{$('#cust').showModal()}catch(e){}paintCust();requestAnimationFrame(cuLoop)}
 $('#wardBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openCustomize()});
 $('#cuDone').addEventListener('click',()=>{unlockAudio();SFX.click();$('#cust').close()});
 addEventListener('dc-tokens',()=>{usePuck(lsGet('puck','mint'));if($('#cust').open)paintCust()});
