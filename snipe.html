@@ -1105,7 +1105,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 #help #helpTut{height:52px;padding:0 16px;border-radius:6px;font-size:1.05rem;background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 var(--btn-edge)}
 #help #helpTut svg{flex:none;width:20px;height:20px;color:var(--btn-ink)}
 #help #helpTut:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-edge)}
-#help .hsec{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.2);padding-top:20px}
+#help .hsec{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.2);padding-top:20px;margin-inline:-24px;padding-inline:24px}
 #help .hk2{margin:0;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);line-height:1.4}
 #help .hctl{margin:0;display:flex;flex-direction:column}
 #help .hctl div{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -1114,9 +1114,8 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 #help .hctl i svg{width:16px;height:16px}
 #help .hctl dt{width:86px;flex:none;font-size:.85rem;font-weight:700;color:var(--mint)}
 #help .hctl dd{margin:0;font-size:.88rem;color:#dfe3e1}
-#help .htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px 0 2px}
+#help .htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:4px 0 2px}
 #help .htiles div{display:flex;flex-direction:column;gap:4px;min-width:0;padding-left:14px;border-left:3px solid var(--k,#fff)}
-#help .htiles div+div{margin-left:10px}
 #help .htiles b{font:700 1.3rem/1.1 var(--font-mono)}
 #help .htiles span{font-size:.8rem;color:#a3a8a6}
 #help .hnote{font-size:.85rem;line-height:1.45;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
@@ -1213,8 +1212,8 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
       <div><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/><path d="M6 20l6-6 6 6"/></svg></i><dt>Height</dt><dd>Harder swings go higher</dd></div>
     </dl></div>
     <div class="hsec"><h3 class="hk2" id="hsT">Scoring</h3>
-    <div class="htiles" aria-label="Points"><div style="--k:var(--gold-solid)"><b style="color:var(--gold-solid)">100</b><span>dead centre</span></div><div style="--k:#e4e9e5"><b style="color:#e4e9e5">11–99</b><span>closer = more</span></div><div style="--k:var(--mint)"><b style="color:var(--mint)">×1.5</b><span>backhand hit</span></div></div>
-    <p class="hnote">A goal off the target scores 10. Posts, misses and slow pucks score 0.</p></div>
+    <div class="htiles" aria-label="Points"><div style="--k:var(--gold-solid)"><b style="color:var(--gold-solid)">100</b><span>dead centre</span></div><div style="--k:#e4e9e5"><b style="color:#e4e9e5">11–99</b><span>closer = more</span></div><div style="--k:var(--mint)"><b style="color:var(--mint)">×1.5</b><span>backhand hit</span></div>
+    <div style="--k:#8b908e"><b style="color:#cfd5d3">10</b><span>goal, no target</span></div><div style="--k:#5a605d"><b style="color:#a3a8a6">5</b><span>post or bar</span></div><div style="--k:#ff7a6b"><b style="color:#ff7a6b">0</b><span>miss or slow</span></div></div></div>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
@@ -1288,8 +1287,8 @@ const Rink = (() => {
   const world = puck => ({ puck, t: 0, events: [], target: null, res: null });
   function cross(w, b) { // the goal line
     const ax = Math.abs(b.x), t = w.target;
-    if (b.z < GH + .06 && Math.abs(ax - GW) < PIPE + PR * .6) { b.ph = 'loose'; b.vy = -b.vy * .28; b.vx = -Math.sign(b.x) * (Math.random() * 1.2 - .3); w.res = { score: 0, why: 'Post' }; w.events.push({ t: 'post' }); }
-    else if (ax < GW && Math.abs(b.z - GH) < PIPE + PH) { b.ph = 'loose'; b.vy = -b.vy * .25; b.vz = 1.6; w.res = { score: 0, why: 'Crossbar' }; w.events.push({ t: 'post' }); }
+    if (b.z < GH + .06 && Math.abs(ax - GW) < PIPE + PR * .6) { b.ph = 'loose'; b.vy = -b.vy * .28; b.vx = -Math.sign(b.x) * (Math.random() * 1.2 - .3); w.res = { score: 5, why: 'Post' }; w.events.push({ t: 'post' }); }
+    else if (ax < GW && Math.abs(b.z - GH) < PIPE + PH) { b.ph = 'loose'; b.vy = -b.vy * .25; b.vz = 1.6; w.res = { score: 5, why: 'Crossbar' }; w.events.push({ t: 'post' }); }
     else if (ax < GW && b.z < GH) {
       b.ph = 'net'; const d = t && t.up ? Math.hypot(b.x - t.x, b.z - t.z) : 9;
       // Jan 2: points climb smoothly toward the centre: 11 at the rim, up to 99 next to it, and 100 only dead centre
@@ -1765,6 +1764,7 @@ function stageBanner(st){const el=$('#sban'),ic=$('#sbanI');ic.innerHTML=st.i||B
 /* ---------- HUD: score, one dot per puck, and the best ---------- */
 let hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;document.getElementById(id).textContent=v}}
+
 const PCOLS={100:'var(--gold-solid)',50:'#e4e9e5',11:'var(--mint)',10:'#8b908e',0:'#ff7a6b'};const pcol=p=>p>=100?PCOLS[100]:p>=50?PCOLS[50]:p>10?PCOLS[11]:p>0?PCOLS[10]:PCOLS[0];const PCOL=new Proxy(PCOLS,{get:(o,k)=>pcol(+k)});
 function updateHUD(){
   const pr=mode==='idle'?practice:(G?G.practice:practice);
@@ -2011,7 +2011,7 @@ function finishRoll(){
   if(perfect)celebrate('perfect');
   else if(hat){G.hats++;celebrate('hat')}
   else{
-    if(raw===100){flash(String(p),'go goldc');buzz(30)}else if(p===0){flash(res.why,'go','#ff7a6b');if(res.why==='Too slow'&&live())blip(AC.currentTime,.5,196,'triangle',.25)}else flash(String(p),'',PCOL[p]);
+    if(raw===100){flash(String(p),'go goldc');buzz(30)}else if(p===0){flash(res.why,'go','#ff7a6b');if(res.why==='Too slow'&&live())blip(AC.currentTime,.5,196,'triangle',.25)}else if(res.why==='Post'||res.why==='Crossbar')flash(res.why+' +'+p,'go','#cfd5d3');else flash(String(p),'',PCOL[p]);
     sfxScore(p);
     const shot=W.type?W.type+' · '+W.puck.mph+' mph':'';
     if(G.streak>3)stageBanner({t:G.streak+' in a row',s:shot,c:'var(--gold-solid)',tint:'#332d0c',i:BAN_ICON.up,ms:1700});
