@@ -1858,7 +1858,7 @@ const S={T:{x:0,y:0},L:{x:0,y:0},B:{x:0,y:0},a:0,len:200,del:0,raw:0,id:{T:null,
 const held=()=>S.id.T!==null||S.id.L!==null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 function withAim(fn){const keep=Object.assign({},R3.cam);Object.assign(R3.cam,POSE.aim());const v=fn();Object.assign(R3.cam,keep);return v}
-function puckScreen(){const pk=W&&W.puck&&W.puck.ph==='rest'?W.puck:null;return withAim(()=>{const p=R3.proj(pk?pk.x:PX(),PH/2,pk?pk.y:HY),r=PR*R3.cam.F/p[2];return{x:p[0],y:p[1],r,line:p[1]+r*1.05}})} // line: where the blade sits when it's touching the puck
+function puckScreen(){const pk=mode==='aim'&&W&&W.puck&&W.puck.ph==='rest'?W.puck:null; /* only while aiming: during the pass the puck is placed from the stick, and following it there ran both off the screen */return withAim(()=>{const p=R3.proj(pk?pk.x:PX(),PH/2,pk?pk.y:HY),r=PR*R3.cam.F/p[2];return{x:p[0],y:p[1],r,line:p[1]+r*1.05}})} // line: where the blade sits when it's touching the puck
 /* where the puck sits: against the front of the blade, whichever way the blade is turned */
 const bladeAng=()=>S.a-(hand>0?baseAngle():-baseAngle());
 function bladeSize(y){const l=puckScreen().line;return clamp(.5+.5*(y-H*.4)/(l-H*.4),.55,1.2)}
