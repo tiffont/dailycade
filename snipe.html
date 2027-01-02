@@ -1107,19 +1107,15 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 #help #helpTut:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-edge)}
 #help .hsec{display:flex;flex-direction:column;gap:8px}
 #help .hk2{margin:0;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);line-height:1.4}
-#help .hctl{margin:0;border-radius:9px;background:#161818;overflow:hidden}
-#help .hctl div{display:flex;align-items:center;gap:12px;padding:11px 14px}
-#help .hctl div+div{border-top:1px solid #222525}
+#help .hctl{margin:0;display:flex;flex-direction:column;gap:10px}
+#help .hctl div{display:flex;align-items:baseline;gap:12px}
 #help .hctl dt{width:92px;flex:none;font-size:.85rem;font-weight:700;color:var(--mint)}
 #help .hctl dd{margin:0;font-size:.88rem;color:#dfe3e1}
-#help .htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#help .htiles div{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:9px;background:#161818;min-width:0}
-#help .htiles b{font:700 .95rem/1.1 var(--font-mono)}
-#help .htiles span{font-size:.72rem;color:#a3a8a6}
+#help .htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#help .htiles div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#help .htiles b{font:700 1.05rem/1.1 var(--font-mono)}
+#help .htiles span{font-size:.8rem;color:#a3a8a6}
 #help .hnote{font-size:.85rem;line-height:1.45}
-#help .hday{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:9px;background:#161818}
-#help .hday svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--gold-solid)}
-#help .hday p{margin:0;font-size:.82rem;line-height:1.45;color:#dfe3e1}
 #help .sbody{gap:22px}
 #help .sbody>.hsec:first-of-type{margin-top:2px}
 
@@ -1203,7 +1199,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
   </div>
   <div class="sbody">
     <div class="htut" id="hTut"><p class="hk">New to Snipe?</p><p class="htx">Three guided pucks with no clock. Nothing is saved.</p>
-    <button class="sumbtn" id="helpTut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Play the tutorial</button></div>
+    <button class="sumbtn" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button></div>
     <div class="hsec"><h3 class="hk2">Controls</h3>
     <dl class="hctl">
       <div><dt>Top hand</dt><dd>Press a side first. Slide to aim</dd></div>
@@ -1215,7 +1211,6 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
     <div class="hsec"><h3 class="hk2" id="hsT">Scoring</h3>
     <div class="htiles" aria-label="Points"><div><b style="color:var(--gold-solid)">100</b><span>dead centre</span></div><div><b style="color:#e4e9e5">11–99</b><span>closer = more</span></div><div><b style="color:var(--mint)">×1.5</b><span>backhand hit</span></div></div>
     <p class="hnote">A goal off the target scores 10. Posts, misses and slow pucks score 0.</p></div>
-    <div class="hday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p>Ten pucks a game. The daily challenge is once a day; single player is any time. Each target stays up a little less than the last.</p></div>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
