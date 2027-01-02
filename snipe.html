@@ -1873,7 +1873,7 @@ function carry(){const b=W.puck;if(b.ph!=='rest')return;
 function pickUp(){S.free=null;S.join=performance.now();S.ly0=S.L.y} // back on the blade
 /* the wind-up (Jan 2): a quick pull back with the low hand leaves the puck sitting on the ice for a slap shot; a slow pull
    just brings it along, the way you'd stickhandle. Only the speed of that pull decides it */
-const PULL_V=.5,PULL_MIN=.012; // screen heights a second down the screen, and the least distance that counts
+const PULL_V=.9,PULL_MIN=.028; // screen heights a second down the screen, and the least distance that counts
 function leavePuck(){
   S.ly0=Math.min(S.ly0,S.L.y);
   if(S.free||S.strike||S.id.L===null||S.id.T===null||S.turn)return;
