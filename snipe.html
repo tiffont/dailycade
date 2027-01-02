@@ -1096,6 +1096,32 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 .dccu .curow:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .board{-webkit-touch-callout:none}
 #help .legend i{width:26px;height:26px;box-shadow:inset 0 0 0 4px var(--k);background:none} /* every value as a ring, above its points */
+
+/* How to play, slimmed: tutorial first, one-line controls (Jan 2) */
+#help .htut{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:9px;background:var(--panel)}
+#help .htut[hidden]{display:none}
+#help .hk{margin:0 0 -8px;font-family:var(--font-wide);font-stretch:125%;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+#help .htx{margin:0;font-size:.9rem;line-height:1.45;color:#b9bebc}
+#help #helpTut{height:52px;padding:0 16px;border-radius:6px;font-size:1.05rem;background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 var(--btn-edge)}
+#help #helpTut svg{flex:none;width:20px;height:20px;color:var(--btn-ink)}
+#help #helpTut:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-edge)}
+#help .hsec{display:flex;flex-direction:column;gap:8px}
+#help .hk2{margin:0;font-family:var(--font-wide);font-stretch:125%;font-size:11.92px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+#help .hctl{margin:0;border-radius:9px;background:#161818;overflow:hidden}
+#help .hctl div{display:flex;align-items:center;gap:12px;padding:11px 14px}
+#help .hctl div+div{border-top:1px solid #222525}
+#help .hctl dt{width:92px;flex:none;font-size:.85rem;font-weight:700;color:var(--mint)}
+#help .hctl dd{margin:0;font-size:.88rem;color:#dfe3e1}
+#help .htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#help .htiles div{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:9px;background:#161818;min-width:0}
+#help .htiles b{font:700 .95rem/1.1 var(--font-mono)}
+#help .htiles span{font-size:.72rem;color:#a3a8a6}
+#help .hnote{font-size:.85rem;line-height:1.45}
+#help .hday{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:9px;background:#161818}
+#help .hday svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--gold-solid)}
+#help .hday p{margin:0;font-size:.82rem;line-height:1.45;color:#dfe3e1}
+#help .sbody{gap:22px}
+#help .sbody>.hsec:first-of-type{margin-top:2px}
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1166,18 +1192,21 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
     <button class="sbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="sbody">
-    <div class="hwatch hgame"><i>Snipe</i></div>
-    <ol class="slist hsteps">
-      <li><span class="sic2">1</span><span class="sl">Pick your side<small>Press the left or right side of the screen first. That thumb is your top hand. The other goes lower down the stick</small></span></li>
-      <li><span class="sic2">2</span><span class="sl">Swing to shoot<small>Push your low thumb forward fast for a wrist shot. Snap it back quickly first and the puck stays put on the ice, then swing through it for a slap shot</small></span></li>
-      <li><span class="sic2">3</span><span class="sl">Aim with your top hand<small>Slide that thumb up or down to steer the shot side to side</small></span></li>
-      <li><span class="sic2">4</span><span class="sl">Harder goes higher<small>Ease off for the bottom targets, snap it for the top ones. Swing too hard and it sails over the bar</small></span></li>
-      <li><span class="sic2">5</span><span class="sl">Go backhand<small>Switch thumbs without lifting them and the stick turns over. A backhand is a little weaker, but any target it hits scores half as much again</small></span></li>
-      <li><span class="sic2">6</span><span class="sl">Beat the clock<small>When the white rim runs out, so does your puck. Each target is a little quicker than the last</small></span></li>
-    </ol>
-    <button class="sumbtn sec" id="helpTut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>Play the tutorial</button>
-    <div class="hscore"><h3 id="hsT">Scoring</h3>
-    <div class="legend" aria-label="Points"><span style="--k:var(--gold-solid)"><i></i>100</span><span style="--k:#e4e9e5"><i></i>50+</span><span style="--k:var(--mint)"><i></i>11+</span></div><p class="hnote">The closer to dead centre, the more it scores: 11 at the rim, up to 99 near the middle, 100 dead centre. Any other goal scores 10. Posts, misses and slow pucks score 0.</p></div></div>
+    <div class="htut" id="hTut"><p class="hk">New to Snipe?</p><p class="htx">Three guided pucks with no clock. Nothing is saved.</p>
+    <button class="sumbtn" id="helpTut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Play the tutorial</button></div>
+    <div class="hsec"><h3 class="hk2">Controls</h3>
+    <dl class="hctl">
+      <div><dt>Top hand</dt><dd>Press a side first. Slide to aim</dd></div>
+      <div><dt>Wrist shot</dt><dd>Push the low thumb forward</dd></div>
+      <div><dt>Slap shot</dt><dd>Snap it back fast, then swing</dd></div>
+      <div><dt>Backhand</dt><dd>Switch thumbs without lifting</dd></div>
+      <div><dt>Height</dt><dd>Harder swings go higher</dd></div>
+    </dl></div>
+    <div class="hsec"><h3 class="hk2" id="hsT">Scoring</h3>
+    <div class="htiles" aria-label="Points"><div><b style="color:var(--gold-solid)">100</b><span>dead centre</span></div><div><b style="color:#e4e9e5">11–99</b><span>closer = more</span></div><div><b style="color:var(--mint)">×1.5</b><span>backhand hit</span></div></div>
+    <p class="hnote">A goal off the target scores 10. Posts, misses and slow pucks score 0.</p></div>
+    <div class="hday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p>Ten pucks a game. The daily challenge is once a day; single player is any time. Each target stays up a little less than the last.</p></div>
+  </div>
     <button class="drop go2 white" data-close>Got it</button>
   </div>
 </dialog>
@@ -2302,7 +2331,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',()=>pause(true));
 $('#siteBtn').addEventListener('click',()=>{unlockAudio();SFX.click();if(window.DCSwitch){DCSwitch.open();return} /* the Dailycade Games page, with the same click as How to play and the trophy */ if(window.DCCrt)DCCrt.off('/');else location.href='/'}); // back to the Dailycade homepage, same tab (like the other games)
 $('#sumIcon').addEventListener('click',()=>{unlockAudio();SFX.click();const m=dailySumNow();if(!m)return;fillOver(m);try{$('#over').showModal()}catch(e){}});
-$('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();$('#helpTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}});
+$('#helpBtn').addEventListener('click',()=>{unlockAudio();SFX.click();$('#hTut').hidden=!(mode==='idle'||mode==='over');try{$('#help').showModal()}catch(e){}});
 (()=>{const sheet=matchMedia('(max-width:600px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
   for(const d of document.querySelectorAll('dialog.modal')){const real=HTMLDialogElement.prototype.close.bind(d);
     d.close=rv=>{if(!d.open||d.classList.contains('closing'))return;if(!sheet.matches||still.matches)return real(rv);
