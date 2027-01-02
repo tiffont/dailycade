@@ -1122,6 +1122,16 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 #help .hday p{margin:0;font-size:.82rem;line-height:1.45;color:#dfe3e1}
 #help .sbody{gap:22px}
 #help .sbody>.hsec:first-of-type{margin-top:2px}
+
+/* Customize: settings sit in one plain container; only Store items get the big cards (Jan 2) */
+.dccu .cuset{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.dccu .cusr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dccu .cusl{font-weight:600;font-size:.95rem}
+.dccu .cuseg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:9px;background:rgba(0,0,0,.35)}
+.dccu .cuseg button{min-height:38px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:rgba(242,242,240,.7);font:600 .85rem/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.dccu .cuseg button[aria-checked="true"]{background:#f2f2f0;color:#0e0f0f}
+.dccu .cuseg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dccu .cush{margin:0;font-size:.8rem;color:rgba(242,242,240,.6);text-align:right}
 </style>
 <div class="crt" id="crt" popover="manual" aria-hidden="true"><i class="crt-grain"></i></div>
 <div class="board" id="board">
@@ -1180,7 +1190,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
 <dialog class="dccu" id="cust" aria-labelledby="cuT">
   <div class="cuh"><h2 id="cuT" tabindex="-1" autofocus>Customize</h2></div>
   <div class="cub">
-    <p class="culbl" id="cuSL">Distance</p><div class="cupick two" id="cuSpot" role="radiogroup" aria-labelledby="cuSL"></div>
+    <div class="cuset"><div class="cusr"><span class="cusl" id="cuSL">Distance</span><div class="cuseg" id="cuSpot" role="radiogroup" aria-labelledby="cuSL"></div></div><p class="cush" id="cuSpotSub"></p></div>
     <p class="culbl" id="cuPL">Puck</p><div class="cupick" id="cuPuck" role="radiogroup" aria-labelledby="cuPL"></div>
     <button class="cudone" id="cuDone" type="button">Done</button>
   </div>
@@ -2230,7 +2240,10 @@ function paintCards(box,list,cur,draw,pick){box.replaceChildren(...list.map(o=>{
   const cv=document.createElement('canvas'),n=document.createElement('b'),sm=document.createElement('small');n.textContent=o.name;sm.textContent=o.sub;b.append(cv,n,sm);b.onclick=()=>{SFX.click();pick(o)};
   requestAnimationFrame(()=>{const w=cv.clientWidth||92,d=Math.min(3,devicePixelRatio||1),c=cv.getContext('2d');cv.width=cv.height=Math.round(w*d);c.scale(d,d);draw(c,w,o)});return b}))}
 function paintCust(){
-  paintCards($('#cuSpot'),[{id:'close',name:'Up close',sub:'Best for wrist shots'},{id:'far',name:'Blue line',sub:'Best for slap shots'}],spot,spotArt,o=>{setSpot(o.id);if(W)W.puck.y=HY;paintCust()});
+  const SP=[{id:'close',name:'Up close',sub:'Best for wrist shots'},{id:'far',name:'Blue line',sub:'Best for slap shots'}]; // a setting, so a plain switch, not a Store-style card
+  $('#cuSpot').replaceChildren(...SP.map(o=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(o.id===spot));b.textContent=o.name;
+    b.onclick=()=>{if(o.id===spot)return;SFX.click();setSpot(o.id);if(W)W.puck.y=HY;paintCust()};return b}));
+  $('#cuSpotSub').textContent=(SP.find(o=>o.id===spot)||SP[0]).sub;
   paintCards($('#cuPuck'),Object.keys(PUCKS).map(id=>({id,name:PUCKS[id].name,locked:!puckOwned(id),sub:puckOwned(id)?PUCKS[id].sub:'In the store'})),puckId,(c,w,o)=>drum(c,w,PUCKS[o.id]),o=>{if(o.locked){DCTokens.openMarket&&DCTokens.openMarket('snipe');return}usePuck(o.id);lsSet('puck',o.id);paintCust()})}
 function openCustomize(){paintCust();try{$('#cust').showModal()}catch(e){}paintCust()}
 $('#wardBtn').addEventListener('click',()=>{unlockAudio();SFX.click();openCustomize()});
