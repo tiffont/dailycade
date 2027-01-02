@@ -183,7 +183,7 @@ dialog .crt i{opacity:.04}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="dc-db.js"></script>
 <script src="dc-crt.js"></script>
-<script src="dc-mini3d.js"></script><script src="dc-dfballs.js?v=2"></script><script src="slice-objects.js"></script><script src="dc-chest.js?v=40"></script>
+<script src="dc-mini3d.js"></script><script src="dc-stick.js?v=1"></script><script src="dc-dfballs.js?v=2"></script><script src="slice-objects.js"></script><script src="dc-chest.js?v=40"></script>
 <script src="dc-more.js"></script><script src="dc-switch.js?v=7"></script>
 <div class="app">
   <div class="crt" aria-hidden="true"><i></i></div>
@@ -261,12 +261,6 @@ const BALL={
 };
 // Snipe: a hockey puck, ridged round the edge
 const puck=col=>D.lathe([[0,.2],[.34,.2],[.62,.2],[.66,.15],[.66,-.15],[.62,-.2],[.34,-.2],[0,-.2]],32,col);
-// Snipe: a stick (shaft in segments so it can carry tape and stripes, blade out to one side)
-const stick=(shaft,blade,knob)=>{const out=[],N=12,L=1.55,top=.78;
-  for(let k=0;k<N;k++){const y1=top-L*k/N,y0=top-L*(k+1)/N;out.push(...D.box(.11,y1-y0,.07,()=>shaft(k,N),0,(y0+y1)/2,0))}
-  out.push(...D.box(.13,.13,.09,()=>knob,0,top+.04,0)); // the knob of tape at the top
-  const bw=.56,bh=.22,M=6;for(let k=0;k<M;k++){const x0=-.03+bw*k/M,x1=-.03+bw*(k+1)/M,cz=.025*Math.pow((k+.5)/M,2);out.push(...D.box(x1-x0,bh,.035,()=>blade(k,M),(x0+x1)/2,top-L-bh/2+.02,cz))}
-  return out.map(f=>({...f,p:f.p.map(([x,y,z])=>[x-.12,y,z])}))};
 // Snipe: a target (a flat disc in rings, round tube on the rim), standing up to face you
 const target=(face,tube)=>{const R=.55,B=11,T=.03,prof=[];for(let i=0;i<=B;i++)prof.push([R*i/B,T]);for(let i=B;i>=0;i--)prof.push([R*i/B,-T]);
   const disc=D.lathe(prof,36,(i,j)=>i<B?face(i/B,j):i===B?tube(0,j):face((2*B-i)/B,j)),rim=D.torus((i,j)=>tube(i,j),R+.02,.045,36,8);
@@ -302,9 +296,9 @@ const PH={ // examples for games without items yet (not for sale)
     {id:'snipe-puck-glow',sec:'Pucks',name:'Glow puck',blurb:'Leaves the goalie seeing pink',rarity:'rare',price:250,mesh:{m:puck((i,j)=>i===1||j%4===0?[255,190,236]:[255,110,200])},spin:'puck'},
     {id:'snipe-puck-gold',sec:'Pucks',name:'Gold puck',blurb:'For the overtime winner',rarity:'epic',price:600,mesh:{m:puck((i,j)=>(i+j)%5===0?[255,236,170]:[242,193,78])},spin:'puck'},
     // sticks and targets (Jan 2)
-    {id:'snipe-stick-wood',sec:'Sticks',name:'Wood stick',blurb:'Old-school wood with a taped blade',rarity:'common',price:100,mesh:{m:stick(k=>k%3===1?[176,124,72]:[198,146,90],k=>k%2?[34,34,38]:[52,52,58],[30,30,34]),la:.5},spin:'stick'},
-    {id:'snipe-stick-carbon',sec:'Sticks',name:'Carbon stick',blurb:'Matte black with a mint stripe',rarity:'rare',price:250,mesh:{m:stick(k=>k===3||k===4?[157,235,168]:[40,42,46],k=>k===0?[157,235,168]:[34,36,40],[157,235,168]),la:.6},spin:'stick'},
-    {id:'snipe-stick-flame',sec:'Sticks',name:'Flame stick',blurb:'Fire all the way down the shaft',rarity:'epic',price:600,mesh:{m:stick((k,N)=>k<N-5?[34,30,32]:FIRE_C[Math.min(3,k-(N-5))],k=>FIRE_C[(k+1)%4],[34,30,32]),la:.35},spin:'stick'},
+    {id:'snipe-stick-wood',skin:'wood',sec:'Sticks',name:'Wood stick',blurb:'Old-school wood with a taped blade',rarity:'common',price:100,spin:'stick'},
+    {id:'snipe-stick-carbon',skin:'carbon',sec:'Sticks',name:'Carbon stick',blurb:'Matte black with a mint stripe',rarity:'rare',price:250,spin:'stick'},
+    {id:'snipe-stick-flame',skin:'flame',sec:'Sticks',name:'Flame stick',blurb:'Fire all the way down the shaft',rarity:'epic',price:600,spin:'stick'},
     {id:'snipe-target-carnival',sec:'Targets',name:'Carnival target',blurb:'Red and white rings, like the fair',rarity:'common',price:100,mesh:{m:target(t=>Math.floor(t*11)%2?[245,244,240]:[229,72,77],()=>[245,244,240]),la:.45},spin:'target'},
     {id:'snipe-target-neon',sec:'Targets',name:'Neon target',blurb:'Breaks into pink cubes',rarity:'rare',price:250,mesh:{m:target(t=>t<.2?[255,190,236]:t<.5?[196,155,255]:[40,22,62],(i,j)=>j%4<2?[255,138,216]:[255,190,236]),la:.25},spin:'target'},
     {id:'snipe-target-ice',sec:'Targets',name:'Ice target',blurb:'Shatters into ice cubes',rarity:'epic',price:600,mesh:{m:target((t,j)=>t<.2?[250,252,255]:t<.5?[200,232,255]:(j+Math.floor(t*11))%5===0?[170,214,245]:[124,186,232],()=>[230,246,255]),la:.3},spin:'target'}]
@@ -446,6 +440,10 @@ const views=new Map();let yaw=0,drag=null;
 const pose=it=>({pfp:{tilt:0,pitch:.32,dist:3.4,scale:1.05},ball:{tilt:-1.05,pitch:.25,dist:3,scale:1.05},card:{tilt:.12,pitch:.15,dist:3.4,scale:1.1},blade:{tilt:-.5,pitch:.2,dist:3.6,scale:1.05},pen:{tilt:-.6,pitch:.2,dist:3.6,scale:1.15},ring:{tilt:.5,pitch:.55,dist:3,scale:1.1},puck:{tilt:.35,pitch:.5,dist:3,scale:1.15},stick:{tilt:-.6,pitch:.2,dist:3.4,scale:1.25,rock:.7},target:{tilt:0,pitch:.12,dist:3,scale:1.1,rock:.6},merch:{tilt:0,pitch:.18,dist:3.2,scale:1.25}})[it.spin]||{tilt:0,pitch:.3,dist:3,scale:1.1};
 function paint(cv,it,t,k,spinYaw){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const cx=cv.getContext('2d');cx.clearRect(0,0,w,h);
+  if(it.skin&&window.DCStick){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(w/2,h*.86,Math.min(w,h)*.3,Math.min(w,h)*.05,0,0,6.283);cx.fill(); // Snipe's stick: the game's own drawing, in this skin
+    const VW=380,VH=250,f=Math.min(w/VW,h/VH)*.72*k,rk=spinYaw?Math.max(-.5,Math.min(.5,spinYaw*.3)):Math.sin(t/1000*.8+it.id.length)*.05;
+    cx.save();cx.translate(w/2,h*.56);cx.rotate(rk);cx.scale(f,f);cx.translate(-VW/2,-VH/2);
+    DCStick.draw(cx,{T:{x:62,y:26},B:{x:292,y:212},ba:0,blade:44,hand:1,k:1,back:false},it.skin);cx.restore();return}
   const M=it.mesh,mesh=M.frames?M.frames[Math.floor(t/70)%M.frames.length]:M.m,p=pose(it);
   cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(w/2,h*.86,Math.min(w,h)*.28,Math.min(w,h)*.05,0,0,6.283);cx.fill();
   D.draw(cx,mesh,{w,h,yaw:(spinYaw||0)+(p.rock?Math.sin(t/1000*.8+it.id.length)*p.rock:t/1000*.7+(it.id.length%7)),pitch:p.pitch,tilt:p.tilt,dist:p.dist,scale:p.scale*k,alpha:M.a??1,la:M.la??.5,lw:dpr*.8})}

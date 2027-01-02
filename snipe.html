@@ -1248,6 +1248,7 @@ dialog.dccu::backdrop{background:rgba(0,0,0,.18)}
   </div>
 </dialog>
 
+<script src="dc-stick.js?v=1"></script>
 <script src="dc-tune.js"></script>
 <script src="dc-initials.js"></script>
 <script src="dc-feedback.js"></script>
@@ -1527,32 +1528,7 @@ const R3 = (() => {
      the heel, and a blade along the ice with a slight curve toward the toe. s = {T, L, B (screen points: top hand, low hand, middle of the
      blade), ba (the way the blade points), blade (half its length), hand, k (size: smaller up the ice), grip, hintA} */
   function drawStick(s) {
-    const add = (p, q, k) => [p[0] + q[0] * k, p[1] + q[1] * k], k = s.k, HB = s.blade * k, hw = 9.5, he = 9.5 * (.5 + .5 * k), h0 = 17 * k, h1 = 15 * k;
-    const bd = [Math.cos(s.ba), Math.sin(s.ba)], bn = [-bd[1] * s.hand, bd[0] * s.hand];      // along the blade, and toward its sole
-    const heel = add([s.B.x, s.B.y], bd, -HB), sx = heel[0] - s.T.x, sy = heel[1] - s.T.y, sl = Math.hypot(sx, sy) || 1, u = [sx / sl, sy / sl], n = [-u[1] * s.hand, u[0] * s.hand];
-    const butt = add([s.T.x, s.T.y], u, -44), L = sl + 44;
-    const meet = (p, d, q, e) => { const c = d[0] * e[1] - d[1] * e[0]; if (Math.abs(c) < .12) return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / c; return add(p, d, t); };
-    // the blade's curve: straight out of the heel, then bending a little toward the net by the toe
-    const CV = HB * .27 * (s.back ? -1 : 1), sweep = x => -CV * Math.pow(Math.max(0, Math.min(1.05, (x - HB * .45) / (HB * 1.55))), 1.8), bl = (x, o) => add(add(heel, bd, x), bn, o + sweep(x));
-    const top0 = bl(30 * k, -h0), sole0 = bl(20 * k, h0), run = (x0, x1, o) => { for (let i = 1; i <= 10; i++) { const t = i / 10; cx2.lineTo(...bl(x0 + (x1 - x0) * t, o(x0 + (x1 - x0) * t))); } };
-    const topAt = x => -(h0 + (h1 - h0) * Math.min(1, x / (HB * 2))), soleAt = x => h0 + (h1 - h0) * Math.min(1, x / (HB * 2)), X1 = HB * 2;
-    const in0 = add(add(heel, u, -30 * k), n, -he), out0 = add(add(heel, u, -20 * k), n, he), bt = add(butt, n, -hw), bo = add(butt, n, hw);
-    const cIn = meet(in0, u, top0, bd), cOut = meet(out0, u, sole0, bd), c = cx2;
-    const outline = () => { c.beginPath(); c.moveTo(...bt); c.lineTo(...in0); c.quadraticCurveTo(...cIn, ...top0); run(30 * k, X1 - 10 * k, topAt); c.quadraticCurveTo(...bl(X1, -h1), ...bl(X1 + 2 * k, -h1 * .2));
-      c.quadraticCurveTo(...bl(X1, h1), ...bl(X1 - 16 * k, h1)); run(X1 - 16 * k, 20 * k, soleAt); c.lineTo(...sole0); c.quadraticCurveTo(...cOut, ...out0); c.lineTo(...bo); c.closePath(); };
-    const quad = (o, a, b, w0, w1, x0, x1, fill) => { const q = [add(add(o, a, x0), b, w0), add(add(o, a, x1), b, w0), add(add(o, a, x1), b, w1), add(add(o, a, x0), b, w1)]; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fillStyle = fill; c.fill(); };
-    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.shadowOffsetY = 9 * (window.devicePixelRatio > 1 ? 1.5 : 1); outline(); c.fillStyle = '#8fdd9b'; c.fill(); c.restore();
-    c.save(); outline(); c.clip();
-    quad(butt, u, n, hw * .15, hw * 3, 0, L - 26 * k, '#5fb46d'); quad(butt, u, n, -hw * 2, -hw * .68, 0, L - 26 * k, '#d3f8d9');              // the shaft's shaded and lit edges
-    for (const x of [L * .6, L * .6 + 15]) { quad(butt, u, n, -hw * 2, hw * .15, x, x + 9, '#0e0f0f'); quad(butt, u, n, hw * .15, hw * 2, x, x + 9, '#000'); }
-    const grip = Math.min(92, L * .4); for (let i = 0; i < 8; i++) { quad(butt, u, n, -hw * 2, hw * .15, grip * i / 8, grip * (i + 1) / 8 + .5, i % 2 ? '#e9eeec' : '#f7faf8'); quad(butt, u, n, hw * .15, hw * 2, grip * i / 8, grip * (i + 1) / 8 + .5, i % 2 ? '#a9b1ae' : '#b9c1be'); }
-    // the blade: black tape wound over the middle, bare at the heel and the tip
-    const t0 = HB * .5, t1 = HB * 1.78, m = 9, lean = 5 * k; for (let i = 0; i < m; i++) { const a = t0 + (t1 - t0) * i / m, b = t0 + (t1 - t0) * (i + 1) / m + .6, H2 = h0 * 1.4, q = [bl(a + lean, -H2), bl(b + lean, -H2), bl(b - lean, H2), bl(a - lean, H2)];
-      c.beginPath(); q.forEach((p, j) => j ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fillStyle = i % 2 ? '#34383a' : '#25282a'; c.fill(); }
-    const edge = (o0, o1, fill) => { c.beginPath(); c.moveTo(...bl(HB * .3, o0)); run(HB * .3, HB * 2.1, () => o0); c.lineTo(...bl(HB * 2.1, o1)); run(HB * 2.1, HB * .3, () => o1); c.closePath(); c.fillStyle = fill; c.fill(); };
-    edge(h0 * .55, h0 * 2, 'rgba(0,0,0,.28)'); edge(-h0 * 2, -h1 * .8, 'rgba(255,255,255,.28)');
-    c.restore(); outline(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.2; c.stroke();
-    quad(butt, u, n, -hw * 1.35, hw * 1.35, -3, 7, '#f7faf8');
+    DCStick.draw(cx2, s, s.skin);
     for (const [k, p] of [['T', s.rT || s.T], ['L', s.L]]) { const on = s.grip[k], pu = .5 + .5 * Math.sin(now() * 4);
       const r = on ? 36 : 30 + 4 * pu, a = on ? .95 : s.hintA * (.55 + .4 * pu); if (a < .02) continue;
       cx2.beginPath(); cx2.arc(p.x, p.y, r, 0, 6.283); cx2.fillStyle = 'rgba(14,15,15,' + .12 * a + ')'; cx2.fill(); cx2.strokeStyle = on ? 'rgba(157,235,168,' + a + ')' : 'rgba(255,255,255,' + a + ')'; cx2.lineWidth = on ? 3.5 : 2.5; cx2.stroke();
